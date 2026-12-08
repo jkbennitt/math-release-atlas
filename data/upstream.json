@@ -16888,8 +16888,8 @@
       "digest": "856d51fd98e0c94dd027847a90cbc44fe38b30e4c7553451ff888f2c9beec334"
     },
     "formal-papers": {
-      "commit": "658b2fbcb57f796710fef90180ea45e5f169d282",
-      "digest": "73fe07d2a14220acc47ceeaad3340ab72378b1a046e156c2ea2b4a7b854318ca",
+      "commit": "2ec1cade71acac44eb9225b9cf351815f18eb60f",
+      "digest": "c4325631cbd630064eaeae348a76e5b5f7e60ba09146c9bd06a74307157a4202",
       "periods": [
         {
           "repo": "formal-papers-2026",
