@@ -23,7 +23,7 @@ From any page, use the primary nav link "Graph". The home page also links "Citat
 1. Open `http://127.0.0.1:4321/math-release-atlas/graph/` and wait for `h1`. `svg.graph-map` is in the HTML and stays visible at load, including on Chrome for Testing 157.
 2. Read `h1`. It is `Citation graph`.
 3. Read the paragraph that contains `directed links among`. At this catalogue it is `124 directed links among 128 families in this catalogue.`
-4. Read the intro. It says AlphaEvolve records have no citation data in this atlas. It also names Independent records as having no citation data.
+4. Read the intro. It says `AlphaProof Nexus, AlphaEvolve, Formal Papers, Independent, and Anthropic records have no citation data in this atlas.`
 5. Count `ul.edge-list > li`. The count is the same 124.
 6. Save `graph.html` and `graph.png` under `/tmp/verify-atlas-evidence/`.
 7. Count `svg.graph-map a`. Those links are the family ids on the map. The page script leaves this SVG visible.
@@ -32,7 +32,7 @@ From any page, use the primary nav link "Graph". The home page also links "Citat
 
 ## Gotchas
 
-- `scripts/graph_a11y_check.mjs` logs `graph a11y: drawable` or `graph a11y: fallback` during `npm run build`. CI installs Chrome for Testing `157.0.8103.15` first and fails if the mode is not drawable. A local build without that binary logs fallback, or `graph a11y: skipped: no browser` when nothing launches.
+- `scripts/graph_a11y_check.mjs` logs `graph a11y: drawable` or `graph a11y: fallback` during `npm run build`. CI installs Chrome for Testing `157.0.8103.15` first and fails if the mode is not drawable. A local build without that binary logs fallback, or `graph a11y: skipped: no browser` when nothing launches. In drawable mode the same check holds the 3D chunk, clicks Citation map while that import is still in flight, and fails the build if the SVG does not stay selected or if a WebGL canvas appears after the selection has moved on.
 - Playwright's bundled Chromium does not set `canvas.content` to `drawable`. The 3D control stays hidden there. Use `/tmp/chrome157/chrome-linux64/chrome` to drive the drawable path.
 - The page says citation edges come from OpenAI Math manuscripts only. AlphaProof, AlphaEvolve, Formal Papers, Independent, and Anthropic rows are not nodes. AlphaEvolve rows are notebook constructions, not Lean files.
 - The map sits in `.graph-scroll`. On a narrow viewport the frame scrolls sideways. The hint text is `Scroll or pinch to zoom.`

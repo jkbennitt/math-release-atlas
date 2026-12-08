@@ -11,7 +11,7 @@
 
 ## How to get to it (user POV)
 
-There is no page for the pins. The home page links the OpenAI commit. The source pages show the pinned commits for OpenAI Math, AlphaProof Nexus, AlphaEvolve, and the Anthropic releases, including FlashProve. The check is a terminal command, which is what CI runs in Guard and again inside `npm run build`. `--verify-upstream` sparse-fetches those commits, including the AlphaEvolve commit and the FlashProve commit.
+There is no page for the pins. The home page links the OpenAI commit. The source pages show the pinned commits for OpenAI Math, AlphaProof Nexus, AlphaEvolve, Formal Papers, Independent (the community repository and the shorter rewrite), and the Anthropic releases, including FlashProve. The check is a terminal command, which is what CI runs in Guard and again inside `npm run build`. `--verify-upstream` sparse-fetches the commits named in `data/upstream.json`, `data/alphaproof.json`, `data/alphaevolve.json`, `data/formalpapers.json`, `data/anthropic.json`, and `data/independent.json`.
 
 ## Driving it with check.py
 
@@ -30,3 +30,4 @@ Do not pass flags that skip `--self-test`, `--source`, or `--verify-upstream` wh
 - `--verify-upstream` reads the pins. It does not move a commit or a digest. A mismatch is a failed check.
 - The fetch helper retries `git fetch` and `git clone` at most three times (one second, then two seconds). A checkout is not retried. A permanent failure still fails, after the third try.
 - Guard does not run `npm run build`, so it does not launch Chrome. Build, Pages, and the sync build install `157.0.8103.15` and then run the graph check. The mode line `graph a11y: drawable` is part of that build, not part of this command.
+- Build's `pull_request` paths include `.cursor/**`. A pull request that only changes files under `.cursor/` still runs the Build job, and that run is the required `build` check. A `workflow_dispatch` run of the same workflow does not satisfy that check.
