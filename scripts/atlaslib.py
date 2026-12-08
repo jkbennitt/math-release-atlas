@@ -4861,7 +4861,7 @@ def check_inline_spacing(dist: Path, catalog: dict[str, Any]) -> list[str]:
     source_phrase = (
         "AlphaProof Nexus counts and scope notes · AlphaEvolve notebook constructions · "
         "Formal Papers formalizations · Independent Lean-checked claim · "
-        "Anthropic releases · Cross-source problem ids"
+        "not yet read through · Anthropic releases · Cross-source problem ids"
     )
     if source_phrase not in tight_text(source_path.read_text(encoding="utf-8")):
         failures.append("source index runs the catalogue links together")
@@ -5050,6 +5050,83 @@ def check_home_share(index_html: str, catalog: dict[str, Any]) -> list[str]:
     return failures
 
 
+INDEPENDENT_BADGE_TEXT = "Lean-checked claim, independently rebuilt"
+INDEPENDENT_LINK_TEXT = "Independent Lean-checked claim"
+INDEPENDENT_SHORT_CAVEAT = "\u00b7 not yet read through"
+_SUMMARY_LEAD_RE = re.compile(r'<p class="summary-lead">(.*?)</p>', re.DOTALL)
+_GLUED_SENTENCE_RE = re.compile(r"(?<![0-9])\.(?=[A-Z0-9])")
+_BADGE_SPAN_RE = re.compile(r'<span class="badge[^"]*">([^<]*)</span>')
+_INDEPENDENT_LINK_RE = re.compile(
+    r"<a\b[^>]*>\s*" + re.escape(INDEPENDENT_LINK_TEXT) + r"\s*</a>",
+    re.DOTALL,
+)
+
+
+def glued_sentence_snippets(text: str) -> list[str]:
+    """A sentence period glued to a capital or digit. A digit.digit number is not one."""
+    snippets: list[str] = []
+    for match in _GLUED_SENTENCE_RE.finditer(text):
+        start = max(0, match.start() - 28)
+        end = min(len(text), match.end() + 28)
+        snippets.append(text[start:end])
+    return snippets
+
+
+def source_lead_spacing_failures(formal_html: str, independent_html: str) -> list[str]:
+    """The formal-papers and independent summary leads keep a space after a sentence."""
+    failures: list[str] = []
+    for label, page in (("formal-papers", formal_html), ("independent", independent_html)):
+        match = _SUMMARY_LEAD_RE.search(page)
+        if match is None:
+            failures.append(f"{label} source page is missing its summary lead")
+            continue
+        for snippet in glued_sentence_snippets(tight_text(match.group(1))):
+            failures.append(f"{label} source lead joins a sentence: {snippet!r}")
+    return failures
+
+
+def _enclosing_block(html_text: str, start: int, end: int) -> str:
+    open_at = max(html_text.rfind("<td", 0, start), html_text.rfind("<p", 0, start))
+    closes = [
+        item
+        for item in (html_text.find("</td>", end), html_text.find("</p>", end))
+        if item != -1
+    ]
+    close_at = min(closes) if closes else end
+    if open_at == -1:
+        return html_text[start:close_at]
+    return html_text[open_at:close_at]
+
+
+def independent_badge_caveat_failures(home_html: str, source_html: str) -> list[str]:
+    """The independent badge and the Sources link keep the short caveat beside them.
+
+    Catalogue prose that repeats the badge sentence is not the badge.
+    """
+    failures: list[str] = []
+    failures.extend(claim_word_failures(INDEPENDENT_SHORT_CAVEAT, "independent short caveat"))
+    home_badges = 0
+    for label, page in (("home", home_html), ("source index", source_html)):
+        for match in _BADGE_SPAN_RE.finditer(page):
+            if tight_text(match.group(1)) != INDEPENDENT_BADGE_TEXT:
+                continue
+            if label == "home":
+                home_badges += 1
+            context = tight_text(_enclosing_block(page, match.start(), match.end()))
+            if INDEPENDENT_SHORT_CAVEAT not in context:
+                failures.append(f"{label} shows the independent badge without the caveat")
+    if home_badges == 0:
+        failures.append("home page is missing the independent badge")
+    links = list(_INDEPENDENT_LINK_RE.finditer(source_html))
+    if not links:
+        failures.append("source index is missing the Independent Lean-checked claim link")
+    for match in links:
+        context = tight_text(_enclosing_block(source_html, match.start(), match.end()))
+        if INDEPENDENT_SHORT_CAVEAT not in context:
+            failures.append("source index Independent link is missing the caveat")
+    return failures
+
+
 def check_dist(dist: Path) -> list[str]:
     failures: list[str] = []
     pages = sorted(dist.rglob("*.html"))
@@ -5088,6 +5165,24 @@ def check_dist(dist: Path) -> list[str]:
     schiller = "Schiller, arXiv 2611.37492, says the note is not a certification."
     if schiller not in html.unescape(index_html):
         failures.append("home page omits the Schiller caveat")
+    formal_page = dist / "source" / "formal-papers" / "index.html"
+    independent_page = dist / "source" / "independent" / "index.html"
+    source_page = dist / "source" / "index.html"
+    if not formal_page.is_file() or not independent_page.is_file() or not source_page.is_file():
+        failures.append("built site is missing a formal-papers, independent, or source index page")
+    else:
+        failures.extend(
+            source_lead_spacing_failures(
+                formal_page.read_text(encoding="utf-8"),
+                independent_page.read_text(encoding="utf-8"),
+            )
+        )
+        failures.extend(
+            independent_badge_caveat_failures(
+                index_html,
+                source_page.read_text(encoding="utf-8"),
+            )
+        )
     about_html = about.read_text(encoding="utf-8")
     index_text = html.unescape(index_html)
     about_text = html.unescape(about_html)
