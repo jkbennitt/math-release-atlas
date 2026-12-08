@@ -7,14 +7,14 @@ The home page is the table of every catalogue row. Source counts are the filter 
 - Share bars in `section.share` (`#share-heading`). OpenAI Math, AlphaProof Nexus, AlphaEvolve, Formal Papers, and Anthropic each have one `.share-bar` and one `.share-pct`. The Independent row has neither. Its full caption and its short caption are both `1 claim · no mathematician read-through · atlas did not run Lean`.
 - Filters: `#family-search`, `#area-filter`, `#lens-filter`, `#source-filter`, `#lean-filter`, and `#filter-reset`.
 - Row count in `#shown-count`. The unfiltered text is `Showing 475 of 475`.
-- Table `table[data-family-table]`. OpenAI rows are `tr[data-source="openai-math"]` with ids `f-001` and so on. AlphaProof rows are `tr[data-source="alphaproof-nexus"]`. AlphaEvolve rows are `tr[data-source="alphaevolve"]` with ids `ae-<anchor>`. The Formal Papers row is `tr#fp-formal-papers`. The Independent row is `tr#ind-independent`, titled `Riemann Hypothesis, Lean archive`. Anthropic rows are `tr[data-source="anthropic"]`.
+- Table `table[data-family-table]`. OpenAI rows are `tr[data-source="openai-math"]` with ids `f-001` and so on. AlphaProof rows are `tr[data-source="alphaproof-nexus"]`. AlphaEvolve rows are `tr[data-source="alphaevolve"]` with ids `ae-<anchor>`. The Formal Papers row is `tr#fp-formal-papers`. The Independent row is `tr#ind-independent`, titled `Riemann Hypothesis, Lean archive`. Its Lean cell shows the badge `Lean-checked claim, independently rebuilt` and, beside it, `· not yet read through`. Anthropic rows are `tr[data-source="anthropic"]`.
 - Catalogue sentences in `ul.catalogue`: `376 families and 736 manuscripts`, `71 Lean files`, `18 notebook constructions`, `25022 formalizations`, `Lean-checked claim, independently rebuilt`, `Schiller, arXiv 2611.37492, says the note is not a certification.`, `8 releases`.
 - Footer affiliation line: `Unofficial. Not affiliated with OpenAI, Google DeepMind, or Anthropic.` It does not name Independent.
 - Source index at `/math-release-atlas/source/`, then the OpenAI page at `/math-release-atlas/source/openai-math/`, the AlphaEvolve page at `/math-release-atlas/source/alphaevolve/`, the Anthropic page at `/math-release-atlas/source/anthropic/`, the Formal Papers page at `/math-release-atlas/source/formal-papers/`, and the Independent page at `/math-release-atlas/source/independent/`.
 
 ## How to get to it (user POV)
 
-Open the site root. The header brand "Math Release Atlas" links to `/math-release-atlas/`. The primary nav link "Table" is the same page. "Sources" goes to the source index. That page links "OpenAI Math catalogue", "AlphaProof Nexus counts and scope notes", "AlphaEvolve notebook constructions", "Formal Papers formalizations", "Independent Lean-checked claim", and "Anthropic releases".
+Open the site root. The header brand "Math Release Atlas" links to `/math-release-atlas/`. The primary nav link "Table" is the same page. "Sources" goes to the source index. That page links "OpenAI Math catalogue", "AlphaProof Nexus counts and scope notes", "AlphaEvolve notebook constructions", "Formal Papers formalizations", "Independent Lean-checked claim", and "Anthropic releases". Beside "Independent Lean-checked claim" the page shows `· not yet read through`. The link name stays "Independent Lean-checked claim".
 
 ## Driving it with Playwright
 
@@ -29,14 +29,14 @@ Open the site root. The header brand "Math Release Atlas" links to `/math-releas
 7. Select `alphaproof-nexus`. `#shown-count` becomes `Showing 71 of 475`.
 8. Select `alphaevolve`. `#shown-count` becomes `Showing 18 of 475`.
 9. Select `formal-papers`. `#shown-count` becomes `Showing 1 of 475`.
-10. Select `independent`. `#shown-count` becomes `Showing 1 of 475`. The visible title is `Riemann Hypothesis, Lean archive`. The visible badge text is `Lean-checked claim, independently rebuilt`.
+10. Select `independent`. `#shown-count` becomes `Showing 1 of 475`. The visible title is `Riemann Hypothesis, Lean archive`. The badge text is `Lean-checked claim, independently rebuilt`. The Lean cell also shows `· not yet read through` beside that badge.
 11. Select `anthropic`. `#shown-count` becomes `Showing 8 of 475`.
 12. Click `#filter-reset`. `#shown-count` returns to `Showing 475 of 475`.
 13. Click the nav link named `Sources`, then the link named `OpenAI Math catalogue`. The URL ends in `/source/openai-math/`, `h1` is `Manuscript catalogue`, and `p.summary-lead` contains `376 result families and 736 manuscripts`.
 14. Go back to Sources and open `AlphaEvolve notebook constructions`. `h1` is `AlphaEvolve`. `#alphaevolve-counts` contains `18 constructions.`, `15 maths problems.`, `19 notebooks.`, and `0 Lean files.` The badge text is `Checked by notebook`.
 15. Go back to Sources and open `Anthropic releases`. `h1` is `Anthropic`. The page names FlashProve and its commit, and `#anthropic-counts` contains `flashprove: 29566 Lean files.`, `vp-vnp: 324 Lean files.`, `lattices: 4328 Lean files.`, `isp-hilbert-spaces: 16 Lean files.`, and `fermat-last-theorem: 29513 Paper-to-Lean files.`
-16. Go back to Sources and open `Formal Papers formalizations`. `h1` is `Formal Papers`, and `p.summary-lead` contains `25022 paper directories`.
-17. Go back to Sources and open `Independent Lean-checked claim`. `h1` is `Independent`. The badge text is `Lean-checked claim, independently rebuilt`. `p.summary-lead` contains `Schiller, arXiv 2611.37492, says the note is not a certification.` and `This atlas did not run Lean.`
+16. Go back to Sources and open `Formal Papers formalizations`. `h1` is `Formal Papers`, and `p.summary-lead` contains `25022 paper directories`, `PaperLib.lean file. 5 further Lean files`, and `scripts/. Some results`.
+17. Go back to Sources. The link named `Independent Lean-checked claim` has `· not yet read through` beside it. Open that link. `h1` is `Independent`. The badge text is `Lean-checked claim, independently rebuilt`. `p.summary-lead` contains `Schiller, arXiv 2611.37492, says the note is not a certification.` and `This atlas did not run Lean.`
 
 Screenshots and HTML go to `/tmp/verify-atlas-evidence/`. `drive-result.txt` lists each filter and the shown-count it left.
 

@@ -119,6 +119,10 @@ try {
       if (badge !== "Lean-checked claim, independently rebuilt") {
         fail(`independent badge is ${JSON.stringify(badge)}`);
       }
+      const lean = await textOf(page.locator('tr#ind-independent td[data-label="Lean"]'));
+      if (!lean.includes("Lean-checked claim, independently rebuilt · not yet read through")) {
+        fail(`independent lean cell is ${JSON.stringify(lean)}`);
+      }
       const rowTitle = await textOf(page.locator("tr#ind-independent .title"));
       if (rowTitle !== "Riemann Hypothesis, Lean archive") {
         fail(`independent title is ${JSON.stringify(rowTitle)}`);
@@ -200,12 +204,23 @@ try {
   if (!formalLead.includes("25022 paper directories")) {
     fail(`formal papers lead is ${JSON.stringify(formalLead)}`);
   }
+  if (!formalLead.includes("PaperLib.lean file. 5 further Lean files sit under scripts/. Some results")) {
+    fail(`formal papers lead runs a sentence together: ${formalLead}`);
+  }
   await writeFile(`${evidence}/source-formal-papers.html`, await page.content());
   await page.screenshot({ path: `${evidence}/source-formal-papers.png` });
   notes.push(`formal papers -> ${formalLead}`);
 
   await page.goto(`${home}source/`, { waitUntil: "networkidle", timeout: 60000 });
-  await page.getByRole("link", { name: "Independent Lean-checked claim" }).click();
+  const independentLink = page.getByRole("link", { name: "Independent Lean-checked claim" });
+  if ((await textOf(independentLink)) !== "Independent Lean-checked claim") {
+    fail(`independent link name is ${JSON.stringify(await textOf(independentLink))}`);
+  }
+  const independentIndex = await textOf(independentLink.locator("xpath=ancestor::p[1]"));
+  if (!independentIndex.includes("Independent Lean-checked claim · not yet read through")) {
+    fail(`source index caveat is ${JSON.stringify(independentIndex)}`);
+  }
+  await independentLink.click();
   await page.waitForURL(/\/math-release-atlas\/source\/independent\/$/);
   const independentHeading = await textOf(page.locator("h1"));
   if (independentHeading !== "Independent") fail(`independent heading ${JSON.stringify(independentHeading)}`);

@@ -38,6 +38,8 @@ Ready means a GET of `http://127.0.0.1:4321/math-release-atlas/` returns the bui
 
 `launch.sh` records `git rev-parse HEAD` and `git status --porcelain` after the build. It exits if the worktree is dirty, because the preview would not be that commit.
 
+Build's `pull_request` paths include `.cursor/**`. A pull request that only changes files under `.cursor/` still runs the Build job, and that run is the required `build` check. A `workflow_dispatch` run of the same workflow does not satisfy that check.
+
 CI runs two commands before `npm run build` so the graph accessibility check can draw HTML inside a canvas:
 
 ```bash
@@ -78,17 +80,17 @@ That script drives the home and source overview. The other routes below are the 
 
 | Route | What to read |
 | --- | --- |
-| `http://127.0.0.1:4321/math-release-atlas/` | `#family-search`, `#source-filter` options `OpenAI Math (376)`, `AlphaProof Nexus (71)`, `AlphaEvolve (18)`, `Formal Papers (1)`, `Independent (1)`, `Anthropic (8)`, `ul.catalogue`, `#shown-count` `Showing 475 of 475`, `table[data-family-table]`. The Independent share row has no percent bar. Its caption is `1 claim · no mathematician read-through · atlas did not run Lean`. The catalogue includes the Schiller sentence. The footer affiliation line names OpenAI, Google DeepMind, and Anthropic, and does not name Independent. |
+| `http://127.0.0.1:4321/math-release-atlas/` | `#family-search`, `#source-filter` options `OpenAI Math (376)`, `AlphaProof Nexus (71)`, `AlphaEvolve (18)`, `Formal Papers (1)`, `Independent (1)`, `Anthropic (8)`, `ul.catalogue`, `#shown-count` `Showing 475 of 475`, `table[data-family-table]`. The Independent share row has no percent bar. Its caption is `1 claim · no mathematician read-through · atlas did not run Lean`. The Independent Lean cell shows the badge `Lean-checked claim, independently rebuilt` and, beside it, `· not yet read through`. The catalogue includes the Schiller sentence. The footer affiliation line names OpenAI, Google DeepMind, and Anthropic, and does not name Independent. |
 | `http://127.0.0.1:4321/math-release-atlas/graph/` | `h1` "Citation graph", the sentence "124 directed links among 128 families in this catalogue.", the sentence "AlphaProof Nexus, AlphaEvolve, Formal Papers, Independent, and Anthropic records have no citation data in this atlas.", `svg.graph-map`, `ul.edge-list`, and `#graph-map` which returns to the SVG after 3D view or Flat map |
 | `http://127.0.0.1:4321/math-release-atlas/f/001/` | `article.family`, `h1[data-upstream="title"]`, `a.direct-upstream` |
 | `http://127.0.0.1:4321/math-release-atlas/source/openai-math/` | `h1` "Manuscript catalogue", `p.summary-lead` "376 result families and 736 manuscripts" |
 | `http://127.0.0.1:4321/math-release-atlas/source/alphaproof-nexus/` | `#alphaproof-counts` containing "71 Lean files in total." |
 | `http://127.0.0.1:4321/math-release-atlas/source/alphaevolve/` | `h1` "AlphaEvolve", `#alphaevolve-counts` "18 constructions.", "15 maths problems.", "19 notebooks.", "0 Lean files.", badge "Checked by notebook" |
-| `http://127.0.0.1:4321/math-release-atlas/source/formal-papers/` | `h1` "Formal Papers", `p.summary-lead` "25022 paper directories" |
+| `http://127.0.0.1:4321/math-release-atlas/source/formal-papers/` | `h1` "Formal Papers", `p.summary-lead` "25022 paper directories", "PaperLib.lean file. 5 further Lean files", and "scripts/. Some results" |
 | `http://127.0.0.1:4321/math-release-atlas/source/independent/` | `h1` "Independent", badge "Lean-checked claim, independently rebuilt", and the Schiller sentence in `p.summary-lead` |
 | `http://127.0.0.1:4321/math-release-atlas/source/anthropic/` | `#anthropic-counts`, including `fermat-last-theorem: 29513 Paper-to-Lean files.`, and the FlashProve commit on the page |
 
-The home script's path: load `/`, read the six option labels, the catalogue sentences, the Independent share row, and the affiliation line, select each `#source-filter` value and read `#shown-count` plus the visible `tr[data-source]` rows, click `#filter-reset`, click the nav link "Sources", then click "OpenAI Math catalogue" and read the source page lead. It then opens the AlphaEvolve source page, the Anthropic source page, the Formal Papers source page, the Independent source page, `/graph/`, and `/f/001/`.
+The home script's path: load `/`, read the six option labels, the catalogue sentences, the Independent share row, the Independent Lean cell (`Lean-checked claim, independently rebuilt · not yet read through`), and the affiliation line, select each `#source-filter` value and read `#shown-count` plus the visible `tr[data-source]` rows, click `#filter-reset`, click the nav link "Sources", then click "OpenAI Math catalogue" and read the source page lead. It then opens the AlphaEvolve source page, the Anthropic source page, the Formal Papers source page (including the spaced sentences after "file." and "scripts/."), the Sources link "Independent Lean-checked claim" with `· not yet read through` beside it, the Independent source page, `/graph/`, and `/f/001/`.
 
 ## Evidence
 
