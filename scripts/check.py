@@ -2625,14 +2625,33 @@ def lead_and_badge_self_test() -> list[str]:
         "sit under scripts/. Some results depend on tagged axioms. "
         "Schiller, arXiv 2611.37492, says the note is not a certification.</p>"
     )
-    reported = atlaslib.source_lead_spacing_failures(glued, spaced)
+    other_glued = '<p class="summary-lead">The repository moved.18 constructions remain.</p>'
+    other_spaced = '<p class="summary-lead">The repository moved. 18 constructions remain.</p>'
+    reported = atlaslib.source_lead_spacing_failures(
+        [
+            ("formal-papers", glued),
+            ("independent", spaced),
+            ("openai-math", other_glued),
+            ("alphaevolve", other_spaced),
+        ]
+    )
     if not any(item.startswith("formal-papers source lead") for item in reported):
         failures.append(f"a glued formal-papers lead was accepted: {reported}")
-    if any(item.startswith("independent source lead") for item in reported):
-        failures.append(f"a spaced independent lead was rejected: {reported}")
-    missing = atlaslib.source_lead_spacing_failures("<p>no lead</p>", "<p>no lead</p>")
-    if sum("missing its summary lead" in item for item in missing) != 2:
+    if not any(item.startswith("openai-math source lead") for item in reported):
+        failures.append(f"a glued source lead was accepted: {reported}")
+    if any(item.startswith("independent source lead") or item.startswith("alphaevolve source lead") for item in reported):
+        failures.append(f"a spaced source lead was rejected: {reported}")
+    missing = atlaslib.source_lead_spacing_failures(
+        [
+            ("formal-papers", "<p>no lead</p>"),
+            ("independent", "<p>no lead</p>"),
+            ("anthropic", "<p>no lead</p>"),
+        ]
+    )
+    if sum("missing its summary lead" in item for item in missing) != 3:
         failures.append(f"a missing summary lead was accepted: {missing}")
+    if atlaslib.source_lead_spacing_failures([]) == []:
+        failures.append("an empty source-lead check was accepted")
     badge = atlaslib.INDEPENDENT_BADGE_TEXT
     caveat = atlaslib.INDEPENDENT_SHORT_CAVEAT
     home_bare = f'<td data-label="Lean"><span class="badge lean-checked">{badge}</span></td>'
@@ -2660,6 +2679,20 @@ def lead_and_badge_self_test() -> list[str]:
     prose_ok = atlaslib.independent_badge_caveat_failures(prose, source_noted)
     if prose_ok:
         failures.append(f"catalogue prose was treated as the badge: {prose_ok}")
+    page_bare = (
+        f'<p class="status-line"><span class="badge lean-checked">{badge}</span>'
+        "<span>Machine checks are cited.</span></p>"
+    )
+    page_noted = (
+        f'<p class="status-line"><span class="badge lean-checked">{badge}</span>'
+        f'<span class="meta"> {caveat}</span><span>Machine checks are cited.</span></p>'
+    )
+    page_rejected = atlaslib.independent_badge_caveat_failures(home_noted, source_noted, page_bare)
+    if not any("independent source" in item and "without the caveat" in item for item in page_rejected):
+        failures.append(f"a bare independent source badge was accepted: {page_rejected}")
+    page_ok = atlaslib.independent_badge_caveat_failures(home_noted, source_noted, page_noted)
+    if page_ok:
+        failures.append(f"a caveated independent source badge was rejected: {page_ok}")
     return failures
 
 
@@ -2922,7 +2955,9 @@ def preview_self_test() -> list[str]:
         failures.append(f"catalogue alt includes a status word: {catalogue_alt}")
     if atlaslib.FLT_PREVIEW_NOTE not in catalogue_alt:
         failures.append(f"catalogue alt omits the formalization note: {catalogue_alt}")
-    if "AI math claims:" not in catalogue_alt:
+    if "AI math claims:" in catalogue_alt:
+        failures.append(f"catalogue alt keeps the painted headline: {catalogue_alt}")
+    if not catalogue_alt.startswith("Share with Lean files:"):
         failures.append(f"catalogue alt does not describe the share card: {catalogue_alt}")
     for source_name in (
         "OpenAI Math",

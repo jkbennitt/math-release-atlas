@@ -5072,17 +5072,39 @@ def glued_sentence_snippets(text: str) -> list[str]:
     return snippets
 
 
-def source_lead_spacing_failures(formal_html: str, independent_html: str) -> list[str]:
-    """The formal-papers and independent summary leads keep a space after a sentence."""
+def source_lead_spacing_failures(pages: list[tuple[str, str]]) -> list[str]:
+    """Every source-page summary lead keeps a space after a sentence."""
     failures: list[str] = []
-    for label, page in (("formal-papers", formal_html), ("independent", independent_html)):
-        match = _SUMMARY_LEAD_RE.search(page)
-        if match is None:
+    if not pages:
+        failures.append("no source pages were checked for glued sentences")
+    for label, page in pages:
+        matches = list(_SUMMARY_LEAD_RE.finditer(page))
+        if not matches:
             failures.append(f"{label} source page is missing its summary lead")
             continue
-        for snippet in glued_sentence_snippets(tight_text(match.group(1))):
-            failures.append(f"{label} source lead joins a sentence: {snippet!r}")
+        for match in matches:
+            for snippet in glued_sentence_snippets(tight_text(match.group(1))):
+                failures.append(f"{label} source lead joins a sentence: {snippet!r}")
     return failures
+
+
+# Catalogue source pages. The cross-source page has no summary lead.
+_SOURCE_LEAD_SKIP = {"cross/index.html"}
+
+
+def source_lead_pages(dist: Path) -> list[tuple[str, str]]:
+    """Built source pages, excluding the cross-source page, which has no summary lead."""
+    root = dist / "source"
+    pages: list[tuple[str, str]] = []
+    if not root.is_dir():
+        return pages
+    for path in sorted(root.rglob("index.html")):
+        rel = path.relative_to(root).as_posix()
+        if rel in _SOURCE_LEAD_SKIP:
+            continue
+        label = "source index" if rel == "index.html" else rel[: -len("/index.html")]
+        pages.append((label, path.read_text(encoding="utf-8")))
+    return pages
 
 
 def _enclosing_block(html_text: str, start: int, end: int) -> str:
@@ -5098,25 +5120,38 @@ def _enclosing_block(html_text: str, start: int, end: int) -> str:
     return html_text[open_at:close_at]
 
 
-def independent_badge_caveat_failures(home_html: str, source_html: str) -> list[str]:
+def independent_badge_caveat_failures(
+    home_html: str,
+    source_html: str,
+    independent_html: str | None = None,
+) -> list[str]:
     """The independent badge and the Sources link keep the short caveat beside them.
 
     Catalogue prose that repeats the badge sentence is not the badge.
+    The Independent source page's status-line badge is included when that page is passed.
     """
     failures: list[str] = []
     failures.extend(claim_word_failures(INDEPENDENT_SHORT_CAVEAT, "independent short caveat"))
     home_badges = 0
-    for label, page in (("home", home_html), ("source index", source_html)):
+    independent_badges = 0
+    pages: list[tuple[str, str]] = [("home", home_html), ("source index", source_html)]
+    if independent_html is not None:
+        pages.append(("independent source", independent_html))
+    for label, page in pages:
         for match in _BADGE_SPAN_RE.finditer(page):
             if tight_text(match.group(1)) != INDEPENDENT_BADGE_TEXT:
                 continue
             if label == "home":
                 home_badges += 1
+            if label == "independent source":
+                independent_badges += 1
             context = tight_text(_enclosing_block(page, match.start(), match.end()))
             if INDEPENDENT_SHORT_CAVEAT not in context:
                 failures.append(f"{label} shows the independent badge without the caveat")
     if home_badges == 0:
         failures.append("home page is missing the independent badge")
+    if independent_html is not None and independent_badges == 0:
+        failures.append("independent source page is missing the independent badge")
     links = list(_INDEPENDENT_LINK_RE.finditer(source_html))
     if not links:
         failures.append("source index is missing the Independent Lean-checked claim link")
@@ -5165,22 +5200,32 @@ def check_dist(dist: Path) -> list[str]:
     schiller = "Schiller, arXiv 2611.37492, says the note is not a certification."
     if schiller not in html.unescape(index_html):
         failures.append("home page omits the Schiller caveat")
-    formal_page = dist / "source" / "formal-papers" / "index.html"
-    independent_page = dist / "source" / "independent" / "index.html"
     source_page = dist / "source" / "index.html"
-    if not formal_page.is_file() or not independent_page.is_file() or not source_page.is_file():
-        failures.append("built site is missing a formal-papers, independent, or source index page")
-    else:
-        failures.extend(
-            source_lead_spacing_failures(
-                formal_page.read_text(encoding="utf-8"),
-                independent_page.read_text(encoding="utf-8"),
-            )
+    independent_page = dist / "source" / "independent" / "index.html"
+    lead_pages = source_lead_pages(dist)
+    required_leads = {
+        "source index",
+        "openai-math",
+        "alphaproof-nexus",
+        "alphaevolve",
+        "formal-papers",
+        "independent",
+        "anthropic",
+    }
+    found_leads = {label for label, _page in lead_pages}
+    missing_leads = sorted(required_leads - found_leads)
+    if missing_leads or not source_page.is_file() or not independent_page.is_file():
+        failures.append(
+            "built site is missing a source lead page: "
+            + ", ".join(missing_leads or ["source index", "independent"])
         )
+    else:
+        failures.extend(source_lead_spacing_failures(lead_pages))
         failures.extend(
             independent_badge_caveat_failures(
                 index_html,
                 source_page.read_text(encoding="utf-8"),
+                independent_page.read_text(encoding="utf-8"),
             )
         )
     about_html = about.read_text(encoding="utf-8")
