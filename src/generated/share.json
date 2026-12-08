@@ -1,7 +1,7 @@
 {
   "headline": "AI math claims: on paper, or in Lean?",
   "shareHeading": "Share of each catalogue with Lean files",
-  "sentence": "376 OpenAI result families, 71 Google DeepMind AlphaProof Nexus Lean files, 18 Google DeepMind AlphaEvolve notebook constructions, 25022 Formal Papers and 8 Anthropic releases, each at a pinned commit.",
+  "sentence": "376 OpenAI result families, 71 Google DeepMind AlphaProof Nexus Lean files, 18 AlphaEvolve notebook constructions, 25022 Formal Papers, 1 Independent claim and 8 Anthropic releases, each at a pinned commit.",
   "legend": [
     {
       "role": "lean",
@@ -88,6 +88,14 @@
           "role": "lean"
         }
       ]
+    },
+    {
+      "name": "Independent",
+      "unit": "1 claim",
+      "percent": "",
+      "caption": "1 claim \u00b7 no mathematician read-through \u00b7 atlas did not run Lean",
+      "shortCaption": "1 claim \u00b7 no mathematician read-through \u00b7 atlas did not run Lean",
+      "segments": []
     },
     {
       "name": "Anthropic",

@@ -57,6 +57,11 @@ GRAY_GAP = 12
 
 BRAND = "Math Release Atlas"
 HEADLINE = "AI math claims: on paper, or in Lean?"
+# The painted card keeps the question. The alt drops it so the independent
+# caveat still fits under the 400-character slack check.
+ALT_LEAD = "AI math claims:"
+INDEPENDENT_CAPTION = "1 claim · no mathematician read-through · atlas did not run Lean"
+INDEPENDENT_ALT = "· no mathematician read-through"
 PANEL_TITLE = "SHARE OF EACH CATALOGUE WITH LEAN FILES"
 UNAFFILIATED = "Unofficial · not affiliated with any lab"
 SENTENCE_TAIL = ", each at a pinned commit."
@@ -68,6 +73,7 @@ KIND_NEW = "new-result"
 KIND_FORMALIZATION = "formalization"
 KIND_PROTOCOL = "protocol-soundness"
 LIBRARY_SHAPE = "formalization-library"
+CLAIM_SHAPE = "independent-claim"
 ROW_BAR_OFFSET = 18
 ROW_BAR_HEIGHT = 20
 ROW_AFTER_BAR = 14
@@ -589,7 +595,6 @@ def _notebook_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
     total = len(records)
     notebooks = counts.get("notebooks")
     notebook_count = notebooks if isinstance(notebooks, int) else total
-    who = name if name == org else f"{org} {name}"
     return {
         "name": name,
         "org": org,
@@ -597,7 +602,7 @@ def _notebook_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
         "percent": f"{percent(0, total)}%",
         "caption": f"0 in Lean{CAPTION_GAP}{total} checked by notebook",
         "short_caption": f"0 in Lean{CAPTION_GAP}{notebook_count} notebooks",
-        "clause": f"{total} {who} notebook constructions",
+        "clause": f"{total} {name} notebook constructions",
         "alt": "",
         "segments": [(total, "notebook")],
     }
@@ -627,6 +632,30 @@ def _library_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _claim_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
+    counts = block.get("counts") if isinstance(block.get("counts"), dict) else {}
+    claims = counts.get("claims")
+    if not isinstance(claims, int) or claims != 1:
+        raise SystemExit(f"{name} has no single Lean-checked claim")
+    if counts.get("lean_checked") != claims or counts.get("table_rows") != claims:
+        raise SystemExit(f"{name} claim count does not match its home row")
+    badge = str(block.get("badge") or "")
+    if badge != "Lean-checked claim, independently rebuilt":
+        raise SystemExit(f"{name} badge drifted")
+    # No percent and no bar. A 100% Lean bar would read as the claim itself.
+    return {
+        "name": name,
+        "org": org,
+        "unit": "1 claim",
+        "percent": "",
+        "caption": INDEPENDENT_CAPTION,
+        "short_caption": INDEPENDENT_CAPTION,
+        "clause": f"1 {name} claim",
+        "alt": INDEPENDENT_ALT,
+        "segments": [],
+    }
+
+
 def row_for(catalog: dict[str, Any], entry: dict[str, Any]) -> dict[str, Any]:
     source_id = str(entry["id"])
     name = str(entry["name"])
@@ -641,6 +670,8 @@ def row_for(catalog: dict[str, Any], entry: dict[str, Any]) -> dict[str, Any]:
         raise SystemExit(f"{name} has no catalogue the share card can draw")
     if block.get("catalogue_shape") == LIBRARY_SHAPE:
         return _library_row(name, org, block)
+    if block.get("catalogue_shape") == CLAIM_SHAPE:
+        return _claim_row(name, org, block)
     if isinstance(block.get("releases"), list):
         return _release_row(name, org, block)
     counts = block.get("counts") if isinstance(block.get("counts"), dict) else {}
@@ -695,10 +726,12 @@ def card_alt(catalog: dict[str, Any]) -> str:
     body = "; ".join(_alt_clause(row) for row in rows)
     note = formalization_note(catalog)
     line = affiliation_sentence([str(row["org"]) for row in rows])
+    # The brand is painted on the card. The alt keeps the headline and every
+    # source, and stays under the 400-character slack check.
     if note:
-        alt = f"{BRAND}. {HEADLINE} {SHARE_LABEL}: {body}. {note}. {line}"
+        alt = f"{ALT_LEAD} {SHARE_LABEL}: {body}. {note}. {line}"
     else:
-        alt = f"{BRAND}. {HEADLINE} {SHARE_LABEL}: {body}. {line}"
+        alt = f"{ALT_LEAD} {SHARE_LABEL}: {body}. {line}"
     _reject_overclaim(alt)
     if len(alt) > SOCIAL_IMAGE_ALT_MAX:
         raise SystemExit(f"preview alt is {len(alt)} characters, over {SOCIAL_IMAGE_ALT_MAX}")
@@ -714,6 +747,28 @@ def _headline_lines() -> tuple[ImageFont.FreeTypeFont, list[str]]:
             return face, lines
         size -= 2
     raise SystemExit("preview headline does not fit")
+
+
+def _barless(row: dict[str, Any]) -> bool:
+    return row["segments"] == [] and str(row["percent"]) == ""
+
+
+def _caption_lines(face: ImageFont.FreeTypeFont, label: str, width: int) -> list[str]:
+    """One line when it fits. Otherwise break before the last caveat clause."""
+    if text_width(face, label) <= width:
+        return [label]
+    if " · " in label:
+        head, tail = label.rsplit(" · ", 1)
+        if text_width(face, head) <= width and text_width(face, tail) <= width:
+            return [head, tail]
+    lines = wrap_text(face, label, width)
+    if not lines or len(lines) > 3 or any(text_width(face, line) > width for line in lines):
+        raise SystemExit(f"label overflows: {label}")
+    return lines
+
+
+def _barless_bottom(y: int, line_count: int) -> int:
+    return y + 36 + 22 * line_count + 8
 
 
 def compose(catalog: dict[str, Any]) -> list[str]:
@@ -748,8 +803,14 @@ def compose(catalog: dict[str, Any]) -> list[str]:
         pct = str(row["percent"])
         if text_width(name_face, name) + text_width(unit_face, unit) + 8 > iw:
             raise SystemExit(f"{name} does not fit beside its unit")
-        if text_width(caption_face, label) > iw:
-            raise SystemExit(f"label overflows: {label}")
+        caption_lines = _caption_lines(caption_face, label, iw)
+        if _barless(row):
+            _reject_overclaim(f"{name} {unit} {label}")
+            lines.extend([name, unit, *caption_lines])
+            y = _barless_bottom(y, len(caption_lines))
+            continue
+        if not pct.endswith("%"):
+            raise SystemExit(f"{name} share percent is missing")
         segments = [(count, color) for count, color in row["segments"] if count > 0]
         total = sum(count for count, _color in segments)
         if total <= 0:
@@ -845,6 +906,13 @@ def render(catalog: dict[str, Any]) -> Image.Image:
             (ix + iw - text_width(unit_face, unit), ink_top(unit_face, unit, y + 6)),
             MUTED,
         )
+        if _barless(row):
+            caption_y = y + 36
+            for caption_line in _caption_lines(caption_face, label, iw):
+                paint(caption_face, caption_line, (ix, ink_top(caption_face, caption_line, caption_y)), MUTED)
+                caption_y += 22
+            y = _barless_bottom(y, len(_caption_lines(caption_face, label, iw)))
+            continue
         bar_y = y + ROW_BAR_OFFSET
         bar_h = ROW_BAR_HEIGHT
         bar_w = iw - PERCENT_GUTTER
@@ -907,7 +975,10 @@ def share_document(catalog: dict[str, Any]) -> dict[str, Any]:
             style_for(role)
             segments.append({"count": count, "role": role})
         if not segments:
-            raise SystemExit(f"{row['name']} has an empty share bar")
+            if str(row["percent"]).strip() or row["segments"]:
+                raise SystemExit(f"{row['name']} has a percent without a bar")
+        elif not str(row["percent"]).endswith("%"):
+            raise SystemExit(f"{row['name']} share percent is missing")
         painted.append(
             {
                 "name": row["name"],

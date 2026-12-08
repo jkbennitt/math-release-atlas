@@ -38,6 +38,7 @@ const lenses = lensChoices();
 const alphaproof = atlas.alphaproof;
 const alphaevolve = atlas.alphaevolve;
 const formalpapers = atlas.formalpapers;
+const independent = atlas.independent;
 const anthropic = atlas.anthropic;
 const sources = atlas.sources.sources;
 const openaiSource = sources.find((item) => item.id === "openai-math");
@@ -47,16 +48,21 @@ const flashproveRepo = anthropic.source.also[1];
 const oeisGap = alphaproof.gaps.find((gap) => gap.id === "oeis-count");
 const attemptedGap = alphaproof.gaps.find((gap) => gap.id === "erdos-attempted");
 const totalRows =
-  counts.families + alphaproof.counts.lean_files + alphaevolve.counts.records + 1 + anthropic.counts.releases;
+  counts.families +
+  alphaproof.counts.lean_files +
+  alphaevolve.counts.records +
+  formalpapers.counts.table_rows +
+  independent.counts.table_rows +
+  anthropic.counts.releases;
 const formalizationWord = anthropic.counts.formalizations === 1 ? "formalization" : "formalizations";
-const formalizationRows = anthropic.counts.formalizations + 1;
+const formalizationRows = anthropic.counts.formalizations + formalpapers.counts.table_rows;
 const protocolWord =
   anthropic.counts.protocol_soundness === 1 ? "protocol soundness" : "protocol soundness results";
 ---
 
 <Base
   title="Math Release Atlas"
-  description="Unofficial table of OpenAI Math, AlphaProof Nexus, AlphaEvolve, Formal Papers, and Anthropic, each at a pinned commit."
+  description="Unofficial table of OpenAI Math, AlphaProof Nexus, AlphaEvolve, Formal Papers, Independent, and Anthropic, each at a pinned commit."
 >
   <h1 class="home-title">{share.headline}</h1>
   <section class="share" aria-labelledby="share-heading">
@@ -68,14 +74,16 @@ const protocolWord =
             <span>{row.name}</span>
             <span class="share-unit">{row.unit}</span>
           </div>
-          <div class="share-track">
-            <div class="share-bar" role="img" aria-label={`${row.name} ${row.percent}. ${row.caption}`}>
-              {row.segments.map((segment) => (
-                <span class={`seg seg-${segment.role}`} style={`flex-grow: ${segment.count}`} />
-              ))}
+          {row.segments.length > 0 ? (
+            <div class="share-track">
+              <div class="share-bar" role="img" aria-label={`${row.name} ${row.percent}. ${row.caption}`}>
+                {row.segments.map((segment) => (
+                  <span class={`seg seg-${segment.role}`} style={`flex-grow: ${segment.count}`} />
+                ))}
+              </div>
+              <span class="share-pct">{row.percent}</span>
             </div>
-            <span class="share-pct">{row.percent}</span>
-          </div>
+          ) : null}
           <p class="share-caption share-caption-full">{row.caption}</p>
           <p class="share-caption share-caption-short">{row.shortCaption}</p>
         </li>
@@ -122,7 +130,8 @@ const protocolWord =
         <option value="openai-math">OpenAI Math ({counts.families})</option>
         <option value="alphaproof-nexus">AlphaProof Nexus ({alphaproof.counts.lean_files})</option>
         <option value="alphaevolve">AlphaEvolve ({alphaevolve.counts.records})</option>
-        <option value="formal-papers">Formal Papers (1)</option>
+        <option value="formal-papers">Formal Papers ({formalpapers.counts.table_rows})</option>
+        <option value="independent">Independent ({independent.counts.table_rows})</option>
         <option value="anthropic">Anthropic ({anthropic.counts.releases})</option>
       </select>
     </label>
@@ -136,6 +145,7 @@ const protocolWord =
         <option value="new-result">New result ({anthropic.counts.new_results})</option>
         <option value="deposited">Deposited ({alphaproof.counts.lean_files})</option>
         <option value="formalization">Formalization ({formalizationRows})</option>
+        <option value="lean-checked-claim">Lean-checked claim ({independent.counts.claims})</option>
         <option value="protocol-soundness">Protocol soundness ({anthropic.counts.protocol_soundness})</option>
         <option value="notebook">Checked by notebook ({alphaevolve.counts.records})</option>
       </select>
@@ -384,6 +394,42 @@ const protocolWord =
           <td class="subject" data-label="Subject">formal-papers</td>
           <td class="date" data-label="Date">{formatIso(formalpapers.commit_date)}</td>
         </tr>
+        <tr
+          id="ind-independent"
+          data-source="independent"
+          data-id="independent"
+          data-title={independent.title}
+          data-area="independent"
+          data-areas="independent"
+          data-lean="lean-checked-claim"
+          data-lean-rank="7"
+          data-lenses=""
+          data-date={independent.commit_date}
+          data-manuscripts="0"
+        >
+          <td data-label="Source">
+            <a class="chip direct-upstream" href={independent.readme_url}>{sourceChip("independent")}</a>
+          </td>
+          <td class="id" data-label="ID" title="independent">independent</td>
+          <td data-label="Result">
+            <div class="result-line">
+              <p class="title">
+                <a class="direct-upstream" href={independent.readme_url}>{independent.title}</a>
+              </p>
+              <details class="row-more">
+                <summary>Receipt</summary>
+                <div class="receipt">
+                  <p>{independent.statement}</p>
+                  <p class="meta">{independent.license_note}</p>
+                  <p class="meta"><a href={`${base}source/independent/`}>Source notes</a></p>
+                </div>
+              </details>
+            </div>
+          </td>
+          <td data-label="Lean"><span class="badge lean-checked">{independent.badge}</span></td>
+          <td class="subject" data-label="Subject">number theory</td>
+          <td class="date" data-label="Date">{formatIso(independent.commit_date)}</td>
+        </tr>
         {anthropic.releases.map((release) => {
           const dated = release.paper?.v1_submitted ?? release.announcement_date ?? release.commit_date;
           const statementHref = anthropicStatementHref(release);
@@ -496,6 +542,10 @@ const protocolWord =
       <a href={`${formalpapers.source.repo}/commit/${formalpapers.source.commit}`}><code>{shortSha(formalpapers.source.commit)}</code></a>.
       {formalpapers.megatheorem_note} {formalpapers.product_note}{" "}
       <a href={`${base}source/formal-papers/`}>Source page</a>.
+    </li>
+    <li>
+      <strong>Independent.</strong> {independent.badge}. {independent.statement}{" "}
+      <a href={`${base}source/independent/`}>Source page</a>.
     </li>
     <li>
       <strong>Anthropic.</strong> {anthropic.counts.releases} releases and {anthropic.counts.lean_files} Lean files

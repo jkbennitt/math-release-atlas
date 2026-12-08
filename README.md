@@ -1,6 +1,6 @@
 # Math Release Atlas
 
-Unofficial index of five pinned catalogues. One is the result families in the
+Unofficial index of six pinned catalogues. One is the result families in the
 manuscript collection at github.com/openai/math. Another is the Lean files
 in github.com/google-deepmind/alphaproof-nexus-results, read with arXiv
 2605.22763. Another is the notebook constructions in
@@ -8,7 +8,11 @@ github.com/google-deepmind/alphaevolve. Another is the AI formalizations of
 already-published papers in github.com/google-deepmind/formal-papers, built
 on PaperLib. Some of those results depend on tagged megatheorem axioms, which
 are assumptions. The repository says this is not an officially supported
-Google product. The Anthropic repositories are
+Google product. Another is one Lean-checked claim, independently rebuilt,
+recorded from the pinned community repository and the pinned shorter rewrite.
+The headline type named on the cited page is Mathlib's Riemann Hypothesis.
+The shorter-rewrite README says no mathematician has read it through.
+This atlas did not run Lean. The Anthropic repositories are
 github.com/anthropics/formal-math, github.com/anthropics/fermats-last-theorem,
 and github.com/anthropics/FlashProve.
 Not affiliated with OpenAI, Google DeepMind, or Anthropic.
@@ -74,7 +78,7 @@ any built page is missing `og:image` or `twitter:card`, if `og:image` or
 `og:image:alt` is over 420 characters, if `twitter:description` or
 `og:description` is over 200 characters, or if `twitter:title` is over 70
 characters.
-Package version 0.6.0.
+Package version 0.6.1.
 
 To regenerate the catalogue from a clone that is already at the commit you
 want:
@@ -321,9 +325,13 @@ While that commit is the pinned one, the build requires the `maths/` directory s
 the title map, a notebook named in the README for each of those directories, the omega notebook,
 and the two notebooks under `matmul_tensor_decompositions/`. A `.lean` file in that tree fails the build.
 At this pin the snapshot has 18 records, 15 maths problems, 19 notebooks, and 0 Lean files.
+`data/independent.json` names the community commit and the shorter-rewrite commit.
+Guard re-reads both READMEs at those commits and requires the markers in
+`scripts/independent.py`. The daily sync keeps this pin. It does not advance
+it when either default branch moves. The home row count is 1.
 `families.json` must be the merge of the OpenAI snapshot, the curated notes,
 the AlphaProof snapshot, the AlphaEvolve snapshot, the Formal Papers snapshot,
-and the Anthropic snapshot.
+the independent snapshot, and the Anthropic snapshot.
 Fixed cautions for families 002, 003,
 032, 102, 103, 107, 376, and 381 always render.
 

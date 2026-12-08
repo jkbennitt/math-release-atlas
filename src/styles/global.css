@@ -454,6 +454,7 @@ a.chip:hover { border-color: var(--accent); }
 .badge.none, .badge.missing, .badge.not-in-comparator { background: var(--none); }
 .badge.new-result { background: var(--match); }
 .badge.formalization { background: #5c3d6e; }
+.badge.lean-checked { background: #3d2a14; }
 .badge.protocol-soundness { background: #1f4d7a; }
 .badge.notebook { background: #0c245c; }
 .badge.source-openai { background: var(--formal); }
@@ -461,6 +462,7 @@ a.chip:hover { border-color: var(--accent); }
 .badge.source-anthropic { background: var(--comparator); }
 .badge.source-alphaevolve { background: #0c245c; }
 .badge.source-formalpapers { background: #1d4a3a; }
+.badge.source-independent { background: #3d2a14; }
 .badge.not-formalized { background: var(--more-than-paper); }
 .badge.noted { background: var(--comparator); }
 .source-grid {

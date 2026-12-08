@@ -6,37 +6,38 @@ The home page is the table of every catalogue row. Source counts are the filter 
 
 - Share bars in `section.share` (`#share-heading`).
 - Filters: `#family-search`, `#area-filter`, `#lens-filter`, `#source-filter`, `#lean-filter`, and `#filter-reset`.
-- Row count in `#shown-count`. The unfiltered text is `Showing 474 of 474`.
+- Row count in `#shown-count`. The unfiltered text is `Showing 475 of 475`.
 - Table `table[data-family-table]`. OpenAI rows are `tr[data-source="openai-math"]` with ids `f-001` and so on. AlphaProof rows are `tr[data-source="alphaproof-nexus"]`. AlphaEvolve rows are `tr[data-source="alphaevolve"]` with ids `ae-<anchor>`. Anthropic rows are `tr[data-source="anthropic"]`.
 - Catalogue sentences in `ul.catalogue`: `376 families and 736 manuscripts`, `71 Lean files`, `18 notebook constructions`, `25022 formalizations`, `8 releases`.
 - Source index at `/math-release-atlas/source/`, then the OpenAI page at `/math-release-atlas/source/openai-math/`, the AlphaEvolve page at `/math-release-atlas/source/alphaevolve/`, and the Anthropic page at `/math-release-atlas/source/anthropic/`.
 
 ## How to get to it (user POV)
 
-Open the site root. The header brand "Math Release Atlas" links to `/math-release-atlas/`. The primary nav link "Table" is the same page. "Sources" goes to the source index. That page links "OpenAI Math catalogue", "AlphaProof Nexus counts and scope notes", "AlphaEvolve notebook constructions", "Formal Papers formalizations", and "Anthropic releases".
+Open the site root. The header brand "Math Release Atlas" links to `/math-release-atlas/`. The primary nav link "Table" is the same page. "Sources" goes to the source index. That page links "OpenAI Math catalogue", "AlphaProof Nexus counts and scope notes", "AlphaEvolve notebook constructions", "Formal Papers formalizations", "Independent Lean-checked claim", and "Anthropic releases".
 
 ## Driving it with Playwright
 
 `node .cursor/skills/verify-atlas/scripts/drive-home.mjs` does this against the preview port:
 
 1. Open `http://127.0.0.1:4321/math-release-atlas/` and wait until `#family-search` is visible. The title is `Math Release Atlas`.
-2. Read `#source-filter option[value="openai-math"]`, `option[value="alphaproof-nexus"]`, `option[value="alphaevolve"]`, `option[value="formal-papers"]`, and `option[value="anthropic"]`. The labels are `OpenAI Math (376)`, `AlphaProof Nexus (71)`, `AlphaEvolve (18)`, `Formal Papers (1)`, and `Anthropic (8)`.
+2. Read `#source-filter option[value="openai-math"]`, `option[value="alphaproof-nexus"]`, `option[value="alphaevolve"]`, `option[value="formal-papers"]`, `option[value="independent"]`, and `option[value="anthropic"]`. The labels are `OpenAI Math (376)`, `AlphaProof Nexus (71)`, `AlphaEvolve (18)`, `Formal Papers (1)`, `Independent (1)`, and `Anthropic (8)`.
 3. Read `ul.catalogue` for `376 families and 736 manuscripts`, `71 Lean files`, `18 notebook constructions`, `25022 formalizations`, and `8 releases`.
-4. Select `openai-math`. `#shown-count` becomes `Showing 376 of 474`, 376 OpenAI rows stay visible, and every other `tbody tr[data-source]` is hidden.
-5. Select `alphaproof-nexus`. `#shown-count` becomes `Showing 71 of 474`.
-6. Select `alphaevolve`. `#shown-count` becomes `Showing 18 of 474`.
-7. Select `formal-papers`. `#shown-count` becomes `Showing 1 of 474`.
-8. Select `anthropic`. `#shown-count` becomes `Showing 8 of 474`.
-9. Click `#filter-reset`. `#shown-count` returns to `Showing 474 of 474`.
-10. Click the nav link named `Sources`, then the link named `OpenAI Math catalogue`. The URL ends in `/source/openai-math/`, `h1` is `Manuscript catalogue`, and `p.summary-lead` contains `376 result families and 736 manuscripts`.
-11. Go back to Sources and open `AlphaEvolve notebook constructions`. `h1` is `AlphaEvolve`. `#alphaevolve-counts` contains `18 constructions.`, `15 maths problems.`, `19 notebooks.`, and `0 Lean files.` The badge text is `Checked by notebook`.
-12. Go back to Sources and open `Anthropic releases`. `h1` is `Anthropic`. The page names FlashProve and its commit, and `#anthropic-counts` contains `flashprove: 29566 Lean files.`, `vp-vnp: 324 Lean files.`, `lattices: 4328 Lean files.`, `isp-hilbert-spaces: 16 Lean files.`, and `fermat-last-theorem: 29513 Paper-to-Lean files.`
+4. Select `openai-math`. `#shown-count` becomes `Showing 376 of 475`, 376 OpenAI rows stay visible, and every other `tbody tr[data-source]` is hidden.
+5. Select `alphaproof-nexus`. `#shown-count` becomes `Showing 71 of 475`.
+6. Select `alphaevolve`. `#shown-count` becomes `Showing 18 of 475`.
+7. Select `formal-papers`. `#shown-count` becomes `Showing 1 of 475`.
+8. Select `independent`. `#shown-count` becomes `Showing 1 of 475`. The visible badge text is `Lean-checked claim, independently rebuilt`.
+9. Select `anthropic`. `#shown-count` becomes `Showing 8 of 475`.
+10. Click `#filter-reset`. `#shown-count` returns to `Showing 475 of 475`.
+11. Click the nav link named `Sources`, then the link named `OpenAI Math catalogue`. The URL ends in `/source/openai-math/`, `h1` is `Manuscript catalogue`, and `p.summary-lead` contains `376 result families and 736 manuscripts`.
+12. Go back to Sources and open `AlphaEvolve notebook constructions`. `h1` is `AlphaEvolve`. `#alphaevolve-counts` contains `18 constructions.`, `15 maths problems.`, `19 notebooks.`, and `0 Lean files.` The badge text is `Checked by notebook`.
+13. Go back to Sources and open `Anthropic releases`. `h1` is `Anthropic`. The page names FlashProve and its commit, and `#anthropic-counts` contains `flashprove: 29566 Lean files.`, `vp-vnp: 324 Lean files.`, `lattices: 4328 Lean files.`, `isp-hilbert-spaces: 16 Lean files.`, and `fermat-last-theorem: 29513 Paper-to-Lean files.`
 
 Screenshots and HTML go to `/tmp/verify-atlas-evidence/`. `drive-result.txt` lists each filter and the shown-count it left.
 
 ## Gotchas
 
 - The filter script is `src/scripts/table.ts`, loaded as a module. Without JavaScript the noscript note says the full table is still listed, and `#shown-count` stays on the server-rendered total. A run that only reads the first paint does not see a filter result. Wait for the module, then select.
-- The unfiltered total is 474 because the table mixes 376 families, 71 Lean files, 18 notebook constructions, 1 Formal Papers row, and 8 releases. Filtering OpenAI does not show 376 of 376.
+- The unfiltered total is 475 because the table mixes 376 families, 71 Lean files, 18 notebook constructions, 1 Formal Papers row, 1 independent row, and 8 releases. Filtering OpenAI does not show 376 of 376.
 - Open the base path `/math-release-atlas/`, not `/`. Astro does not serve the table at the host root.
 - The option labels and the 376 / 71 / 18 / 25022 / 8 sentences are rendered from `data/families.json`. A catalogue change that moves those counts makes this journey fail until the expected text is updated from the data.

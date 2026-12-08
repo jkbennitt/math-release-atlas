@@ -74,7 +74,7 @@ The harness is Playwright, launched from `drive-home.mjs` with the repo's `playw
 node .cursor/skills/verify-atlas/scripts/drive-home.mjs
 ```
 
-That script drives the home and source overview. The other routes below are the same harness: open the URL, act, then read the resulting state. Counts below are the current catalogue: OpenAI Math 376 families and 736 manuscripts, AlphaProof Nexus 71 Lean files, AlphaEvolve 18 notebook constructions, Formal Papers 1 row (25022 formalizations), Anthropic 8 releases. The home table has 474 rows (376 + 71 + 18 + 1 + 8).
+That script drives the home and source overview. The other routes below are the same harness: open the URL, act, then read the resulting state. Counts below are the current catalogue: OpenAI Math 376 families and 736 manuscripts, AlphaProof Nexus 71 Lean files, AlphaEvolve 18 notebook constructions, Formal Papers 1 row (25022 formalizations), Independent 1 Lean-checked claim, Anthropic 8 releases. The home table has 475 rows (376 + 71 + 18 + 1 + 1 + 8).
 
 | Route | What to read |
 | --- | --- |

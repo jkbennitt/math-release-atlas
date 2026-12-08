@@ -53,7 +53,7 @@ const commit = atlas.upstream.commit;
       Family pages list the other families cited from upstream manuscript sources. Each edge comes
       from an <code>OAI:</code> key and links to the file that contains that key. The{" "}
       <a href={`${base}graph/`}>citation graph</a> draws those edges and repeats them in a list.
-      AlphaProof Nexus, AlphaEvolve, and Anthropic records have no citation data in this atlas,
+      AlphaProof Nexus, AlphaEvolve, Formal Papers, Independent, and Anthropic records have no citation data in this atlas,
       so they are not nodes on that graph. AlphaEvolve rows are notebook constructions.
       A shared-topic link, when one is recorded, is labeled our grouping, not a citation.
     </p>
@@ -133,6 +133,17 @@ const commit = atlas.upstream.commit;
     </p>
     <p>
       <a href={`${base}source/formal-papers/`}>Formal Papers source page</a>
+    </p>
+
+    <h2>Independent</h2>
+    <p>
+      Independent is a curated source, next to the laboratory catalogues. The row is one
+      Lean-checked claim, independently rebuilt. {atlas.independent.statement}
+      {" "}
+      {atlas.independent.license_note}
+    </p>
+    <p>
+      <a href={`${base}source/independent/`}>Independent source page</a>
     </p>
 
     <h2>Anthropic</h2>

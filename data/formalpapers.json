@@ -29,7 +29,8 @@
     "paperlib_root_lean": 1,
     "script_lean_files": 5,
     "hub_lean_files": 40934,
-    "lean_files": 255212
+    "lean_files": 255212,
+    "table_rows": 1
   },
   "periods": [
     {
@@ -327,5 +328,5 @@
       "lean_files": 1
     }
   ],
-  "snapshot_digest": "73fe07d2a14220acc47ceeaad3340ab72378b1a046e156c2ea2b4a7b854318ca"
+  "snapshot_digest": "5a5493bec6a0974d1f6f7609e541f2973b35d9adb36d797dae81c30860976538"
 }

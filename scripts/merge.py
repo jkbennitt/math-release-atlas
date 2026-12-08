@@ -11,6 +11,7 @@ from alphaproof import ALPHAPROOF_JSON, SOURCES_JSON, catalogue_extras
 from alphaevolve import ALPHAEVOLVE_JSON
 from anthropic import ANTHROPIC_JSON
 from formalpapers import FORMALPAPERS_JSON
+from independent import INDEPENDENT_JSON
 from atlaslib import (
     CAUTIONS_JSON,
     CURATED_DIR,
@@ -49,7 +50,8 @@ def main() -> int:
     anthropic = read_json(ANTHROPIC_JSON)
     alphaevolve = read_json(ALPHAEVOLVE_JSON)
     formalpapers = read_json(FORMALPAPERS_JSON)
-    extras = catalogue_extras(upstream, alphaproof, anthropic, alphaevolve, formalpapers)
+    independent = read_json(INDEPENDENT_JSON)
+    extras = catalogue_extras(upstream, alphaproof, anthropic, alphaevolve, formalpapers, independent)
     registry = extras["sources"]
     pins = load_upstream_pins()
     merged = merge_data(

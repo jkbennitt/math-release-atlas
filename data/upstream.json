@@ -16889,7 +16889,7 @@
     },
     "formal-papers": {
       "commit": "658b2fbcb57f796710fef90180ea45e5f169d282",
-      "digest": "73fe07d2a14220acc47ceeaad3340ab72378b1a046e156c2ea2b4a7b854318ca",
+      "digest": "5a5493bec6a0974d1f6f7609e541f2973b35d9adb36d797dae81c30860976538",
       "periods": [
         {
           "repo": "formal-papers-2026",
@@ -17058,6 +17058,20 @@
         {
           "repo": "formal-papers-pre1500",
           "commit": "70c4fe221e5936c65c13b730ff1c67ae245c5d7b"
+        }
+      ]
+    },
+    "independent": {
+      "commit": "b3c3d1a99bfeed2c18c66dc77df73c8466af8b97",
+      "digest": "6bf7ffb72c187458114b3b01d43e15e2cd27d3ae1ea8f49215c2262c1b625fbb",
+      "repos": [
+        {
+          "repo": "leanprover-community/riemann-hypothesis",
+          "commit": "b3c3d1a99bfeed2c18c66dc77df73c8466af8b97"
+        },
+        {
+          "repo": "lsernau/grh-lean",
+          "commit": "72fead102f663d5c7a407964a13dc0cf9d977207"
         }
       ]
     }

@@ -11,7 +11,11 @@ export const PREVIEW_HEIGHT = 630;
 // The dist check fails when the built alt text differs.
 const SOCIAL_IMAGE_ALT_MAX = 420;
 const FORMALIZATION_NOTE = "Fermat's Last Theorem: Formalization, not a new result";
-const HEADLINE = "AI math claims: on paper, or in Lean?";
+// The painted card keeps the question. The alt drops it so the independent
+// caveat still fits under the 400-character slack check. Keep this identical
+// to ALT_LEAD in scripts/og_card.py.
+const ALT_LEAD = "AI math claims:";
+const INDEPENDENT_ALT = "· no mathematician read-through";
 const SHARE_LABEL = "Share with Lean files";
 const LEAN_MAIN = "main-result-formalized";
 const LEAN_CHALLENGE = "comparator-challenge-only";
@@ -39,6 +43,7 @@ interface ShareRelease {
 interface ShareBlock {
   source?: { id?: string };
   catalogue_shape?: string;
+  badge?: string;
   counts?: {
     papers?: number;
     papers_with_lean?: number;
@@ -49,6 +54,9 @@ interface ShareBlock {
     protocol_soundness?: number;
     records?: number;
     notebooks?: number;
+    claims?: number;
+    lean_checked?: number;
+    table_rows?: number;
   };
   gaps?: ShareGap[];
   releases?: ShareRelease[];
@@ -73,12 +81,16 @@ function joinSeries(items: string[], conjunction: string): string {
   return `${items.slice(0, -1).join(", ")}, ${conjunction} ${items[items.length - 1]}`;
 }
 
+const AFFILIATION_SKIP = new Set(["Independent"]);
+
 function affiliation(orgs: string[]): string {
   const unique: string[] = [];
   for (const org of orgs) {
-    if (!unique.includes(org)) {
-      unique.push(org);
-    }
+    if (AFFILIATION_SKIP.has(org) || unique.includes(org)) continue;
+    unique.push(org);
+  }
+  if (unique.length === 0) {
+    throw new Error("preview affiliation has no organizations");
   }
   return `Unofficial, not affiliated with ${joinSeries(unique, "or")}.`;
 }
@@ -313,6 +325,25 @@ function releaseRow(name: string, org: string, block: ShareBlock): ShareRow {
   };
 }
 
+function claimRow(name: string, org: string, block: ShareBlock): ShareRow {
+  const claims = integer(block.counts?.claims);
+  if (claims !== 1) {
+    throw new Error(`${name} has no single Lean-checked claim`);
+  }
+  if (integer(block.counts?.lean_checked) !== claims || integer(block.counts?.table_rows) !== claims) {
+    throw new Error(`${name} claim count does not match its home row`);
+  }
+  if (block.badge !== "Lean-checked claim, independently rebuilt") {
+    throw new Error(`${name} badge drifted`);
+  }
+  return {
+    name,
+    org,
+    percent: "",
+    alt: INDEPENDENT_ALT,
+  };
+}
+
 function libraryRow(name: string, org: string, block: ShareBlock): ShareRow {
   const papers = integer(block.counts?.papers);
   const withLean = integer(block.counts?.papers_with_lean);
@@ -358,6 +389,9 @@ function rowFor(sourceId: string, name: string, org: string): ShareRow {
   if (block.catalogue_shape === "formalization-library") {
     return libraryRow(name, org, block);
   }
+  if (block.catalogue_shape === "independent-claim") {
+    return claimRow(name, org, block);
+  }
   if (Array.isArray(block.releases)) {
     return releaseRow(name, org, block);
   }
@@ -401,8 +435,8 @@ export function previewAltFromCatalogue(): string {
   const note = formalizationNote();
   const line = affiliation(rows.map((row) => row.org));
   const alt = note
-    ? `${SITE_NAME}. ${HEADLINE} ${SHARE_LABEL}: ${body}. ${note}. ${line}`
-    : `${SITE_NAME}. ${HEADLINE} ${SHARE_LABEL}: ${body}. ${line}`;
+    ? `${ALT_LEAD} ${SHARE_LABEL}: ${body}. ${note}. ${line}`
+    : `${ALT_LEAD} ${SHARE_LABEL}: ${body}. ${line}`;
   rejectClaimWords(alt, "preview alt");
   if (alt.length > SOCIAL_IMAGE_ALT_MAX) {
     throw new Error(`preview alt is ${alt.length} characters, over ${SOCIAL_IMAGE_ALT_MAX}`);

@@ -7,12 +7,13 @@ const evidence = process.env.VERIFY_ATLAS_EVIDENCE || "/tmp/verify-atlas-evidenc
 const port = (await readFile(`${stateDir}/port`, "utf8")).trim();
 const home = `http://127.0.0.1:${port}/math-release-atlas/`;
 const chrome = process.env.GRAPH_CHROME || "/tmp/chrome157/chrome-linux64/chrome";
-const total = 376 + 71 + 18 + 1 + 8;
+const total = 376 + 71 + 18 + 1 + 1 + 8;
 const counts = [
   { value: "openai-math", label: "OpenAI Math (376)", visible: 376 },
   { value: "alphaproof-nexus", label: "AlphaProof Nexus (71)", visible: 71 },
   { value: "alphaevolve", label: "AlphaEvolve (18)", visible: 18 },
   { value: "formal-papers", label: "Formal Papers (1)", visible: 1 },
+  { value: "independent", label: "Independent (1)", visible: 1 },
   { value: "anthropic", label: "Anthropic (8)", visible: 8 },
 ];
 
@@ -62,6 +63,9 @@ try {
     fail(`catalogue missed the AlphaEvolve count: ${catalogue}`);
   }
   if (!catalogue.includes("8 releases")) fail(`catalogue missed the Anthropic count: ${catalogue}`);
+  if (!catalogue.includes("Lean-checked claim, independently rebuilt")) {
+    fail(`catalogue missed the independent label: ${catalogue}`);
+  }
   const openaiCommitHref = await page.locator('a[href*="github.com/openai/math/commit/"]').first().getAttribute("href");
   const openaiCommit = openaiCommitHref ? openaiCommitHref.split("/commit/")[1] : "";
   if (!/^[0-9a-f]{40}$/.test(openaiCommit)) fail(`openai commit ${openaiCommitHref}`);
@@ -157,6 +161,9 @@ try {
   }
   if (!graphBody.includes("Formal Papers")) {
     fail("graph page did not name Formal Papers");
+  }
+  if (!graphBody.includes("Independent") || !graphBody.includes("have no citation data")) {
+    fail("graph page did not say Independent has no citation data");
   }
   if (!graphBody.includes("AlphaEvolve") || !graphBody.includes("have no citation data")) {
     fail("graph page did not say AlphaEvolve has no citation data");

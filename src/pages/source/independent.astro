@@ -1,0 +1,72 @@
+---
+import Base from "../../layouts/Base.astro";
+import { atlas, formatIso, shortSha } from "../../lib/atlas";
+
+const base = import.meta.env.BASE_URL;
+const record = atlas.independent;
+const commit = record.source.commit;
+const shorter = record.source.also?.[0];
+---
+
+<Base
+  title="Independent · Math Release Atlas"
+  description="Lean-checked claim, independently rebuilt. Receipts from the pinned repositories and the cited checks. This atlas did not run Lean."
+>
+  <article class="prose source-page">
+    <p class="meta"><a href={`${base}source/`}>All sources</a></p>
+    <h1>Independent</h1>
+    <p class="status-line">
+      <span class="badge lean-checked">{record.badge}</span>
+      <span>{record.check_wording}</span>
+    </p>
+    <p>
+      {record.source.org}. Repository{" "}
+      <a href={record.source.repo}>{record.source.repo}</a>.
+      Commit <a href={`${record.source.repo}/commit/${commit}`}><code>{commit}</code></a>{" "}
+      ({shortSha(commit)}), committed {formatIso(record.commit_date)}, message “{record.commit_subject}”.
+      License: {record.source.license}. {record.license_note}
+    </p>
+    {shorter ? (
+      <p>
+        {shorter.label}. Repository <a href={shorter.repo}>{shorter.repo}</a>.
+        Commit <a href={`${shorter.repo}/commit/${shorter.commit}`}><code>{shorter.commit}</code></a>{" "}
+        ({shortSha(shorter.commit)}).
+      </p>
+    ) : null}
+    <p class="summary-lead">{record.statement}</p>
+    <h2>Receipts</h2>
+    {record.receipts.map((item) => (
+      <p>
+        {item.note}{" "}
+        <a href={item.url}>{item.label}</a>.
+      </p>
+    ))}
+    <h2>Pinned repositories</h2>
+    <p>
+      Each commit below is the commit recorded in the pin. Guard re-reads both READMEs at these commits.
+      The daily sync keeps this pin.
+    </p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Repository</th>
+            <th>Commit</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          {record.repos.map((item) => (
+            <tr>
+              <td>
+                <a href={`https://github.com/${item.repo}/commit/${item.commit}`}>{item.repo}</a>
+              </td>
+              <td><code>{shortSha(item.commit)}</code></td>
+              <td>{item.role}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</Base>

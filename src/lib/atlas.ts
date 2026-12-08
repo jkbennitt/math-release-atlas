@@ -384,8 +384,45 @@ export interface FormalPapersData {
     script_lean_files: number;
     hub_lean_files: number;
     lean_files: number;
+    table_rows: number;
   };
   periods: FormalPapersPeriod[];
+}
+
+export interface IndependentReceipt {
+  note: string;
+  label: string;
+  url: string;
+}
+
+export interface IndependentRepo {
+  repo: string;
+  commit: string;
+  role: string;
+}
+
+export interface IndependentData {
+  catalogue_shape: "independent-claim";
+  source: SourceInfo;
+  commit_date: string;
+  commit_subject: string;
+  badge: string;
+  title: string;
+  statement: string;
+  check_wording: string;
+  license_note: string;
+  readme_url: string;
+  counts: {
+    claims: number;
+    lean_checked: number;
+    modules: number;
+    archive_lines: number;
+    readable_code_lines: number;
+    compact_code_lines: number;
+    table_rows: number;
+  };
+  repos: IndependentRepo[];
+  receipts: IndependentReceipt[];
 }
 
 export interface AtlasData {
@@ -395,6 +432,7 @@ export interface AtlasData {
   alphaproof: AlphaProofData;
   alphaevolve: AlphaEvolveData;
   formalpapers: FormalPapersData;
+  independent: IndependentData;
   anthropic: AnthropicData;
   cross: CrossJoin;
   upstream: {

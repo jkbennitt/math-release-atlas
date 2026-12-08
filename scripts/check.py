@@ -38,6 +38,7 @@ from alphaproof import (
 )
 from alphaevolve import ALPHAEVOLVE_JSON, assert_alphaevolve, verify_recorded_alphaevolve
 from formalpapers import FORMALPAPERS_JSON, assert_formalpapers, verify_recorded_formalpapers
+from independent import INDEPENDENT_JSON, assert_independent, verify_recorded_independent
 from anthropic import (
     ANTHROPIC_JSON,
     assert_anthropic,
@@ -174,12 +175,14 @@ def check_source() -> list[str]:
         anthropic_payload = read_json(ANTHROPIC_JSON)
         alphaevolve_payload = read_json(ALPHAEVOLVE_JSON)
         formalpapers_payload = read_json(FORMALPAPERS_JSON)
+        independent_payload = read_json(INDEPENDENT_JSON)
         extras = catalogue_extras(
             upstream,
             alphaproof_payload,
             anthropic_payload,
             alphaevolve_payload,
             formalpapers_payload,
+            independent_payload,
         )
         pins = load_upstream_pins()
         assert_counts(upstream, pins)
@@ -203,6 +206,9 @@ def check_source() -> list[str]:
         assert_formalpapers(formalpapers_payload, pins)
         if formalpapers_payload["source"]["commit"] != pins["formal-papers"]["commit"]:
             raise AtlasError("formal-papers checks did not run for the pin in upstream.json")
+        assert_independent(independent_payload, pins)
+        if independent_payload["source"]["commit"] != pins["independent"]["commit"]:
+            raise AtlasError("independent checks did not run for the pin in upstream.json")
         assert_cross_source(
             upstream["upstream"]["commit"],
             alphaproof_payload["source"]["commit"],
@@ -2549,6 +2555,9 @@ Abstract with ABSTRACT-MARKER that must stay out of the summary.
     merge_error = merge_status_self_test()
     if merge_error:
         failures.append(merge_error)
+    race_error = citation_map_race_self_test()
+    if race_error:
+        failures.append(race_error)
     lens_pin_error = lens_pin_self_test()
     if lens_pin_error:
         failures.append(lens_pin_error)
@@ -2611,14 +2620,20 @@ def _home_share_fixture(document: dict) -> str:
             f'<span class="seg seg-{segment["role"]}" style="flex-grow: {segment["count"]}"></span>'
             for segment in row["segments"]
         )
-        aria = f"{row['name']} {row['percent']}. {row['caption']}"
+        if row["segments"]:
+            aria = f"{row['name']} {row['percent']}. {row['caption']}"
+            bar = (
+                f"<span class=\"share-pct\">{row['percent']}</span>"
+                f"<div class=\"share-bar\" role=\"img\" aria-label=\"{aria}\"></div>"
+                f"{segments}"
+            )
+        else:
+            bar = ""
         items.append(
             "<li>"
             f"<span>{row['name']}</span>"
             f"<span class=\"share-unit\">{row['unit']}</span>"
-            f"<span class=\"share-pct\">{row['percent']}</span>"
-            f"<div class=\"share-bar\" role=\"img\" aria-label=\"{aria}\"></div>"
-            f"{segments}"
+            f"{bar}"
             f"<p class=\"share-caption share-caption-full\">{row['caption']}</p>"
             f"<p class=\"share-caption share-caption-short\">{row['shortCaption']}</p>"
             "</li>"
@@ -2633,6 +2648,58 @@ def _home_share_fixture(document: dict) -> str:
         f"<ul class=\"share-legend\">{legend}</ul>"
         "</section>"
     )
+
+
+def independent_share_failures(catalog: dict) -> list[str]:
+    """The independent share row has no percent bar, and the caveat is on every surface."""
+    failures: list[str] = []
+    caveat = og_card.INDEPENDENT_CAPTION
+    phrases = ("no mathematician read-through", "atlas did not run Lean")
+    try:
+        document = og_card.share_document(catalog)
+        drawn = og_card.planned_text(catalog)
+        alt = og_card.card_alt(catalog)
+    except SystemExit as exc:
+        return [f"independent share card did not render: {exc}"]
+    rows = [row for row in document["rows"] if row["name"] == "Independent"]
+    if len(rows) != 1:
+        return ["independent share row is missing"]
+    row = rows[0]
+    if row["percent"] or row["segments"]:
+        failures.append(
+            f"independent share shows a percent bar: {row['percent']!r} {row['segments']!r}"
+        )
+    if row["caption"] != caveat or row["shortCaption"] != caveat:
+        failures.append(
+            f"independent share caption dropped the caveat: {row['caption']!r} / {row['shortCaption']!r}"
+        )
+    for phrase in phrases:
+        if phrase not in str(row["caption"]) or phrase not in str(row["shortCaption"]):
+            failures.append(f"independent share caption lacks {phrase!r}")
+    try:
+        start = drawn.index("Independent")
+        end = drawn.index("Anthropic", start)
+    except ValueError:
+        failures.append("independent share card text is missing")
+        block: list[str] = []
+    else:
+        block = drawn[start:end]
+    joined = " ".join(block)
+    if any("%" in line for line in block):
+        failures.append(f"independent share card shows a percent: {block}")
+    for phrase in phrases:
+        if phrase not in joined:
+            failures.append(f"independent share card lacks {phrase!r}")
+    if "no mathematician read-through" not in alt:
+        failures.append("independent share alt lacks the read-through caveat")
+    if "100%" in alt:
+        failures.append("independent share alt shows 100%")
+    for other in document["rows"]:
+        if other["name"] == "Independent":
+            continue
+        if not str(other["percent"]).endswith("%") or not other["segments"]:
+            failures.append(f"{other['name']} lost its share bar")
+    return failures
 
 
 def preview_self_test() -> list[str]:
@@ -2806,10 +2873,22 @@ def preview_self_test() -> list[str]:
         failures.append(f"catalogue alt omits the formalization note: {catalogue_alt}")
     if "AI math claims:" not in catalogue_alt:
         failures.append(f"catalogue alt does not describe the share card: {catalogue_alt}")
-    for source_name in ("OpenAI Math", "AlphaProof Nexus", "AlphaEvolve", "Formal Papers", "Anthropic"):
+    for source_name in (
+        "OpenAI Math",
+        "AlphaProof Nexus",
+        "AlphaEvolve",
+        "Formal Papers",
+        "Independent",
+        "Anthropic",
+    ):
         if source_name not in catalogue_alt:
             failures.append(f"catalogue alt omits {source_name}: {catalogue_alt}")
-    if not catalogue_alt.endswith("Unofficial, not affiliated with OpenAI, Google DeepMind, or Anthropic."):
+    affiliation = atlaslib.affiliation_sentence([str(source["org"]) for source in catalog["sources"]["sources"]])
+    if affiliation != "Unofficial, not affiliated with OpenAI, Google DeepMind, or Anthropic.":
+        failures.append(f"catalogue affiliation drifted: {affiliation}")
+    if "affiliated with OpenAI, Google DeepMind, Independent" in catalogue_alt:
+        failures.append(f"catalogue affiliation lists Independent as an organization: {catalogue_alt}")
+    if not catalogue_alt.endswith(affiliation):
         failures.append(f"catalogue alt dropped the affiliation: {catalogue_alt}")
     share_page = good.replace(alt, catalogue_alt)
     share_failures = check_social_preview(share_page, "fixture", prefix, entries, catalog)
@@ -3068,6 +3147,16 @@ def preview_self_test() -> list[str]:
     missing_aria = share_html.replace(f' aria-label="{openai_aria}"', "", 1)
     if not any("screen-reader label" in item for item in atlaslib.check_home_share(missing_aria, catalog)):
         failures.append("a share bar without a screen-reader label was accepted")
+    failures.extend(independent_share_failures(catalog))
+    barred = share_html.replace(
+        ">Independent</span>",
+        ">Independent</span><span class=\"share-pct\">100%</span><div class=\"share-bar\"></div>",
+        1,
+    )
+    if barred == share_html or not any(
+        "percent bar" in item for item in atlaslib.check_home_share(barred, catalog)
+    ):
+        failures.append("an independent percent bar was accepted")
     image = og_card.render(catalog)
     blob = og_card.png_bytes(image)
     if og_card.png_bytes(og_card.render(catalog)) != blob:
@@ -3204,6 +3293,36 @@ def _commit_file(repo: Path, name: str, text: str) -> str:
     _git(repo, "add", name)
     _git(repo, "-c", "commit.gpgsign=false", "commit", "-m", name)
     return _git(repo, "rev-parse", "HEAD")
+
+
+def citation_map_race_self_test() -> str | None:
+    """A citation-map click during the 3D import must stay the latest selection."""
+    text = (ROOT / "src" / "scripts" / "graph-canvas.ts").read_text(encoding="utf-8")
+    show = text.split("async function showSpace", 1)[-1].split("function showCitationMap", 1)[0]
+    if "takeSelection()" not in show:
+        return "showSpace does not take a selection token"
+    if show.find("showMapButton(true)") > show.find("await import("):
+        return "showSpace hides the citation map control until the 3D chunk has loaded"
+    if show.find("selectionIsCurrent") < show.find("await import("):
+        return "showSpace applies the 3D view before checking the selection token"
+    citation = text.split("function showCitationMap", 1)[-1].split("function ", 1)[0]
+    if "takeSelection()" not in citation:
+        return "showCitationMap does not take a selection token"
+    if "active:" not in show:
+        return "showSpace does not tell mountGraph3d when the selection is stale"
+    catch = show.split("} catch {", 1)[-1]
+    replace_at = catch.find("replaceWebglCanvas(space)")
+    stale_return = catch.find("if (!current) return")
+    if replace_at < 0 or stale_return < 0 or replace_at > stale_return:
+        return "a stale rejected 3D mount returns before replacing the canvas"
+    if catch.find("flat.appendChild(label)") > replace_at:
+        return "a rejected 3D mount drops labels with the canvas"
+    mount = (ROOT / "src" / "scripts" / "graph-3d.ts").read_text(encoding="utf-8")
+    active_at = mount.find("if (options.active")
+    renderer_at = mount.find("new WebGLRenderer")
+    if active_at < 0 or renderer_at < 0 or active_at > renderer_at:
+        return "mountGraph3d creates a WebGL context before checking the selection"
+    return None
 
 
 def lens_pin_self_test() -> str | None:
@@ -3772,6 +3891,7 @@ def main() -> int:
             verify_recorded_anthropic()
             verify_recorded_alphaevolve()
             verify_recorded_formalpapers()
+            verify_recorded_independent()
         except AtlasError as exc:
             failures.append(str(exc))
         except subprocess.CalledProcessError as exc:
