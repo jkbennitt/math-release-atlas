@@ -1,10 +1,14 @@
 # Math Release Atlas
 
-Unofficial index of four pinned catalogues. One is the result families in the
+Unofficial index of five pinned catalogues. One is the result families in the
 manuscript collection at github.com/openai/math. Another is the Lean files
 in github.com/google-deepmind/alphaproof-nexus-results, read with arXiv
 2605.22763. Another is the notebook constructions in
-github.com/google-deepmind/alphaevolve. The Anthropic repositories are
+github.com/google-deepmind/alphaevolve. Another is the AI formalizations of
+already-published papers in github.com/google-deepmind/formal-papers, built
+on PaperLib. Some of those results depend on tagged megatheorem axioms, which
+are assumptions. The repository says this is not an officially supported
+Google product. The Anthropic repositories are
 github.com/anthropics/formal-math, github.com/anthropics/fermats-last-theorem,
 and github.com/anthropics/FlashProve.
 Not affiliated with OpenAI, Google DeepMind, or Anthropic.
@@ -70,7 +74,7 @@ any built page is missing `og:image` or `twitter:card`, if `og:image` or
 `og:image:alt` is over 420 characters, if `twitter:description` or
 `og:description` is over 200 characters, or if `twitter:title` is over 70
 characters.
-Package version 0.5.1.
+Package version 0.6.0.
 
 To regenerate the catalogue from a clone that is already at the commit you
 want:
@@ -318,9 +322,10 @@ the title map, a notebook named in the README for each of those directories, the
 and the two notebooks under `matmul_tensor_decompositions/`. A `.lean` file in that tree fails the build.
 At this pin the snapshot has 18 records, 15 maths problems, 19 notebooks, and 0 Lean files.
 `families.json` must be the merge of the OpenAI snapshot, the curated notes,
-the AlphaProof snapshot, the AlphaEvolve snapshot, and the Anthropic snapshot.
+the AlphaProof snapshot, the AlphaEvolve snapshot, the Formal Papers snapshot,
+and the Anthropic snapshot.
 Fixed cautions for families 002, 003,
-032, 102, 103, 107, and 376 always render.
+032, 102, 103, 107, 376, and 381 always render.
 
 The AlphaProof page shows the paper OEIS count beside the repository file
 count. While files are absent the label stays `not in repo / unexplained`
@@ -337,8 +342,15 @@ is named by more than one catalogue. At these pinned commits that list is
 empty. Per-row provenance is
 `MISSING`.
 
-The Anthropic page is five releases, not one row per Lean file. zeta23,
-3sum-apsp, and eth are new results. Fermat's Last Theorem is a formalization of a
+The Anthropic page is eight releases, not one row per Lean file. zeta23,
+3sum-apsp, eth, vp-vnp, lattices, and isp-hilbert-spaces are new results.
+vp-vnp deposits circuit-size claims about the Hamiltonian cycle polynomial and the permanent.
+The folder README says those claims separate VP from VNP and do not settle P versus NP.
+lattices deposits claims from four papers on lattice problems. It has no formalization.yaml.
+`.github/pins/lattices.env` sets MANUAL_ONLY=1, so pull requests and pushes do not run that folder.
+isp-hilbert-spaces deposits a claimed counterexample on ℓ² for the invariant subspace problem.
+The Fermat count line says Paper-to-Lean files for the files under the upstream P2M directory.
+Fermat's Last Theorem is a formalization of a
 known theorem, and its badge says Formalization. FlashProve is formalized
 cryptographic-protocol soundness in Lean 4 for a research prototype of a
 zero-knowledge argument of AI inference (Llama 4 Maverick on one H100).
@@ -361,7 +373,7 @@ reads pinned paths and the statement files fetched for each release. It does
 not read every Lean file in the Fermat repository. At these commits that scan
 finds no Erdős, OEIS, or Stacks ids, and the cross-source page says none are
 shared with OpenAI Math or AlphaProof Nexus. A directory that is not one of
-the five releases is recorded as skipped. At the recorded formal-math commit
+the eight releases is recorded as skipped. At the recorded formal-math commit
 that list is empty.
 
 The AlphaEvolve page lists one row per construction. The 15 maths rows are

@@ -61,15 +61,16 @@ const citedFamilies = new Set(citations.flatMap((edge) => [edge.from, edge.to]))
 
 <Base
   title="Citation graph · Math Release Atlas"
-  description="Citation edges come from OpenAI Math manuscripts only. AlphaProof Nexus, AlphaEvolve, and Anthropic records have no citation data in this atlas."
+  description="Citation edges come from OpenAI Math manuscripts only. AlphaProof Nexus, AlphaEvolve, Formal Papers, and Anthropic records have no citation data in this atlas."
 >
   <article class="graph-page">
     <h1>Citation graph</h1>
     <p>
       Citation edges come from OpenAI Math manuscripts only. Each citation is an <code>OAI:</code> key
-      in an upstream manuscript source. AlphaProof Nexus, AlphaEvolve, and Anthropic records have no citation data
+      in an upstream manuscript source. AlphaProof Nexus, AlphaEvolve, Formal Papers, and Anthropic records have no citation data
       in this atlas. The list names every directed edge and links the file that contains the key. The
-      map below draws the same edges. The list and this map work with no JavaScript.
+      map below draws the same edges. Citation map returns to that drawing after 3D view or Flat map.
+      The list and this map work with no JavaScript.
     </p>
     <p>
       Shared problem identifiers are compared on the <a href={`${base}source/cross/`}>cross-source page</a>.
@@ -88,6 +89,7 @@ const citedFamilies = new Set(citations.flatMap((edge) => [edge.from, edge.to]))
           Where the browser draws HTML inside a canvas, a 3D view of these same edges is
           available. The 3D view adds no edges.
         </p>
+        <div class="graph-layout">
         <div class="graph-actions">
           <button type="button" id="graph-3d" hidden>3D view</button>
           <button type="button" id="graph-spin" hidden>Pause rotation</button>
@@ -179,6 +181,10 @@ const citedFamilies = new Set(citations.flatMap((edge) => [edge.from, edge.to]))
           ))}
         </canvas>
         <canvas class="graph-webgl" width={size} height={size} content="drawable" aria-label="Map of the citation edges listed below." hidden></canvas>
+        </div>
+        </div>
+        <div class="graph-actions graph-map-return">
+          <button type="button" id="graph-map" hidden>Citation map</button>
         </div>
         </div>
       )

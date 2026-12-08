@@ -37,6 +37,7 @@ from alphaproof import (
     verify_recorded_alphaproof,
 )
 from alphaevolve import ALPHAEVOLVE_JSON, assert_alphaevolve, verify_recorded_alphaevolve
+from formalpapers import FORMALPAPERS_JSON, assert_formalpapers, verify_recorded_formalpapers
 from anthropic import (
     ANTHROPIC_JSON,
     assert_anthropic,
@@ -172,7 +173,14 @@ def check_source() -> list[str]:
         alphaproof_payload = read_json(ALPHAPROOF_JSON)
         anthropic_payload = read_json(ANTHROPIC_JSON)
         alphaevolve_payload = read_json(ALPHAEVOLVE_JSON)
-        extras = catalogue_extras(upstream, alphaproof_payload, anthropic_payload, alphaevolve_payload)
+        formalpapers_payload = read_json(FORMALPAPERS_JSON)
+        extras = catalogue_extras(
+            upstream,
+            alphaproof_payload,
+            anthropic_payload,
+            alphaevolve_payload,
+            formalpapers_payload,
+        )
         pins = load_upstream_pins()
         assert_counts(upstream, pins)
         assert_upstream_digest(upstream, pins)
@@ -192,6 +200,9 @@ def check_source() -> list[str]:
         assert_alphaevolve(alphaevolve_payload, pins)
         if alphaevolve_payload["source"]["commit"] != pins["alphaevolve"]["commit"]:
             raise AtlasError("alphaevolve checks did not run for the pin in upstream.json")
+        assert_formalpapers(formalpapers_payload, pins)
+        if formalpapers_payload["source"]["commit"] != pins["formal-papers"]["commit"]:
+            raise AtlasError("formal-papers checks did not run for the pin in upstream.json")
         assert_cross_source(
             upstream["upstream"]["commit"],
             alphaproof_payload["source"]["commit"],
@@ -1382,7 +1393,7 @@ def anthropic_self_test() -> list[str]:
     )
     label = anthropic.module_count_label(5, extended, readme)
     expected_bits = (
-        "README says 5 modules, which is the 4 files under Theorems, P2M, and Definitions plus FinalCheck.lean.",
+        "README says 5 modules, which is the 4 files under Theorems, Paper-to-Lean (P2M), and Definitions plus FinalCheck.lean.",
         "The tree has 8 .lean files.",
         "The 3 extra .lean files are lakefile.lean, verification/comparator/Challenge.lean, and verification/comparator/Solution.lean.",
         "They are not package modules.",
@@ -1433,8 +1444,14 @@ def anthropic_self_test() -> list[str]:
             failures.append("recorded eth release is missing Lean files")
         if any("P2M files" in line for line in recorded["count_lines"]):
             failures.append("Anthropic count line still says P2M files")
-        if not any(line.endswith("Lean files (P2M).") for line in recorded["count_lines"]):
-            failures.append("Anthropic count line dropped the Lean files (P2M) label")
+        if any("Lean files (P2M)" in line for line in recorded["count_lines"]):
+            failures.append("Anthropic count line still says Lean files (P2M)")
+        if not any(line.endswith("Paper-to-Lean files.") for line in recorded["count_lines"]):
+            failures.append("Anthropic count line dropped the Paper-to-Lean files label")
+        recorded_ids = [item["id"] for item in recorded["releases"]]
+        for release_id in ("vp-vnp", "lattices", "isp-hilbert-spaces"):
+            if release_id not in recorded_ids:
+                failures.append(f"recorded Anthropic snapshot is missing {release_id}")
         for line in recorded["count_lines"]:
             if atlaslib.claim_word_hits(line):
                 failures.append(f"Anthropic count line uses a claim word: {line}")
@@ -2789,7 +2806,7 @@ def preview_self_test() -> list[str]:
         failures.append(f"catalogue alt omits the formalization note: {catalogue_alt}")
     if "AI math claims:" not in catalogue_alt:
         failures.append(f"catalogue alt does not describe the share card: {catalogue_alt}")
-    for source_name in ("OpenAI Math", "AlphaProof Nexus", "AlphaEvolve", "Anthropic"):
+    for source_name in ("OpenAI Math", "AlphaProof Nexus", "AlphaEvolve", "Formal Papers", "Anthropic"):
         if source_name not in catalogue_alt:
             failures.append(f"catalogue alt omits {source_name}: {catalogue_alt}")
     if not catalogue_alt.endswith("Unofficial, not affiliated with OpenAI, Google DeepMind, or Anthropic."):
@@ -2859,9 +2876,7 @@ def preview_self_test() -> list[str]:
         )
         release_short = f"{with_lean} of {len(releases)} with Lean"
     release_percent = f"{round(100 * with_lean / len(releases))}%"
-    family_alt = (
-        f"of {family_total} families ({main} main result, {challenge} challenge only, {paper} paper only)"
-    )
+    family_alt = f"{family_total}: {main} Lean, {challenge} challenge, {paper} paper"
     file_alt = f"({files} files, {absent} paper only)"
     def counted(count: int, singular: str, plural: str | None = None) -> str:
         word = singular if count == 1 else (plural if plural is not None else f"{singular}s")
@@ -3756,6 +3771,7 @@ def main() -> int:
             verify_recorded_alphaproof()
             verify_recorded_anthropic()
             verify_recorded_alphaevolve()
+            verify_recorded_formalpapers()
         except AtlasError as exc:
             failures.append(str(exc))
         except subprocess.CalledProcessError as exc:

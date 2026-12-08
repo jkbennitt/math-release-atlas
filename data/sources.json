@@ -9,30 +9,30 @@
       "paper": null,
       "license": "Apache-2.0",
       "sync": "sparse-fetch",
-      "commit": "4eaee87548250b2682affda7d05d947c05554bae",
+      "commit": "231fff3d84657fd4e36282e32c099d048bbe6b68",
       "preview": {
-        "fragment": "373 result families and 721 manuscripts from the OpenAI Math catalogue",
+        "fragment": "376 result families and 736 manuscripts from the OpenAI Math catalogue",
         "tiles": [
           {
-            "value": "373",
+            "value": "376",
             "label": "result families"
           },
           {
-            "value": "721",
+            "value": "736",
             "label": "manuscripts"
           }
         ],
         "detail": "",
         "bindings": [
           {
-            "value": "373",
+            "value": "376",
             "path": [
               "counts",
               "families"
             ]
           },
           {
-            "value": "721",
+            "value": "736",
             "path": [
               "counts",
               "manuscripts"
@@ -218,6 +218,72 @@
       }
     },
     {
+      "id": "formal-papers",
+      "name": "Formal Papers",
+      "org": "Google DeepMind",
+      "repo": "https://github.com/google-deepmind/formal-papers",
+      "commit": "658b2fbcb57f796710fef90180ea45e5f169d282",
+      "paper": null,
+      "license": "Apache-2.0",
+      "sync": "manual pin; daily sync opens a pull request when the hub or a period repository moves",
+      "preview": {
+        "fragment": "25022 formalizations of already-published papers from Formal Papers (42 period repositories, 255212 Lean files). Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean.",
+        "tiles": [
+          {
+            "value": "25022",
+            "label": "formalizations"
+          },
+          {
+            "value": "42",
+            "label": "period repositories"
+          },
+          {
+            "value": "255212",
+            "label": "Lean files"
+          },
+          {
+            "value": "40928",
+            "label": "PaperLib Lean files"
+          }
+        ],
+        "detail": "Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean. The repository says this is not an officially supported Google product.",
+        "bindings": [
+          {
+            "value": "25022",
+            "path": [
+              "formalpapers",
+              "counts",
+              "papers"
+            ]
+          },
+          {
+            "value": "42",
+            "path": [
+              "formalpapers",
+              "counts",
+              "period_repositories"
+            ]
+          },
+          {
+            "value": "255212",
+            "path": [
+              "formalpapers",
+              "counts",
+              "lean_files"
+            ]
+          },
+          {
+            "value": "40928",
+            "path": [
+              "formalpapers",
+              "counts",
+              "paperlib_lean_files"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "anthropic",
       "name": "Anthropic",
       "org": "Anthropic",
@@ -225,7 +291,7 @@
       "paper": null,
       "license": "Apache-2.0",
       "sync": "tree-snapshot",
-      "commit": "16a5ce41304fcdaea4e0be7c132e1c361dc26da5",
+      "commit": "6bb031d7ecd6f25331359cd20e5d4333f389da9b",
       "also": [
         {
           "label": "Fermat's Last Theorem",
@@ -239,18 +305,18 @@
         }
       ],
       "preview": {
-        "fragment": "91856 Lean files from Anthropic (5 releases, 3 new results, 1 formalization, 1 protocol-soundness release). Fermat's Last Theorem: Formalization, not a new result",
+        "fragment": "96524 Lean files from Anthropic (8 releases, 6 new results, 1 formalization, 1 protocol-soundness release). Fermat's Last Theorem: Formalization, not a new result",
         "tiles": [
           {
-            "value": "91856",
+            "value": "96524",
             "label": "Lean files"
           },
           {
-            "value": "5",
+            "value": "8",
             "label": "releases"
           },
           {
-            "value": "3",
+            "value": "6",
             "label": "new results"
           },
           {
@@ -261,7 +327,7 @@
         "detail": "Fermat's Last Theorem: Formalization, not a new result.",
         "bindings": [
           {
-            "value": "91856",
+            "value": "96524",
             "path": [
               "anthropic",
               "counts",
@@ -269,7 +335,7 @@
             ]
           },
           {
-            "value": "5",
+            "value": "8",
             "path": [
               "anthropic",
               "counts",
@@ -277,7 +343,7 @@
             ]
           },
           {
-            "value": "3",
+            "value": "6",
             "path": [
               "anthropic",
               "counts",

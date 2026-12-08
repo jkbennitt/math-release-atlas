@@ -7,12 +7,13 @@ const evidence = process.env.VERIFY_ATLAS_EVIDENCE || "/tmp/verify-atlas-evidenc
 const port = (await readFile(`${stateDir}/port`, "utf8")).trim();
 const home = `http://127.0.0.1:${port}/math-release-atlas/`;
 const chrome = process.env.GRAPH_CHROME || "/tmp/chrome157/chrome-linux64/chrome";
-const total = 373 + 71 + 18 + 5;
+const total = 376 + 71 + 18 + 1 + 8;
 const counts = [
-  { value: "openai-math", label: "OpenAI Math (373)", visible: 373 },
+  { value: "openai-math", label: "OpenAI Math (376)", visible: 376 },
   { value: "alphaproof-nexus", label: "AlphaProof Nexus (71)", visible: 71 },
   { value: "alphaevolve", label: "AlphaEvolve (18)", visible: 18 },
-  { value: "anthropic", label: "Anthropic (5)", visible: 5 },
+  { value: "formal-papers", label: "Formal Papers (1)", visible: 1 },
+  { value: "anthropic", label: "Anthropic (8)", visible: 8 },
 ];
 
 function fail(message) {
@@ -50,14 +51,17 @@ try {
     if (label !== count.label) fail(`option ${count.value} is ${JSON.stringify(label)}`);
   }
   const catalogue = await textOf(page.locator("ul.catalogue"));
-  if (!catalogue.includes("373 families and 721 manuscripts")) {
+  if (!catalogue.includes("376 families and 736 manuscripts")) {
     fail(`catalogue missed the OpenAI count: ${catalogue}`);
+  }
+  if (!catalogue.includes("25022 formalizations")) {
+    fail(`catalogue missed the Formal Papers count: ${catalogue}`);
   }
   if (!catalogue.includes("71 Lean files")) fail(`catalogue missed the AlphaProof count: ${catalogue}`);
   if (!catalogue.includes("18 notebook constructions")) {
     fail(`catalogue missed the AlphaEvolve count: ${catalogue}`);
   }
-  if (!catalogue.includes("5 releases")) fail(`catalogue missed the Anthropic count: ${catalogue}`);
+  if (!catalogue.includes("8 releases")) fail(`catalogue missed the Anthropic count: ${catalogue}`);
   const openaiCommitHref = await page.locator('a[href*="github.com/openai/math/commit/"]').first().getAttribute("href");
   const openaiCommit = openaiCommitHref ? openaiCommitHref.split("/commit/")[1] : "";
   if (!/^[0-9a-f]{40}$/.test(openaiCommit)) fail(`openai commit ${openaiCommitHref}`);
@@ -90,7 +94,7 @@ try {
   const heading = await textOf(page.locator("h1"));
   if (heading !== "Manuscript catalogue") fail(`source heading ${JSON.stringify(heading)}`);
   const lead = await textOf(page.locator("p.summary-lead"));
-  if (!lead.includes("373 result families and 721 manuscripts")) {
+  if (!lead.includes("376 result families and 736 manuscripts")) {
     fail(`source lead is ${JSON.stringify(lead)}`);
   }
   await writeFile(`${evidence}/source-openai.html`, await page.content());
@@ -129,6 +133,14 @@ try {
   if (!anthropicCounts.includes("flashprove: 29566 Lean files.")) {
     fail(`anthropic counts missed FlashProve: ${anthropicCounts}`);
   }
+  for (const phrase of [
+    "vp-vnp: 324 Lean files.",
+    "lattices: 4328 Lean files.",
+    "isp-hilbert-spaces: 16 Lean files.",
+    "fermat-last-theorem: 29513 Paper-to-Lean files.",
+  ]) {
+    if (!anthropicCounts.includes(phrase)) fail(`anthropic counts missed ${JSON.stringify(phrase)}: ${anthropicCounts}`);
+  }
   await writeFile(`${evidence}/source-anthropic.html`, await page.content());
   await page.screenshot({ path: `${evidence}/source-anthropic.png` });
   notes.push("anthropic page names FlashProve");
@@ -140,14 +152,17 @@ try {
   const graphHeading = await textOf(page.locator("h1"));
   if (graphHeading !== "Citation graph") fail(`graph heading ${JSON.stringify(graphHeading)}`);
   const graphBody = await textOf(page.locator("article"));
-  if (!graphBody.includes("119 directed links among 125 families in this catalogue.")) {
+  if (!graphBody.includes("124 directed links among 128 families in this catalogue.")) {
     fail(`graph sentence drifted: ${graphBody}`);
+  }
+  if (!graphBody.includes("Formal Papers")) {
+    fail("graph page did not name Formal Papers");
   }
   if (!graphBody.includes("AlphaEvolve") || !graphBody.includes("have no citation data")) {
     fail("graph page did not say AlphaEvolve has no citation data");
   }
   const edges = await page.locator("ul.edge-list > li").count();
-  if (edges !== 119) fail(`graph listed ${edges} edges`);
+  if (edges !== 124) fail(`graph listed ${edges} edges`);
   const svgHidden = await graphSvg.getAttribute("hidden");
   notes.push(svgHidden !== null ? "graph map hidden after the canvas labels draw" : "graph map stayed visible");
   const graph3d = page.locator("#graph-3d");
@@ -165,7 +180,23 @@ try {
     }
     const webglHidden = await page.locator("canvas.graph-webgl").getAttribute("hidden");
     if (webglHidden !== null) fail("graph webgl canvas stayed hidden after 3D view");
-    notes.push(`graph 3d -> ${after}; spin ${spin}`);
+    const mapInSpace = await page.locator("#graph-map").getAttribute("hidden");
+    if (mapInSpace !== null) fail("citation map control is hidden in the 3D view");
+    await graph3d.click();
+    await page.locator("#graph-3d", { hasText: "3D view" }).waitFor({ timeout: 15000 });
+    const flatHidden = await graphSvg.getAttribute("hidden");
+    if (flatHidden === null) fail("flat canvas left the citation map visible");
+    const mapOnFlat = await page.locator("#graph-map").getAttribute("hidden");
+    if (mapOnFlat !== null) fail("citation map control is hidden on the flat canvas");
+    await page.locator("#graph-map").click();
+    await page.waitForFunction(() => {
+      const svg = document.querySelector("svg.graph-map");
+      const map = document.querySelector("#graph-map");
+      return !!svg && !svg.hasAttribute("hidden") && !!map && map.hasAttribute("hidden");
+    });
+    const restored = await textOf(graph3d);
+    if (restored !== "3D view") fail(`graph 3d button after citation map is ${JSON.stringify(restored)}`);
+    notes.push(`graph 3d -> ${after}; spin ${spin}; citation map restored ${restored}`);
   } else if ((await graph3d.getAttribute("hidden")) === null) {
     fail("graph 3d button was visible without the pinned Chrome binary");
   } else {
@@ -173,7 +204,7 @@ try {
   }
   await writeFile(`${evidence}/graph.html`, await page.content());
   await page.screenshot({ path: `${evidence}/graph.png` });
-  notes.push(`graph -> 119 edges`);
+  notes.push(`graph -> ${edges} edges`);
 
   await page.goto(home, { waitUntil: "networkidle", timeout: 60000 });
   const familyLink = page.locator('tr#f-001 a[data-upstream="title"]');

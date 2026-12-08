@@ -131,8 +131,9 @@ export function mountGraph(): void {
   let space = document.querySelector<DrawableCanvas>("canvas.graph-webgl");
   const button = document.querySelector<HTMLButtonElement>("#graph-3d");
   const spin = document.querySelector<HTMLButtonElement>("#graph-spin");
+  const mapButton = document.querySelector<HTMLButtonElement>("#graph-map");
   const note = document.querySelector<HTMLElement>("#graph-mode-note");
-  if (!svg || !stage || !flat || !space || !button || !spin || !note) return;
+  if (!svg || !stage || !flat || !space || !button || !spin || !mapButton || !note) return;
   if (!supportsHtmlInCanvas()) return;
   const context = flat.getContext("2d");
   if (!context || !("drawElementImage" in context)) return;
@@ -179,6 +180,10 @@ export function mountGraph(): void {
     note.textContent = noteFor(view, paused);
   }
 
+  function showMapButton(visible: boolean): void {
+    mapButton.hidden = !visible;
+  }
+
   function showSpin(visible: boolean): void {
     spin.hidden = !visible;
     if (!visible) return;
@@ -199,6 +204,7 @@ export function mountGraph(): void {
     showMap();
     stage.classList.remove("is-live", "is-space");
     showSpin(false);
+    showMapButton(false);
     button.hidden = false;
     button.disabled = false;
     button.setAttribute("aria-pressed", "false");
@@ -230,10 +236,12 @@ export function mountGraph(): void {
     if (paintBroken) {
       flat.hidden = true;
       showMap();
+      showMapButton(false);
       stage.classList.remove("is-live");
       note.textContent = "The flat map is showing.";
       return;
     }
+    showMapButton(true);
     stage.classList.add("is-live");
     hideMap();
     flat.hidden = false;
@@ -284,6 +292,7 @@ export function mountGraph(): void {
       button.setAttribute("aria-pressed", "true");
       button.textContent = buttonLabel("space");
       showSpin(true);
+      showMapButton(true);
       showNote();
     } catch {
       for (const label of labels) {
@@ -301,9 +310,11 @@ export function mountGraph(): void {
       if (paintBroken) {
         flat.hidden = true;
         showMap();
+        showMapButton(false);
         stage.classList.remove("is-live");
         note.textContent = "The flat map is showing.";
       } else {
+        showMapButton(true);
         flat.hidden = false;
         stage.classList.add("is-live");
         hideMap();
@@ -320,17 +331,23 @@ export function mountGraph(): void {
   // labels, and opening that canvas here would set the SVG to display:none.
   function showCitationMap(): void {
     view = "flat";
+    session?.stop();
     flat.hidden = true;
     space.hidden = true;
     showMap();
     stage.classList.remove("is-live", "is-space");
     showSpin(false);
+    showMapButton(false);
     button.hidden = false;
     button.disabled = false;
     button.setAttribute("aria-pressed", "false");
     button.textContent = buttonLabel("flat");
     showNote();
   }
+
+  mapButton.addEventListener("click", () => {
+    showCitationMap();
+  });
 
   button.addEventListener("click", () => {
     if (view === "flat") {

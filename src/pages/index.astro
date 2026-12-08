@@ -37,6 +37,7 @@ const subjects = subjectChoices();
 const lenses = lensChoices();
 const alphaproof = atlas.alphaproof;
 const alphaevolve = atlas.alphaevolve;
+const formalpapers = atlas.formalpapers;
 const anthropic = atlas.anthropic;
 const sources = atlas.sources.sources;
 const openaiSource = sources.find((item) => item.id === "openai-math");
@@ -46,15 +47,16 @@ const flashproveRepo = anthropic.source.also[1];
 const oeisGap = alphaproof.gaps.find((gap) => gap.id === "oeis-count");
 const attemptedGap = alphaproof.gaps.find((gap) => gap.id === "erdos-attempted");
 const totalRows =
-  counts.families + alphaproof.counts.lean_files + alphaevolve.counts.records + anthropic.counts.releases;
+  counts.families + alphaproof.counts.lean_files + alphaevolve.counts.records + 1 + anthropic.counts.releases;
 const formalizationWord = anthropic.counts.formalizations === 1 ? "formalization" : "formalizations";
+const formalizationRows = anthropic.counts.formalizations + 1;
 const protocolWord =
   anthropic.counts.protocol_soundness === 1 ? "protocol soundness" : "protocol soundness results";
 ---
 
 <Base
   title="Math Release Atlas"
-  description="Unofficial table of the OpenAI Math catalogue, the AlphaProof Nexus Lean files, the AlphaEvolve notebook constructions, and the Anthropic releases, with links back to each pinned upstream commit."
+  description="Unofficial table of OpenAI Math, AlphaProof Nexus, AlphaEvolve, Formal Papers, and Anthropic, each at a pinned commit."
 >
   <h1 class="home-title">{share.headline}</h1>
   <section class="share" aria-labelledby="share-heading">
@@ -120,6 +122,7 @@ const protocolWord =
         <option value="openai-math">OpenAI Math ({counts.families})</option>
         <option value="alphaproof-nexus">AlphaProof Nexus ({alphaproof.counts.lean_files})</option>
         <option value="alphaevolve">AlphaEvolve ({alphaevolve.counts.records})</option>
+        <option value="formal-papers">Formal Papers (1)</option>
         <option value="anthropic">Anthropic ({anthropic.counts.releases})</option>
       </select>
     </label>
@@ -132,7 +135,7 @@ const protocolWord =
         <option value="none">No Lean formalization ({counts.none})</option>
         <option value="new-result">New result ({anthropic.counts.new_results})</option>
         <option value="deposited">Deposited ({alphaproof.counts.lean_files})</option>
-        <option value="formalization">Formalization ({anthropic.counts.formalizations})</option>
+        <option value="formalization">Formalization ({formalizationRows})</option>
         <option value="protocol-soundness">Protocol soundness ({anthropic.counts.protocol_soundness})</option>
         <option value="notebook">Checked by notebook ({alphaevolve.counts.records})</option>
       </select>
@@ -340,6 +343,47 @@ const protocolWord =
             </tr>
           );
         })}
+        <tr
+          id="fp-formal-papers"
+          data-source="formal-papers"
+          data-id="formal-papers"
+          data-title="Formal Papers"
+          data-area="formal-papers"
+          data-areas="formal-papers"
+          data-lean="formalization"
+          data-lean-rank="5"
+          data-lenses=""
+          data-date={formalpapers.commit_date}
+          data-manuscripts={formalpapers.counts.papers}
+        >
+          <td data-label="Source">
+            <a class="chip direct-upstream" href={formalpapers.readme_url}>{sourceChip("formal-papers")}</a>
+          </td>
+          <td class="id" data-label="ID" title="formal-papers">formal-papers</td>
+          <td data-label="Result">
+            <div class="result-line">
+              <p class="title">
+                <a class="direct-upstream" href={formalpapers.readme_url}>Formal Papers</a>
+              </p>
+              <details class="row-more">
+                <summary>Receipt</summary>
+                <div class="receipt">
+                  <p>{formalpapers.statement}</p>
+                  <p class="caution">{formalpapers.megatheorem_note}</p>
+                  <p class="meta">{formalpapers.product_note}</p>
+                  <p class="meta">
+                    {formalpapers.counts.papers} paper directories, {formalpapers.counts.period_lean_files} Lean files
+                    in {formalpapers.counts.period_repositories} period repositories, and {formalpapers.counts.paperlib_lean_files} PaperLib Lean files.
+                  </p>
+                  <p class="meta"><a href={`${base}source/formal-papers/`}>Source notes</a></p>
+                </div>
+              </details>
+            </div>
+          </td>
+          <td data-label="Lean"><span class="badge formalization">{formalpapers.badge}</span></td>
+          <td class="subject" data-label="Subject">formal-papers</td>
+          <td class="date" data-label="Date">{formatIso(formalpapers.commit_date)}</td>
+        </tr>
         {anthropic.releases.map((release) => {
           const dated = release.paper?.v1_submitted ?? release.announcement_date ?? release.commit_date;
           const statementHref = anthropicStatementHref(release);
@@ -444,6 +488,14 @@ const protocolWord =
       <a href={`${alphaevolve.source.repo}/commit/${alphaevolve.source.commit}`}><code>{shortSha(alphaevolve.source.commit)}</code></a>.
       {alphaevolve.paper_note} {alphaevolve.check_wording}{" "}
       <a href={`${base}source/alphaevolve/`}>Source page</a>.
+    </li>
+    <li>
+      <strong>Formal Papers.</strong> {formalpapers.counts.papers} formalizations of already-published papers
+      ({formalpapers.counts.period_repositories} period repositories, {formalpapers.counts.period_lean_files} Lean files)
+      and {formalpapers.counts.paperlib_lean_files} PaperLib Lean files at{" "}
+      <a href={`${formalpapers.source.repo}/commit/${formalpapers.source.commit}`}><code>{shortSha(formalpapers.source.commit)}</code></a>.
+      {formalpapers.megatheorem_note} {formalpapers.product_note}{" "}
+      <a href={`${base}source/formal-papers/`}>Source page</a>.
     </li>
     <li>
       <strong>Anthropic.</strong> {anthropic.counts.releases} releases and {anthropic.counts.lean_files} Lean files

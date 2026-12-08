@@ -20,6 +20,7 @@ from typing import Any
 
 from anthropic import anthropic_join, anthropic_preview
 from alphaevolve import alphaevolve_preview
+from formalpapers import formalpapers_preview
 from atlaslib import (
     ROOT,
     UPSTREAM_WEB,
@@ -298,6 +299,11 @@ def derived_source_previews(catalog: dict[str, Any]) -> dict[str, dict[str, Any]
         source_id = str(alphaevolve.get("source", {}).get("id", ""))
         if source_id in by_id:
             derived[source_id] = alphaevolve_preview(alphaevolve)
+    formalpapers = catalog.get("formalpapers")
+    if isinstance(formalpapers, dict):
+        source_id = str(formalpapers.get("source", {}).get("id", ""))
+        if source_id in by_id:
+            derived[source_id] = formalpapers_preview(formalpapers)
     return derived
 
 
@@ -307,6 +313,7 @@ def attach_previews(
     alphaproof: dict[str, Any],
     anthropic: dict[str, Any] | None,
     alphaevolve: dict[str, Any] | None = None,
+    formalpapers: dict[str, Any] | None = None,
 ) -> None:
     """Write one preview onto every registered source. Known sources are derived; others must carry one."""
     catalog = {
@@ -318,6 +325,8 @@ def attach_previews(
         catalog["anthropic"] = anthropic
     if alphaevolve is not None:
         catalog["alphaevolve"] = alphaevolve
+    if formalpapers is not None:
+        catalog["formalpapers"] = formalpapers
     derived = derived_source_previews(catalog)
     for source in registry["sources"]:
         expected = derived.get(source["id"])
@@ -334,14 +343,17 @@ def catalogue_extras(
     alphaproof: dict[str, Any],
     anthropic: dict[str, Any] | None = None,
     alphaevolve: dict[str, Any] | None = None,
+    formalpapers: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     extra: list[dict[str, Any]] = []
     if alphaevolve is not None:
         extra.append(dict(alphaevolve["source"]))
+    if formalpapers is not None:
+        extra.append(dict(formalpapers["source"]))
     if anthropic is not None:
         extra.append(dict(anthropic["source"]))
     registry = source_registry(upstream["upstream"]["commit"], alphaproof["source"]["commit"], extra or None)
-    attach_previews(registry, upstream, alphaproof, anthropic, alphaevolve)
+    attach_previews(registry, upstream, alphaproof, anthropic, alphaevolve, formalpapers)
     records = alphaproof["records"]
     joined = cross_source(upstream["families"], records)
     if anthropic is not None:
@@ -363,6 +375,8 @@ def catalogue_extras(
         payload["anthropic"] = anthropic
     if alphaevolve is not None:
         payload["alphaevolve"] = alphaevolve
+    if formalpapers is not None:
+        payload["formalpapers"] = formalpapers
     return payload
 
 

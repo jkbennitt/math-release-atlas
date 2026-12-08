@@ -216,6 +216,8 @@ async function checkDrawable(page) {
   }
   const spinHidden = await page.locator("#graph-spin").getAttribute("hidden");
   if (spinHidden === null) fail("drawable: pause control is visible on the citation map");
+  const mapHidden = await page.locator("#graph-map").getAttribute("hidden");
+  if (mapHidden === null) fail("drawable: citation map control is visible on the citation map");
   const canvasHidden = await page.locator("canvas.graph-canvas").getAttribute("hidden");
   const webglHidden = await page.locator("canvas.graph-webgl").getAttribute("hidden");
   if (canvasHidden === null || webglHidden === null) fail("drawable: a canvas is visible before 3D view");
@@ -242,6 +244,8 @@ async function checkDrawable(page) {
 
   await page.locator("#graph-3d").click();
   await page.waitForFunction(() => document.querySelector("#graph-3d")?.textContent?.includes("Flat map"));
+  const mapHiddenInSpace = await page.locator("#graph-map").getAttribute("hidden");
+  if (mapHiddenInSpace !== null) fail("drawable: citation map control is hidden in the 3D view");
   await page.locator("#graph-spin").focus();
   const spinFocus = await focusState(page);
   if (spinFocus.id !== "graph-spin") fail("drawable: pause control is not keyboard reachable");
@@ -322,6 +326,21 @@ async function checkDrawable(page) {
   if (flatAfter.label || flatAfter.svg) {
     fail(`drawable: tab left the labels onto another map link (${flatAfter.text})`);
   }
+  const mapHiddenOnFlat = await page.locator("#graph-map").getAttribute("hidden");
+  if (mapHiddenOnFlat !== null) fail("drawable: citation map control is hidden on the flat canvas");
+  await page.locator("#graph-map").click();
+  await page.waitForFunction(() => {
+    const svg = document.querySelector("svg.graph-map");
+    const button = document.querySelector("#graph-3d");
+    const map = document.querySelector("#graph-map");
+    const canvas = document.querySelector("canvas.graph-canvas");
+    return !!svg && !svg.hasAttribute("hidden")
+      && (button?.textContent ?? "").includes("3D view")
+      && !!map?.hasAttribute("hidden")
+      && !!canvas?.hasAttribute("hidden");
+  });
+  const backDisplay = await page.evaluate(() => getComputedStyle(document.querySelector("svg.graph-map")).display);
+  if (backDisplay === "none") fail("drawable: citation map control left the svg hidden");
 }
 
 async function checkReduced(browser, url) {

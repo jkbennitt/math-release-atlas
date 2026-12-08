@@ -42,12 +42,36 @@ FLASHPROVE_URL = "https://github.com/anthropics/FlashProve.git"
 FLASHPROVE_WEB = "https://github.com/anthropics/FlashProve"
 ANTHROPIC_SOURCE_ID = "anthropic"
 
-RELEASE_IDS = ("zeta23", "3sum-apsp", "eth", "fermat-last-theorem", "flashprove")
-FORMAL_MATH_PROJECTS = ("zeta23", "3sum-apsp", "eth")
+RELEASE_IDS = (
+    "zeta23",
+    "3sum-apsp",
+    "eth",
+    "vp-vnp",
+    "lattices",
+    "isp-hilbert-spaces",
+    "fermat-last-theorem",
+    "flashprove",
+)
+FORMAL_MATH_PROJECTS = ("zeta23", "3sum-apsp", "eth", "vp-vnp", "lattices", "isp-hilbert-spaces")
 IGNORED_TOP_LEVEL = {".github"}
 ETH_HEADLINE = ["MainResults.ethIsFalse", "MainResults.mainTheorem"]
 ETH_AXIOMS = ["propext", "Quot.sound", "Classical.choice"]
 ETH_TOOLCHAIN = "leanprover/lean4:v4.33.1"
+VP_HEADLINE = [
+    "Solution.mainTheorem",
+    "Solution.mainTheoremApprox",
+    "Solution.separation",
+    "Solution.separationClosure",
+    "Solution.permanent_over_real",
+]
+VP_TOOLCHAIN = "leanprover/lean4:v4.33.1"
+LATTICES_TOOLCHAIN = "leanprover/lean4:v4.34.1"
+ISP_HEADLINE = [
+    "Solution.onL2",
+    "Solution.not_ISP",
+    "Solution.hilbert_space_form",
+]
+ISP_TOOLCHAIN = "leanprover/lean4:v4.34.1"
 FLASHPROVE_HEADLINES = (
     "sound",
     "soundAndBinding",
@@ -61,6 +85,9 @@ PINNED_TOOLCHAINS = {
     "zeta23": "leanprover/lean4:v4.33.0-rc2",
     "3sum-apsp": "leanprover/lean4:v4.33.1",
     "eth": ETH_TOOLCHAIN,
+    "vp-vnp": VP_TOOLCHAIN,
+    "lattices": LATTICES_TOOLCHAIN,
+    "isp-hilbert-spaces": ISP_TOOLCHAIN,
     "fermat-last-theorem": "leanprover/lean4:v4.33.1",
     "flashprove": FLASHPROVE_TOOLCHAIN,
 }
@@ -74,6 +101,27 @@ ETH_GAP_LABEL = (
     "MainResults.lean says a random-access simulation and formula rewriting "
     "are not part of the Lean statements. The statements use Mathlib multi-stack Turing machines."
 )
+VP_STATEMENT = (
+    "Lean files deposited upstream for circuit-size claims about the Hamiltonian cycle polynomial "
+    "and the permanent. The folder README says those claims separate VP from VNP and do not settle "
+    "P versus NP."
+)
+VP_GAP_LABEL = "The folder README says this does not settle P versus NP."
+LATTICES_STATEMENT = (
+    "Lean files deposited upstream for claims in four papers on lattice problems and "
+    "lattice-based cryptography. The folder README says the algorithms are programs of a quantum word RAM."
+)
+LATTICES_GAP_LABEL = (
+    "The folder README says some running-time bounds differ from the printed ones by logarithmic factors, "
+    "two remarks are not formalized, and Remark 7.17 of paper 4 is conditional on an open question. "
+    "docs/departures.md lists the differences."
+)
+ISP_STATEMENT = (
+    "Lean files deposited upstream for a claimed counterexample on ℓ²: a bounded operator whose only "
+    "closed invariant subspaces are {0} and ℓ². The folder README says this is a negative answer to "
+    "the invariant subspace problem on separable complex Hilbert space."
+)
+ISP_GAP_LABEL = "DEVIATIONS.md lists places where the Lean route or a statement differs from the paper."
 
 FORMAL_MATH_SPARSE_PATHS = [
     "/LICENSE",
@@ -81,6 +129,11 @@ FORMAL_MATH_SPARSE_PATHS = [
     "/zeta23/**",
     "/3sum-apsp/**",
     "/eth/**",
+    "/vp-vnp/**",
+    "/lattices/**",
+    "/isp-hilbert-spaces/**",
+    "/.github/pins/lattices.env",
+    "/.github/pins/isp-hilbert-spaces.env",
 ]
 FLT_SPARSE_PATHS = [
     "/LICENSE",
@@ -275,9 +328,15 @@ def count_lines(payload: dict[str, Any]) -> list[str]:
         f"3sum-apsp: {three['paper_statement_theorems']} theorem names in the paper-statements comparator.",
         f"eth: {eth['lean_files']} Lean files.",
         f"eth: {eth['headline_theorems']} headline theorems in the comparator configuration.",
+        f"vp-vnp: {by_id['vp-vnp']['counts']['lean_files']} Lean files.",
+        f"vp-vnp: {by_id['vp-vnp']['counts']['headline_theorems']} comparator theorem names.",
+        f"lattices: {by_id['lattices']['counts']['lean_files']} Lean files.",
+        f"lattices: {by_id['lattices']['counts']['headline_theorems']} comparator theorem names.",
+        f"isp-hilbert-spaces: {by_id['isp-hilbert-spaces']['counts']['lean_files']} Lean files.",
+        f"isp-hilbert-spaces: {by_id['isp-hilbert-spaces']['counts']['headline_theorems']} comparator theorem names.",
         f"fermat-last-theorem: {flt['lean_files']} Lean files.",
         f"fermat-last-theorem: {flt['theorem_files']} theorem files.",
-        f"fermat-last-theorem: {flt['proof_files']} Lean files (P2M).",
+        f"fermat-last-theorem: {flt['proof_files']} Paper-to-Lean files.",
         f"fermat-last-theorem: {flt['definition_files']} definition files.",
         f"flashprove: {by_id['flashprove']['counts']['lean_files']} Lean files.",
         f"flashprove: {by_id['flashprove']['counts']['first_party_lean_files']} first-party Lean files.",
@@ -324,14 +383,14 @@ def module_count_label(readme_modules: int, classified: dict[str, Any], readme_t
     if package_total == readme_modules:
         return (
             f"README says {readme_modules} modules, which is the {package_dirs} files under "
-            f"Theorems, P2M, and Definitions plus {included}. "
+            f"Theorems, Paper-to-Lean (P2M), and Definitions plus {included}. "
             f"The tree has {classified['lean_files']} .lean files. "
             f"The {len(non_package)} extra .lean files are {extra_names}. "
             f"They are not package modules.{challenge_note}"
         )
     return (
         f"README says {readme_modules} modules. "
-        f"Files under Theorems, P2M, and Definitions: {package_dirs}. "
+        f"Files under Theorems, Paper-to-Lean (P2M), and Definitions: {package_dirs}. "
         f"Other .lean files treated as package modules: {included}. "
         f"Those total {package_total}, which does not equal the README count. "
         f"The tree has {classified['lean_files']} .lean files. "
@@ -620,6 +679,23 @@ def assemble(
         "fm:eth/comparator.json",
         "fm:eth/MainResults.lean",
         "fm:eth/Challenge.lean",
+        "fm:README.md",
+        "fm:.github/pins/lattices.env",
+        "fm:.github/pins/isp-hilbert-spaces.env",
+        "fm:vp-vnp/LICENSE",
+        "fm:vp-vnp/README.md",
+        "fm:vp-vnp/lean-toolchain",
+        "fm:vp-vnp/comparator.json",
+        "fm:lattices/LICENSE",
+        "fm:lattices/README.md",
+        "fm:lattices/lean-toolchain",
+        "fm:lattices/comparator-machine.json",
+        "fm:lattices/comparator-paper1.json",
+        "fm:lattices/comparator-papers2to4.json",
+        "fm:isp-hilbert-spaces/LICENSE",
+        "fm:isp-hilbert-spaces/README.md",
+        "fm:isp-hilbert-spaces/lean-toolchain",
+        "fm:isp-hilbert-spaces/comparator.json",
         "flt:LICENSE",
         "flt:README.md",
         "flt:lean-toolchain",
@@ -711,6 +787,148 @@ def assemble(
         ("theorem MainResults.ethIsFalse", "theorem MainResults.mainTheorem", "sorry"),
         "eth Challenge.lean",
     )
+    vp_paths = [path for path in fm_paths if path.startswith("vp-vnp/")]
+    lattices_paths = [path for path in fm_paths if path.startswith("lattices/")]
+    isp_paths = [path for path in fm_paths if path.startswith("isp-hilbert-spaces/")]
+    vp_lean = [path for path in vp_paths if path.endswith(".lean")]
+    lattices_lean = [path for path in lattices_paths if path.endswith(".lean")]
+    isp_lean = [path for path in isp_paths if path.endswith(".lean")]
+    if not vp_lean or not lattices_lean or not isp_lean:
+        raise AtlasError("formal-math is missing Lean files for a pinned project")
+    for project in ("vp-vnp", "lattices", "isp-hilbert-spaces"):
+        if f"{project}/formalization.yaml" in fm_paths:
+            raise AtlasError(
+                f"{project} has formalization.yaml; the missing-file note has to be rewritten before this pin can move"
+            )
+    vp_config = _load_json(files["fm:vp-vnp/comparator.json"], "vp-vnp comparator.json")
+    vp_names = _theorem_names(vp_config, "vp-vnp comparator.json")
+    if vp_names != list(VP_HEADLINE):
+        raise AtlasError(f"vp-vnp comparator theorems are {vp_names}")
+    if vp_config.get("permitted_axioms") != list(ETH_AXIOMS):
+        raise AtlasError(f"vp-vnp comparator axioms are {vp_config.get('permitted_axioms')}")
+    lattices_machine = _theorem_names(
+        _load_json(files["fm:lattices/comparator-machine.json"], "lattices comparator-machine.json"),
+        "lattices comparator-machine.json",
+    )
+    lattices_paper1 = _theorem_names(
+        _load_json(files["fm:lattices/comparator-paper1.json"], "lattices comparator-paper1.json"),
+        "lattices comparator-paper1.json",
+    )
+    lattices_rest = _theorem_names(
+        _load_json(files["fm:lattices/comparator-papers2to4.json"], "lattices comparator-papers2to4.json"),
+        "lattices comparator-papers2to4.json",
+    )
+    lattices_names = [*lattices_machine, *lattices_paper1, *lattices_rest]
+    for label, config_text in (
+        ("lattices comparator-machine.json", files["fm:lattices/comparator-machine.json"]),
+        ("lattices comparator-paper1.json", files["fm:lattices/comparator-paper1.json"]),
+        ("lattices comparator-papers2to4.json", files["fm:lattices/comparator-papers2to4.json"]),
+    ):
+        if _load_json(config_text, label).get("permitted_axioms") != list(ETH_AXIOMS):
+            raise AtlasError(f"{label} axioms drifted")
+    isp_config = _load_json(files["fm:isp-hilbert-spaces/comparator.json"], "isp comparator.json")
+    isp_names = _theorem_names(isp_config, "isp comparator.json")
+    if isp_names != list(ISP_HEADLINE):
+        raise AtlasError(f"isp-hilbert-spaces comparator theorems are {isp_names}")
+    if isp_config.get("permitted_axioms") != list(ETH_AXIOMS):
+        raise AtlasError(f"isp comparator axioms are {isp_config.get('permitted_axioms')}")
+    vp_toolchain = files["fm:vp-vnp/lean-toolchain"].strip()
+    lattices_toolchain = files["fm:lattices/lean-toolchain"].strip()
+    isp_toolchain = files["fm:isp-hilbert-spaces/lean-toolchain"].strip()
+    if vp_toolchain != VP_TOOLCHAIN or lattices_toolchain != LATTICES_TOOLCHAIN or isp_toolchain != ISP_TOOLCHAIN:
+        raise AtlasError(
+            f"pinned project toolchains are {vp_toolchain}, {lattices_toolchain}, {isp_toolchain}"
+        )
+    _require_markers(
+        files["fm:vp-vnp/README.md"],
+        ("Hamiltonian cycle polynomial", "This does not settle P vs NP", "no human mathematician has checked"),
+        "vp-vnp README",
+    )
+    _require_markers(
+        files["fm:README.md"],
+        ("has no `formalization.yaml`", "workflow_dispatch", "`lattices/` is not submitted to Palomar"),
+        "formal-math README",
+    )
+    _require_markers(
+        files["fm:.github/pins/lattices.env"],
+        ("MANUAL_ONLY=1", "pull requests and pushes do not run it."),
+        "lattices.env",
+    )
+    _require_markers(
+        files["fm:lattices/README.md"],
+        ("four papers", "quantum word RAM", "docs/departures.md", "Remark 7.17"),
+        "lattices README",
+    )
+    _require_markers(
+        files["fm:isp-hilbert-spaces/README.md"],
+        ("invariant subspace", "only closed invariant subspaces", "DEVIATIONS.md"),
+        "isp-hilbert-spaces README",
+    )
+    for required in (
+        "vp-vnp/README.md",
+        "vp-vnp/Statement.lean",
+        "vp-vnp/Challenge.lean",
+        "vp-vnp/Solution.lean",
+        "vp-vnp/comparator.json",
+        "vp-vnp/LICENSE",
+        "vp-vnp/lean-toolchain",
+        "vp-vnp/paper.pdf",
+        "lattices/README.md",
+        "lattices/PaperDefs/P01.lean",
+        "lattices/comparator-machine.json",
+        "lattices/comparator-paper1.json",
+        "lattices/comparator-papers2to4.json",
+        "lattices/LICENSE",
+        "lattices/lean-toolchain",
+        "lattices/docs/departures.md",
+        "isp-hilbert-spaces/README.md",
+        "isp-hilbert-spaces/Statement.lean",
+        "isp-hilbert-spaces/Challenge.lean",
+        "isp-hilbert-spaces/Solution.lean",
+        "isp-hilbert-spaces/comparator.json",
+        "isp-hilbert-spaces/DEVIATIONS.md",
+        "isp-hilbert-spaces/LICENSE",
+        "isp-hilbert-spaces/lean-toolchain",
+        "isp-hilbert-spaces/paper.pdf",
+    ):
+        if required not in fm_paths:
+            raise AtlasError(f"formal-math is missing {required}")
+    vp_license = _license_record(FORMAL_MATH_WEB, fm_commit, "vp-vnp/LICENSE", files["fm:vp-vnp/LICENSE"])
+    lattices_license = _license_record(FORMAL_MATH_WEB, fm_commit, "lattices/LICENSE", files["fm:lattices/LICENSE"])
+    isp_license = _license_record(
+        FORMAL_MATH_WEB, fm_commit, "isp-hilbert-spaces/LICENSE", files["fm:isp-hilbert-spaces/LICENSE"]
+    )
+    isp_manual = "MANUAL_ONLY=1" in files["fm:.github/pins/isp-hilbert-spaces.env"]
+    lattices_notes = [
+        (
+            "The root README says lattices is not submitted to Palomar for now and has no formalization.yaml. "
+            ".github/pins/lattices.env sets MANUAL_ONLY=1, and its comment says pull requests and pushes "
+            "do not run this folder. "
+            + CHECK_WORDING
+        ),
+        (
+            f"comparator-machine.json names {len(lattices_machine)} theorems, "
+            f"comparator-paper1.json names {len(lattices_paper1)}, and "
+            f"comparator-papers2to4.json names {len(lattices_rest)}. "
+            "Each configuration permits propext, Classical.choice, and Quot.sound."
+        ),
+    ]
+    vp_notes = [
+        (
+            "The folder README says an internal research model wrote the paper and the Lean files, "
+            "and that no human mathematician has checked the argument. "
+            "This folder has no formalization.yaml. "
+            + CHECK_WORDING
+        )
+    ]
+    isp_notes = [
+        (
+            "The folder README says an internal research model wrote the paper and the Lean files. "
+            "DEVIATIONS.md lists differences from the paper. This folder has no formalization.yaml. "
+            + ("The pin file sets MANUAL_ONLY=1. " if isp_manual else "The pin file does not set MANUAL_ONLY. ")
+            + CHECK_WORDING
+        )
+    ]
     flt_counts = classify_flt(flt_paths)
     if "Theorems/Thm_fermat_last_theorem.lean" not in flt_paths:
         raise AtlasError("Fermat tree is missing Theorems/Thm_fermat_last_theorem.lean")
@@ -990,6 +1208,129 @@ def assemble(
             ],
         },
         {
+            "id": "vp-vnp",
+            "kind": "new-result",
+            "kind_label": "New result",
+            "title": "VP and VNP over every field",
+            "statement": VP_STATEMENT,
+            "repo": FORMAL_MATH_WEB,
+            "commit": fm_commit,
+            "commit_date": fm_date,
+            "commit_subject": fm_subject,
+            "path": "vp-vnp",
+            "tree_url": tree_url(FORMAL_MATH_WEB, fm_commit, "vp-vnp"),
+            "license": "Apache-2.0",
+            "license_files": [root_license, vp_license],
+            "lean_toolchain": vp_toolchain,
+            "paper": None,
+            "announcement": None,
+            "announcement_date": None,
+            "tag": None,
+            "counts": {
+                "lean_files": len(vp_lean),
+                "headline_theorems": len(vp_names),
+            },
+            "headline_theorems": vp_names,
+            "xi_prime_theorems": [],
+            "statement_files": [
+                {
+                    "path": "vp-vnp/Statement.lean",
+                    "url": blob_url(FORMAL_MATH_WEB, fm_commit, "vp-vnp/Statement.lean"),
+                    "role": "headline statements",
+                },
+                {
+                    "path": "vp-vnp/README.md",
+                    "url": blob_url(FORMAL_MATH_WEB, fm_commit, "vp-vnp/README.md"),
+                    "role": "project readme",
+                },
+            ],
+            "axioms": list(ETH_AXIOMS),
+            "scope_notes": vp_notes,
+            "gaps": [{"id": "vp-vnp-p-np", "status": "NOTED", "label": VP_GAP_LABEL}],
+        },
+        {
+            "id": "lattices",
+            "kind": "new-result",
+            "kind_label": "New result",
+            "title": "Four papers on lattices",
+            "statement": LATTICES_STATEMENT,
+            "repo": FORMAL_MATH_WEB,
+            "commit": fm_commit,
+            "commit_date": fm_date,
+            "commit_subject": fm_subject,
+            "path": "lattices",
+            "tree_url": tree_url(FORMAL_MATH_WEB, fm_commit, "lattices"),
+            "license": "Apache-2.0",
+            "license_files": [root_license, lattices_license],
+            "lean_toolchain": lattices_toolchain,
+            "paper": None,
+            "announcement": None,
+            "announcement_date": None,
+            "tag": None,
+            "counts": {
+                "lean_files": len(lattices_lean),
+                "headline_theorems": len(lattices_names),
+            },
+            "headline_theorems": lattices_names,
+            "xi_prime_theorems": [],
+            "statement_files": [
+                {
+                    "path": "lattices/PaperDefs/P01.lean",
+                    "url": blob_url(FORMAL_MATH_WEB, fm_commit, "lattices/PaperDefs/P01.lean"),
+                    "role": "headline statements",
+                },
+                {
+                    "path": "lattices/README.md",
+                    "url": blob_url(FORMAL_MATH_WEB, fm_commit, "lattices/README.md"),
+                    "role": "project readme",
+                },
+            ],
+            "axioms": list(ETH_AXIOMS),
+            "scope_notes": lattices_notes,
+            "gaps": [{"id": "lattices-departures", "status": "NOT FORMALIZED", "label": LATTICES_GAP_LABEL}],
+        },
+        {
+            "id": "isp-hilbert-spaces",
+            "kind": "new-result",
+            "kind_label": "New result",
+            "title": "A bounded operator on ℓ² and the invariant subspace problem",
+            "statement": ISP_STATEMENT,
+            "repo": FORMAL_MATH_WEB,
+            "commit": fm_commit,
+            "commit_date": fm_date,
+            "commit_subject": fm_subject,
+            "path": "isp-hilbert-spaces",
+            "tree_url": tree_url(FORMAL_MATH_WEB, fm_commit, "isp-hilbert-spaces"),
+            "license": "Apache-2.0",
+            "license_files": [root_license, isp_license],
+            "lean_toolchain": isp_toolchain,
+            "paper": None,
+            "announcement": None,
+            "announcement_date": None,
+            "tag": None,
+            "counts": {
+                "lean_files": len(isp_lean),
+                "headline_theorems": len(isp_names),
+            },
+            "headline_theorems": isp_names,
+            "xi_prime_theorems": [],
+            "statement_files": [
+                {
+                    "path": "isp-hilbert-spaces/Statement.lean",
+                    "url": blob_url(FORMAL_MATH_WEB, fm_commit, "isp-hilbert-spaces/Statement.lean"),
+                    "role": "headline statements",
+                },
+                {
+                    "path": "isp-hilbert-spaces/README.md",
+                    "url": blob_url(FORMAL_MATH_WEB, fm_commit, "isp-hilbert-spaces/README.md"),
+                    "role": "project readme",
+                },
+            ],
+            "axioms": list(ETH_AXIOMS),
+            "scope_notes": isp_notes,
+            "gaps": [{"id": "isp-deviations", "status": "NOTED", "label": ISP_GAP_LABEL}],
+        },
+        {
             "id": "fermat-last-theorem",
             "kind": "formalization",
             "kind_label": "Formalization",
@@ -1252,12 +1593,21 @@ def assert_anthropic(
     if ids != list(RELEASE_IDS):
         raise AtlasError(f"Anthropic releases are {ids}")
     kinds = [release["kind"] for release in releases]
-    if kinds != ["new-result", "new-result", "new-result", "formalization", "protocol-soundness"]:
+    if kinds != [
+        "new-result",
+        "new-result",
+        "new-result",
+        "new-result",
+        "new-result",
+        "new-result",
+        "formalization",
+        "protocol-soundness",
+    ]:
         raise AtlasError(f"Anthropic kinds are {kinds}")
-    if payload["counts"]["releases"] != 5:
+    if payload["counts"]["releases"] != 8:
         raise AtlasError("Anthropic release count drifted")
     if (
-        payload["counts"]["new_results"] != 3
+        payload["counts"]["new_results"] != 6
         or payload["counts"]["formalizations"] != 1
         or payload["counts"]["protocol_soundness"] != 1
     ):
@@ -1292,6 +1642,9 @@ def assert_anthropic(
         _release_counts_follow_rows(release)
     by_id = {release["id"]: release for release in releases}
     _reject_eth_claim_words(by_id["eth"])
+    _reject_eth_claim_words(by_id["vp-vnp"])
+    _reject_eth_claim_words(by_id["lattices"])
+    _reject_eth_claim_words(by_id["isp-hilbert-spaces"])
     _reject_eth_claim_words(by_id["flashprove"])
     if by_id["flashprove"]["kind"] != "protocol-soundness":
         raise AtlasError("FlashProve release is not marked as protocol soundness")
@@ -1508,6 +1861,23 @@ def build_anthropic(
         "fm:eth/comparator.json": _read(fm_repo / "eth" / "comparator.json"),
         "fm:eth/MainResults.lean": _read(fm_repo / "eth" / "MainResults.lean"),
         "fm:eth/Challenge.lean": _read(fm_repo / "eth" / "Challenge.lean"),
+        "fm:README.md": _read(fm_repo / "README.md"),
+        "fm:.github/pins/lattices.env": _read(fm_repo / ".github" / "pins" / "lattices.env"),
+        "fm:.github/pins/isp-hilbert-spaces.env": _read(fm_repo / ".github" / "pins" / "isp-hilbert-spaces.env"),
+        "fm:vp-vnp/LICENSE": _read(fm_repo / "vp-vnp" / "LICENSE"),
+        "fm:vp-vnp/README.md": _read(fm_repo / "vp-vnp" / "README.md"),
+        "fm:vp-vnp/lean-toolchain": _read(fm_repo / "vp-vnp" / "lean-toolchain"),
+        "fm:vp-vnp/comparator.json": _read(fm_repo / "vp-vnp" / "comparator.json"),
+        "fm:lattices/LICENSE": _read(fm_repo / "lattices" / "LICENSE"),
+        "fm:lattices/README.md": _read(fm_repo / "lattices" / "README.md"),
+        "fm:lattices/lean-toolchain": _read(fm_repo / "lattices" / "lean-toolchain"),
+        "fm:lattices/comparator-machine.json": _read(fm_repo / "lattices" / "comparator-machine.json"),
+        "fm:lattices/comparator-paper1.json": _read(fm_repo / "lattices" / "comparator-paper1.json"),
+        "fm:lattices/comparator-papers2to4.json": _read(fm_repo / "lattices" / "comparator-papers2to4.json"),
+        "fm:isp-hilbert-spaces/LICENSE": _read(fm_repo / "isp-hilbert-spaces" / "LICENSE"),
+        "fm:isp-hilbert-spaces/README.md": _read(fm_repo / "isp-hilbert-spaces" / "README.md"),
+        "fm:isp-hilbert-spaces/lean-toolchain": _read(fm_repo / "isp-hilbert-spaces" / "lean-toolchain"),
+        "fm:isp-hilbert-spaces/comparator.json": _read(fm_repo / "isp-hilbert-spaces" / "comparator.json"),
         "flt:LICENSE": _read(flt_repo / "LICENSE"),
         "flt:README.md": _read(flt_repo / "README.md"),
         "flt:lean-toolchain": _read(flt_repo / "lean-toolchain"),
@@ -1524,7 +1894,7 @@ def build_anthropic(
     fm_paths = list_paths(fm_repo)
     flt_paths = list_paths(flt_repo)
     fp_paths = list_paths(fp_repo)
-    for prefix in ("zeta23/", "3sum-apsp/", "eth/"):
+    for prefix in ("zeta23/", "3sum-apsp/", "eth/", "vp-vnp/", "lattices/", "isp-hilbert-spaces/"):
         listed = [path for path in fm_paths if path.startswith(prefix) and path.endswith(".lean")]
         on_disk = sorted(
             path.relative_to(fm_repo).as_posix()

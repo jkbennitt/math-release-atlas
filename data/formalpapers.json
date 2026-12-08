@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-08T20:49:29+00:00",
+  "catalogue_shape": "formalization-library",
+  "source": {
+    "id": "formal-papers",
+    "name": "Formal Papers",
+    "org": "Google DeepMind",
+    "repo": "https://github.com/google-deepmind/formal-papers",
+    "commit": "658b2fbcb57f796710fef90180ea45e5f169d282",
+    "paper": null,
+    "license": "Apache-2.0",
+    "sync": "manual pin; daily sync opens a pull request when the hub or a period repository moves"
+  },
+  "commit_date": "2026-12-08",
+  "commit_subject": "Filter unused PaperLib modules, clarify README accuracy notes, and harden CI/audit checks",
+  "statement": "AI formalizations of already-published papers, built on PaperLib. The hub repository holds PaperLib. Each period repository holds one directory per paper.",
+  "megatheorem_note": "Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean.",
+  "product_note": "The repository says this is not an officially supported Google product.",
+  "check_wording": "Formalizations of already-published papers. This atlas did not run Lean. Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean.",
+  "badge": "Formalization",
+  "readme_url": "https://github.com/google-deepmind/formal-papers/blob/658b2fbcb57f796710fef90180ea45e5f169d282/README.md",
+  "counts": {
+    "papers": 25022,
+    "papers_with_lean": 25022,
+    "period_repositories": 42,
+    "period_lean_files": 214278,
+    "paperlib_lean_files": 40928,
+    "paperlib_root_lean": 1,
+    "script_lean_files": 5,
+    "hub_lean_files": 40934,
+    "lean_files": 255212
+  },
+  "periods": [
+    {
+      "repo": "formal-papers-2026",
+      "commit": "41c3a8d0187d967746747c0cb5b239bd5424ce8d",
+      "papers": 4911,
+      "papers_with_lean": 4911,
+      "lean_files": 42318
+    },
+    {
+      "repo": "formal-papers-2025",
+      "commit": "6ef2753ce1aa0af97ab518e696ca3cd9f6a75421",
+      "papers": 4263,
+      "papers_with_lean": 4263,
+      "lean_files": 37162
+    },
+    {
+      "repo": "formal-papers-2024",
+      "commit": "8c34f76dd2f3b34eb1690de3e4c723a8941a48f1",
+      "papers": 4108,
+      "papers_with_lean": 4108,
+      "lean_files": 35266
+    },
+    {
+      "repo": "formal-papers-2023",
+      "commit": "3f50fce0e2eb29e74528dfd380e4fdc64a5491fe",
+      "papers": 3600,
+      "papers_with_lean": 3600,
+      "lean_files": 30966
+    },
+    {
+      "repo": "formal-papers-2022",
+      "commit": "d343daaa9e0175b64d7e7866e28c54f56cff8470",
+      "papers": 3097,
+      "papers_with_lean": 3097,
+      "lean_files": 26624
+    },
+    {
+      "repo": "formal-papers-2021",
+      "commit": "004978f6b3c53f11d0c073f7d55999ab54f90b82",
+      "papers": 2788,
+      "papers_with_lean": 2788,
+      "lean_files": 24077
+    },
+    {
+      "repo": "formal-papers-2020",
+      "commit": "836e7da9aa1f9c204f06f32fbd3ddaf62ebe5a42",
+      "papers": 710,
+      "papers_with_lean": 710,
+      "lean_files": 5694
+    },
+    {
+      "repo": "formal-papers-2019",
+      "commit": "233093ccfc78f56ff5f4b5bc43c34b43f297d1b3",
+      "papers": 308,
+      "papers_with_lean": 308,
+      "lean_files": 2581
+    },
+    {
+      "repo": "formal-papers-2018",
+      "commit": "e4ec360a2cca9849acaff18b6211ed818dce6e45",
+      "papers": 214,
+      "papers_with_lean": 214,
+      "lean_files": 1794
+    },
+    {
+      "repo": "formal-papers-2017",
+      "commit": "0683f27b32b0f5cb57c2f57d8566653cda687a91",
+      "papers": 149,
+      "papers_with_lean": 149,
+      "lean_files": 1196
+    },
+    {
+      "repo": "formal-papers-2016",
+      "commit": "86e212049a9d8af256d1cea962903ae415b52f66",
+      "papers": 121,
+      "papers_with_lean": 121,
+      "lean_files": 963
+    },
+    {
+      "repo": "formal-papers-2015",
+      "commit": "f11405880cc937c0656bb73eeb2af13a0a11acce",
+      "papers": 141,
+      "papers_with_lean": 141,
+      "lean_files": 1110
+    },
+    {
+      "repo": "formal-papers-2014",
+      "commit": "486b3c6058477923ae42771c86134f8a7a0410de",
+      "papers": 125,
+      "papers_with_lean": 125,
+      "lean_files": 1014
+    },
+    {
+      "repo": "formal-papers-2013",
+      "commit": "75d5e89d3d3b37feb1da59346fcfed71114c701d",
+      "papers": 109,
+      "papers_with_lean": 109,
+      "lean_files": 726
+    },
+    {
+      "repo": "formal-papers-2012",
+      "commit": "bb9de96ca10c05c6dd73647eca13d199cf4cb570",
+      "papers": 102,
+      "papers_with_lean": 102,
+      "lean_files": 728
+    },
+    {
+      "repo": "formal-papers-2011",
+      "commit": "57dc3db1d97b43ad1e107aedaa686b0e334541e4",
+      "papers": 59,
+      "papers_with_lean": 59,
+      "lean_files": 454
+    },
+    {
+      "repo": "formal-papers-2010",
+      "commit": "51564705e8e013a69b20f48e616601b783d56412",
+      "papers": 73,
+      "papers_with_lean": 73,
+      "lean_files": 658
+    },
+    {
+      "repo": "formal-papers-2009",
+      "commit": "3a9c8002c3967a5cdcd89b3e84edee8fe67dcd26",
+      "papers": 61,
+      "papers_with_lean": 61,
+      "lean_files": 489
+    },
+    {
+      "repo": "formal-papers-2008",
+      "commit": "22f293451d676108fe70be8ab02ebe60d441024e",
+      "papers": 43,
+      "papers_with_lean": 43,
+      "lean_files": 314
+    },
+    {
+      "repo": "formal-papers-2007",
+      "commit": "c3fc6cb0918874592acc1493b93809952aea36b4",
+      "papers": 3,
+      "papers_with_lean": 3,
+      "lean_files": 20
+    },
+    {
+      "repo": "formal-papers-2006",
+      "commit": "156c85db4f7051091ee78f02ad23bcf4b8cdd504",
+      "papers": 2,
+      "papers_with_lean": 2,
+      "lean_files": 15
+    },
+    {
+      "repo": "formal-papers-2005",
+      "commit": "7b98380783cbec26da176ca95e66f52f4065b796",
+      "papers": 2,
+      "papers_with_lean": 2,
+      "lean_files": 13
+    },
+    {
+      "repo": "formal-papers-2004",
+      "commit": "c79c569bbc96c1c8c865d10448153b2eb6c2d4bb",
+      "papers": 2,
+      "papers_with_lean": 2,
+      "lean_files": 12
+    },
+    {
+      "repo": "formal-papers-2003",
+      "commit": "c2841de89e11d7e37ff2eec14ad2e8397e5d7e70",
+      "papers": 1,
+      "papers_with_lean": 1,
+      "lean_files": 5
+    },
+    {
+      "repo": "formal-papers-2002",
+      "commit": "330f9da335c602aa8d405329218a32297d659bfd",
+      "papers": 2,
+      "papers_with_lean": 2,
+      "lean_files": 9
+    },
+    {
+      "repo": "formal-papers-2001",
+      "commit": "6370156a739ed09736beb17c36e7404d7cdad39f",
+      "papers": 1,
+      "papers_with_lean": 1,
+      "lean_files": 17
+    },
+    {
+      "repo": "formal-papers-2000",
+      "commit": "bf31da00073de38df39bb57ef7503d84e13124cd",
+      "papers": 2,
+      "papers_with_lean": 2,
+      "lean_files": 11
+    },
+    {
+      "repo": "formal-papers-1990s",
+      "commit": "cc99db48c8402cd3d2e4f8e8b7efba837d5dab81",
+      "papers": 2,
+      "papers_with_lean": 2,
+      "lean_files": 9
+    },
+    {
+      "repo": "formal-papers-1980s",
+      "commit": "d38d522945de2d62d53585dc44b4f6f2976b9c95",
+      "papers": 2,
+      "papers_with_lean": 2,
+      "lean_files": 8
+    },
+    {
+      "repo": "formal-papers-1970s",
+      "commit": "640173bfe124f8ce6b0a716c3c02bd80e28f110c",
+      "papers": 1,
+      "papers_with_lean": 1,
+      "lean_files": 1
+    },
+    {
+      "repo": "formal-papers-1960s",
+      "commit": "71ff313c3904c8fd4bb1ab74263c9f8735af4a0a",
+      "papers": 1,
+      "papers_with_lean": 1,
+      "lean_files": 1
+    },
+    {
+      "repo": "formal-papers-1950s",
+      "commit": "af772a0f9db51cef72ed2353671f9b4ff45167ad",
+      "papers": 3,
+      "papers_with_lean": 3,
+      "lean_files": 3
+    },
+    {
+      "repo": "formal-papers-1940s",
+      "commit": "4c629031561efb545b5668ba5663f1da27b030e1",
+      "papers": 2,
+      "papers_with_lean": 2,
+      "lean_files": 5
+    },
+    {
+      "repo": "formal-papers-1930s",
+      "commit": "bc0b757bee5ace740f521641b3825d559efeaefd",
+      "papers": 3,
+      "papers_with_lean": 3,
+      "lean_files": 4
+    },
+    {
+      "repo": "formal-papers-1920s",
+      "commit": "d2be8f871f2397a21924b7843b9bcc3aa988052c",
+      "papers": 1,
+      "papers_with_lean": 1,
+      "lean_files": 1
+    },
+    {
+      "repo": "formal-papers-1910s",
+      "commit": "4ece1f8d0774f89e890255c9fb35899fb0f97e08",
+      "papers": 2,
+      "papers_with_lean": 2,
+      "lean_files": 2
+    },
+    {
+      "repo": "formal-papers-1900s",
+      "commit": "29b8066bf369c7165d6a63e8766df1780a225ced",
+      "papers": 2,
+      "papers_with_lean": 2,
+      "lean_files": 2
+    },
+    {
+      "repo": "formal-papers-1800s",
+      "commit": "d139ab7dec1402f787ee756f42f5fd160bf2821f",
+      "papers": 1,
+      "papers_with_lean": 1,
+      "lean_files": 1
+    },
+    {
+      "repo": "formal-papers-1700s",
+      "commit": "8633ae193d8596839c546db2c7aeda24b34d6c1e",
+      "papers": 1,
+      "papers_with_lean": 1,
+      "lean_files": 1
+    },
+    {
+      "repo": "formal-papers-1600s",
+      "commit": "975a5188d7c73d403da3d5a9e445a6cf542f8822",
+      "papers": 2,
+      "papers_with_lean": 2,
+      "lean_files": 2
+    },
+    {
+      "repo": "formal-papers-1500s",
+      "commit": "b004af66fe3741a066cb68063f1f77d6283a46f1",
+      "papers": 1,
+      "papers_with_lean": 1,
+      "lean_files": 1
+    },
+    {
+      "repo": "formal-papers-pre1500",
+      "commit": "70c4fe221e5936c65c13b730ff1c67ae245c5d7b",
+      "papers": 1,
+      "papers_with_lean": 1,
+      "lean_files": 1
+    }
+  ],
+  "snapshot_digest": "73fe07d2a14220acc47ceeaad3340ab72378b1a046e156c2ea2b4a7b854318ca"
+}

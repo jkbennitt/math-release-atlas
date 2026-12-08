@@ -74,12 +74,12 @@ The harness is Playwright, launched from `drive-home.mjs` with the repo's `playw
 node .cursor/skills/verify-atlas/scripts/drive-home.mjs
 ```
 
-That script drives the home and source overview. The other routes below are the same harness: open the URL, act, then read the resulting state. Counts below are the current catalogue: OpenAI Math 373 families and 721 manuscripts, AlphaProof Nexus 71 Lean files, AlphaEvolve 18 notebook constructions, Anthropic 5 releases. The home table has 467 rows (373 + 71 + 18 + 5).
+That script drives the home and source overview. The other routes below are the same harness: open the URL, act, then read the resulting state. Counts below are the current catalogue: OpenAI Math 376 families and 736 manuscripts, AlphaProof Nexus 71 Lean files, AlphaEvolve 18 notebook constructions, Formal Papers 1 row (25022 formalizations), Anthropic 8 releases. The home table has 474 rows (376 + 71 + 18 + 1 + 8).
 
 | Route | What to read |
 | --- | --- |
 | `http://127.0.0.1:4321/math-release-atlas/` | `#family-search`, `#source-filter` options `OpenAI Math (373)`, `AlphaProof Nexus (71)`, `AlphaEvolve (18)`, `Anthropic (5)`, `ul.catalogue`, `#shown-count`, `table[data-family-table]` |
-| `http://127.0.0.1:4321/math-release-atlas/graph/` | `h1` "Citation graph", the sentence "119 directed links among 125 families in this catalogue.", the sentence that AlphaEvolve records have no citation data, `svg.graph-map`, `ul.edge-list` |
+| `http://127.0.0.1:4321/math-release-atlas/graph/` | `h1` "Citation graph", the sentence "124 directed links among 128 families in this catalogue.", the sentence that AlphaEvolve and Formal Papers records have no citation data, `svg.graph-map`, `ul.edge-list`, and `#graph-map` which returns to the SVG after 3D view or Flat map |
 | `http://127.0.0.1:4321/math-release-atlas/f/001/` | `article.family`, `h1[data-upstream="title"]`, `a.direct-upstream` |
 | `http://127.0.0.1:4321/math-release-atlas/source/openai-math/` | `h1` "Manuscript catalogue", `p.summary-lead` "373 result families and 721 manuscripts" |
 | `http://127.0.0.1:4321/math-release-atlas/source/alphaproof-nexus/` | `#alphaproof-counts` containing "71 Lean files in total." |
