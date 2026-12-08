@@ -11,7 +11,11 @@ export const PREVIEW_HEIGHT = 630;
 // The dist check fails when the built alt text differs.
 const SOCIAL_IMAGE_ALT_MAX = 420;
 const FORMALIZATION_NOTE = "Fermat's Last Theorem: Formalization, not a new result";
-const HEADLINE = "AI math claims: on paper, or in Lean?";
+// The painted card keeps the question. The alt drops it so the independent
+// caveat still fits under the 400-character slack check. Keep this identical
+// to ALT_LEAD in scripts/og_card.py.
+const ALT_LEAD = "AI math claims:";
+const INDEPENDENT_ALT = "· no mathematician read-through";
 const SHARE_LABEL = "Share with Lean files";
 const LEAN_MAIN = "main-result-formalized";
 const LEAN_CHALLENGE = "comparator-challenge-only";
@@ -77,12 +81,16 @@ function joinSeries(items: string[], conjunction: string): string {
   return `${items.slice(0, -1).join(", ")}, ${conjunction} ${items[items.length - 1]}`;
 }
 
+const AFFILIATION_SKIP = new Set(["Independent"]);
+
 function affiliation(orgs: string[]): string {
   const unique: string[] = [];
   for (const org of orgs) {
-    if (!unique.includes(org)) {
-      unique.push(org);
-    }
+    if (AFFILIATION_SKIP.has(org) || unique.includes(org)) continue;
+    unique.push(org);
+  }
+  if (unique.length === 0) {
+    throw new Error("preview affiliation has no organizations");
   }
   return `Unofficial, not affiliated with ${joinSeries(unique, "or")}.`;
 }
@@ -331,8 +339,8 @@ function claimRow(name: string, org: string, block: ShareBlock): ShareRow {
   return {
     name,
     org,
-    percent: "100%",
-    alt: "",
+    percent: "",
+    alt: INDEPENDENT_ALT,
   };
 }
 
@@ -427,8 +435,8 @@ export function previewAltFromCatalogue(): string {
   const note = formalizationNote();
   const line = affiliation(rows.map((row) => row.org));
   const alt = note
-    ? `${HEADLINE} ${SHARE_LABEL}: ${body}. ${note}. ${line}`
-    : `${HEADLINE} ${SHARE_LABEL}: ${body}. ${line}`;
+    ? `${ALT_LEAD} ${SHARE_LABEL}: ${body}. ${note}. ${line}`
+    : `${ALT_LEAD} ${SHARE_LABEL}: ${body}. ${line}`;
   rejectClaimWords(alt, "preview alt");
   if (alt.length > SOCIAL_IMAGE_ALT_MAX) {
     throw new Error(`preview alt is ${alt.length} characters, over ${SOCIAL_IMAGE_ALT_MAX}`);

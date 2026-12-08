@@ -300,6 +300,7 @@ export function mountGraph(): void {
           labels,
           edges,
           reducedMotion: reducedMotion(),
+          active: () => selectionIsCurrent(token),
         });
       } else {
         session.setReducedMotion(reducedMotion());
@@ -316,13 +317,15 @@ export function mountGraph(): void {
       showMapButton(true);
       showNote();
     } catch {
-      if (!selectionIsCurrent(token)) return;
+      const current = selectionIsCurrent(token);
       for (const label of labels) {
         if (label.parentElement !== flat) flat.appendChild(label);
       }
-      // The failed canvas may already have a WebGL context. Replacing it lets a retry call getContext once.
+      // A rejected mount may already hold a WebGL context, including when a newer
+      // selection won. Replace the canvas before returning so a later mount is not stuck with it.
       space = replaceWebglCanvas(space);
       session = null;
+      if (!current) return;
       space.hidden = true;
       stage.classList.remove("is-space");
       view = "flat";

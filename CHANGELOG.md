@@ -4,7 +4,8 @@
 
 - Independent is a new source. The row is one Lean-checked claim, independently rebuilt. The community repository is pinned at `b3c3d1a99bfeed2c18c66dc77df73c8466af8b97` (2026-12-08) and the shorter rewrite at `72fead102f663d5c7a407964a13dc0cf9d977207` (2026-11-25). Guard re-reads both READMEs at those commits and requires the markers in `scripts/independent.py`. The daily sync keeps this pin and does not advance it when either default branch moves. Andrew Sutherland at MIT records 175,187 modules and 17,374,215 lines. The headline type named there is Mathlib's Riemann Hypothesis. The shorter-rewrite README says no mathematician has read it through. The Clay Mathematics Institute posted an update on 4 Dec 2026. Schiller, arXiv 2611.37492, says the note is not a certification. This atlas did not run Lean. The OpenAI, AlphaProof, AlphaEvolve, Formal Papers, and Anthropic pins are unchanged.
 - The Formal Papers filter count and the home total read `counts.table_rows`. The independent row reads its own `counts.table_rows`. The Formalization filter adds the Formal Papers row count to the Anthropic formalization count.
-- A citation-map click while the 3D chunk is still importing stays selected when that import finishes. The graph accessibility check holds that chunk, clicks Citation map, and requires the citation map to remain.
+- A citation-map click while the 3D chunk is still importing stays selected when that import finishes. The graph accessibility check holds that chunk, clicks Citation map, and requires the citation map to remain. A rejected 3D mount replaces its canvas when the selection is already stale, and does not create a WebGL context after that selection has moved on.
+- The Independent share row has no percent bar. Its caption is “1 claim · no mathematician read-through · atlas did not run Lean”. The home statement includes the Schiller sentence. The affiliation line names the laboratories and does not name Independent.
 
 ## 0.6.0
 

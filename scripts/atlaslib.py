@@ -71,10 +71,16 @@ def join_series(items: list[str], conjunction: str) -> str:
     return ", ".join(items[:-1]) + f", {conjunction} " + items[-1]
 
 
+# The curated source is named Independent. That word is not a laboratory.
+_AFFILIATION_SKIP = {"Independent"}
+
+
 def affiliation_sentence(orgs: list[str]) -> str:
-    """Unaffiliated footer. Orgs come from the source registry, in registry order."""
+    """Unaffiliated footer. Laboratories come from the source registry, in registry order."""
     unique: list[str] = []
     for org in orgs:
+        if org in _AFFILIATION_SKIP:
+            continue
         if org not in unique:
             unique.append(org)
     if not unique:
@@ -5002,16 +5008,23 @@ def check_home_share(index_html: str, catalog: dict[str, Any]) -> list[str]:
         if name not in visible:
             failures.append(f"home share bar is missing {name}")
             continue
-        percent_match = _SHARE_PCT_RE.search(item)
-        shown = percent_match.group(1) if percent_match else ""
-        if shown != row["percent"]:
-            failures.append(f"{name} share percent is {shown!r}, data has {row['percent']!r}")
         caption = re.sub(r"\s+", " ", str(row["caption"])).strip()
         short_caption = re.sub(r"\s+", " ", str(row["shortCaption"])).strip()
         if caption not in visible:
             failures.append(f"{name} share caption does not match the data")
         if short_caption not in visible:
             failures.append(f"{name} short share caption does not match the data")
+        barless = not row["segments"] and str(row["percent"]) == ""
+        if barless:
+            if "share-pct" in item or "share-bar" in item or _SHARE_SEG_RE.search(item):
+                failures.append(f"{name} share draws a percent bar")
+            if "%" in visible:
+                failures.append(f"{name} share shows a percent")
+            continue
+        percent_match = _SHARE_PCT_RE.search(item)
+        shown = percent_match.group(1) if percent_match else ""
+        if shown != row["percent"]:
+            failures.append(f"{name} share percent is {shown!r}, data has {row['percent']!r}")
         drawn = _SHARE_SEG_RE.findall(item)
         expected = [(segment["role"], str(segment["count"])) for segment in row["segments"]]
         if drawn != expected:
@@ -5072,6 +5085,9 @@ def check_dist(dist: Path) -> list[str]:
         failures.append(f"built site: {claim}")
     index_html = index.read_text(encoding="utf-8")
     failures.extend(check_home_share(index_html, catalog))
+    schiller = "Schiller, arXiv 2611.37492, says the note is not a certification."
+    if schiller not in html.unescape(index_html):
+        failures.append("home page omits the Schiller caveat")
     about_html = about.read_text(encoding="utf-8")
     index_text = html.unescape(index_html)
     about_text = html.unescape(about_html)

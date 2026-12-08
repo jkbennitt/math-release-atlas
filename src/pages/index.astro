@@ -74,14 +74,16 @@ const protocolWord =
             <span>{row.name}</span>
             <span class="share-unit">{row.unit}</span>
           </div>
-          <div class="share-track">
-            <div class="share-bar" role="img" aria-label={`${row.name} ${row.percent}. ${row.caption}`}>
-              {row.segments.map((segment) => (
-                <span class={`seg seg-${segment.role}`} style={`flex-grow: ${segment.count}`} />
-              ))}
+          {row.segments.length > 0 ? (
+            <div class="share-track">
+              <div class="share-bar" role="img" aria-label={`${row.name} ${row.percent}. ${row.caption}`}>
+                {row.segments.map((segment) => (
+                  <span class={`seg seg-${segment.role}`} style={`flex-grow: ${segment.count}`} />
+                ))}
+              </div>
+              <span class="share-pct">{row.percent}</span>
             </div>
-            <span class="share-pct">{row.percent}</span>
-          </div>
+          ) : null}
           <p class="share-caption share-caption-full">{row.caption}</p>
           <p class="share-caption share-caption-short">{row.shortCaption}</p>
         </li>

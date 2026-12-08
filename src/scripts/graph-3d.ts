@@ -41,6 +41,8 @@ export interface Graph3dOptions {
   labels: HTMLElement[];
   edges: GraphEdge[];
   reducedMotion: boolean;
+  // False after the frame wait means a newer selection won. Skip the WebGL context.
+  active?: () => boolean;
 }
 
 interface LabelMesh {
@@ -218,6 +220,9 @@ export async function mountGraph3d(options: Graph3dOptions): Promise<Graph3dHand
   await nextFrame();
   if (canvas.clientWidth < 1 || canvas.clientHeight < 1) {
     throw new Error("The 3D canvas has no size.");
+  }
+  if (options.active && !options.active()) {
+    throw new Error("The 3D view is no longer selected.");
   }
 
   installUploadBridge(canvas);

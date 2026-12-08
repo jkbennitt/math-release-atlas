@@ -92,15 +92,10 @@
     {
       "name": "Independent",
       "unit": "1 claim",
-      "percent": "100%",
-      "caption": "Lean-checked claim, independently rebuilt",
-      "shortCaption": "1 Lean-checked claim",
-      "segments": [
-        {
-          "count": 1,
-          "role": "lean"
-        }
-      ]
+      "percent": "",
+      "caption": "1 claim \u00b7 no mathematician read-through \u00b7 atlas did not run Lean",
+      "shortCaption": "1 claim \u00b7 no mathematician read-through \u00b7 atlas did not run Lean",
+      "segments": []
     },
     {
       "name": "Anthropic",

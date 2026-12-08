@@ -81,6 +81,7 @@ STATEMENT = (
     "The headline type named there is Mathlib's Riemann Hypothesis. "
     "The shorter-rewrite README says no mathematician has read it through. "
     "The Clay Mathematics Institute posted an update on 4 Dec 2026. "
+    "Schiller, arXiv 2611.37492, says the note is not a certification. "
     "This atlas did not run Lean."
 )
 CHECK_WORDING = "Machine checks are cited from the pages below. This atlas did not run Lean."
