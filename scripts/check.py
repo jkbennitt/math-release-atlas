@@ -2568,6 +2568,7 @@ Abstract with ABSTRACT-MARKER that must stay out of the summary.
         failures.append("curated directory is missing")
     failures.extend(preview_self_test())
     failures.extend(spacing_self_test())
+    failures.extend(lead_and_badge_self_test())
     return failures
 
 
@@ -2609,6 +2610,56 @@ def spacing_self_test() -> list[str]:
         failures.append("run-together source links were accepted")
     if atlaslib.missing_spaced_phrases(spaced_links, [link_phrase]):
         failures.append("spaced source links were rejected")
+    return failures
+
+
+def lead_and_badge_self_test() -> list[str]:
+    """A glued source lead fails. A decimal inside a lead does not. A bare badge fails."""
+    failures: list[str] = []
+    glued = (
+        '<p class="summary-lead">root PaperLib.lean file.5 further Lean files '
+        "sit under scripts/.Some results depend on tagged axioms.</p>"
+    )
+    spaced = (
+        '<p class="summary-lead">root PaperLib.lean file. 5 further Lean files '
+        "sit under scripts/. Some results depend on tagged axioms. "
+        "Schiller, arXiv 2611.37492, says the note is not a certification.</p>"
+    )
+    reported = atlaslib.source_lead_spacing_failures(glued, spaced)
+    if not any(item.startswith("formal-papers source lead") for item in reported):
+        failures.append(f"a glued formal-papers lead was accepted: {reported}")
+    if any(item.startswith("independent source lead") for item in reported):
+        failures.append(f"a spaced independent lead was rejected: {reported}")
+    missing = atlaslib.source_lead_spacing_failures("<p>no lead</p>", "<p>no lead</p>")
+    if sum("missing its summary lead" in item for item in missing) != 2:
+        failures.append(f"a missing summary lead was accepted: {missing}")
+    badge = atlaslib.INDEPENDENT_BADGE_TEXT
+    caveat = atlaslib.INDEPENDENT_SHORT_CAVEAT
+    home_bare = f'<td data-label="Lean"><span class="badge lean-checked">{badge}</span></td>'
+    home_noted = (
+        f'<td data-label="Lean"><span class="badge lean-checked">{badge}</span>'
+        f'<span class="meta"> {caveat}</span></td>'
+    )
+    source_bare = '<p><a href="/source/independent/">Independent Lean-checked claim</a></p>'
+    source_noted = (
+        '<p><a href="/source/independent/">Independent Lean-checked claim</a>'
+        f'<span class="meta"> {caveat}</span></p>'
+    )
+    rejected = atlaslib.independent_badge_caveat_failures(home_bare, source_bare)
+    if not any("home" in item and "without the caveat" in item for item in rejected):
+        failures.append(f"a bare independent badge was accepted: {rejected}")
+    if not any("source index Independent link is missing" in item for item in rejected):
+        failures.append(f"a bare source link was accepted: {rejected}")
+    accepted = atlaslib.independent_badge_caveat_failures(home_noted, source_noted)
+    if accepted:
+        failures.append(f"a caveated badge was rejected: {accepted}")
+    prose = (
+        f"<p><strong>Independent.</strong> {badge}. A statement with no short caveat.</p>"
+        + home_noted
+    )
+    prose_ok = atlaslib.independent_badge_caveat_failures(prose, source_noted)
+    if prose_ok:
+        failures.append(f"catalogue prose was treated as the badge: {prose_ok}")
     return failures
 
 
