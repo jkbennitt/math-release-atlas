@@ -1,7 +1,7 @@
 {
   "headline": "AI math claims: on paper, or in Lean?",
   "shareHeading": "Share of each catalogue with Lean files",
-  "sentence": "373 OpenAI result families, 71 Google DeepMind AlphaProof Nexus Lean files, 18 Google DeepMind AlphaEvolve notebook constructions and 5 Anthropic releases, each at a pinned commit.",
+  "sentence": "376 OpenAI result families, 71 Google DeepMind AlphaProof Nexus Lean files, 18 Google DeepMind AlphaEvolve notebook constructions, 25022 Formal Papers and 8 Anthropic releases, each at a pinned commit.",
   "legend": [
     {
       "role": "lean",
@@ -27,21 +27,21 @@
   "rows": [
     {
       "name": "OpenAI Math",
-      "unit": "373 result families",
+      "unit": "376 result families",
       "percent": "66%",
-      "caption": "138 result in Lean  \u00b7  107 challenge only  \u00b7  128 paper only",
-      "shortCaption": "138 in Lean  \u00b7  107 challenge  \u00b7  128 paper",
+      "caption": "141 result in Lean  \u00b7  108 challenge only  \u00b7  127 paper only",
+      "shortCaption": "141 in Lean  \u00b7  108 challenge  \u00b7  127 paper",
       "segments": [
         {
-          "count": 138,
+          "count": 141,
           "role": "lean"
         },
         {
-          "count": 107,
+          "count": 108,
           "role": "challenge"
         },
         {
-          "count": 128,
+          "count": 127,
           "role": "paper"
         }
       ]
@@ -77,18 +77,31 @@
       ]
     },
     {
-      "name": "Anthropic",
-      "unit": "5 releases",
+      "name": "Formal Papers",
+      "unit": "25022 formalizations",
       "percent": "100%",
-      "caption": "4 in Lean  \u00b7  1 partly in Lean  \u00b7  1 formalization, 1 protocol",
-      "shortCaption": "4 in Lean  \u00b7  1 partly in Lean  \u00b7  1 protocol",
+      "caption": "25022 formalizations",
+      "shortCaption": "25022 formalizations",
       "segments": [
         {
-          "count": 4,
+          "count": 25022,
+          "role": "lean"
+        }
+      ]
+    },
+    {
+      "name": "Anthropic",
+      "unit": "8 releases",
+      "percent": "100%",
+      "caption": "6 in Lean  \u00b7  2 partly in Lean  \u00b7  1 formalization, 1 protocol",
+      "shortCaption": "6 in Lean  \u00b7  2 partly in Lean  \u00b7  1 protocol",
+      "segments": [
+        {
+          "count": 6,
           "role": "lean"
         },
         {
-          "count": 1,
+          "count": 2,
           "role": "partial"
         }
       ]

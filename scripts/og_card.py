@@ -67,9 +67,10 @@ LEAN_NONE = "none"
 KIND_NEW = "new-result"
 KIND_FORMALIZATION = "formalization"
 KIND_PROTOCOL = "protocol-soundness"
-ROW_BAR_OFFSET = 32
+LIBRARY_SHAPE = "formalization-library"
+ROW_BAR_OFFSET = 18
 ROW_BAR_HEIGHT = 20
-ROW_AFTER_BAR = 32
+ROW_AFTER_BAR = 14
 _INITIALS = re.compile(r"[A-Za-z]+(?:['\u2019][A-Za-z]+)?")
 _NOT_FORMALIZED = "NOT FORMALIZED"
 
@@ -416,8 +417,7 @@ def _family_row(name: str, org: str, families: list[dict[str, Any]]) -> dict[str
     caption = (
         f"{main} result in Lean{CAPTION_GAP}{challenge} challenge only{CAPTION_GAP}{paper} paper only"
     )
-    short_noun = "family" if total == 1 else "families"
-    alt = f"of {total} {short_noun} ({main} main result, {challenge} challenge only, {paper} paper only)"
+    alt = f"{total}: {main} Lean, {challenge} challenge, {paper} paper"
     return {
         "name": name,
         "org": org,
@@ -603,6 +603,30 @@ def _notebook_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _library_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
+    counts = block.get("counts") if isinstance(block.get("counts"), dict) else {}
+    papers = counts.get("papers")
+    with_lean = counts.get("papers_with_lean")
+    if not isinstance(papers, int) or papers <= 0 or not isinstance(with_lean, int):
+        raise SystemExit(f"{name} has no formalization count")
+    if with_lean < 0 or with_lean > papers:
+        raise SystemExit(f"{name} formalization count does not fit its papers")
+    paper_only = papers - with_lean
+    noun = "formalization" if papers == 1 else "formalizations"
+    caption = f"{papers} {noun}" if paper_only == 0 else f"{with_lean} with Lean files{CAPTION_GAP}{paper_only} without"
+    return {
+        "name": name,
+        "org": org,
+        "unit": f"{papers} {noun}",
+        "percent": f"{percent(with_lean, papers)}%",
+        "caption": caption,
+        "short_caption": caption,
+        "clause": f"{papers} {name}",
+        "alt": f"({papers})",
+        "segments": [(with_lean, "lean"), (paper_only, "paper")],
+    }
+
+
 def row_for(catalog: dict[str, Any], entry: dict[str, Any]) -> dict[str, Any]:
     source_id = str(entry["id"])
     name = str(entry["name"])
@@ -615,6 +639,8 @@ def row_for(catalog: dict[str, Any], entry: dict[str, Any]) -> dict[str, Any]:
         return _family_row(name, org, families)
     if block is None:
         raise SystemExit(f"{name} has no catalogue the share card can draw")
+    if block.get("catalogue_shape") == LIBRARY_SHAPE:
+        return _library_row(name, org, block)
     if isinstance(block.get("releases"), list):
         return _release_row(name, org, block)
     counts = block.get("counts") if isinstance(block.get("counts"), dict) else {}

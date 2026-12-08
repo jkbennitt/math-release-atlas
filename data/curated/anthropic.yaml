@@ -3,17 +3,32 @@ records:
     lenses:
       - tag: number-theory
         why: "The deposited challenge file states claims about zeros of the Riemann zeta function and Dirichlet L-functions on the critical line."
-        source: "https://github.com/anthropics/formal-math/blob/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/zeta23/Challenge.lean"
+        source: "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/zeta23/Challenge.lean"
   "3sum-apsp":
     lenses:
       - tag: computation-hardness
         why: "The deposited EndStatement file states word-RAM running-time claims for subquadratic 3SUM and subcubic APSP."
-        source: "https://github.com/anthropics/formal-math/blob/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/3sum-apsp/EndStatement.lean"
+        source: "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/3sum-apsp/EndStatement.lean"
   "eth":
     lenses:
       - tag: computation-hardness
         why: "The deposited MainResults file defines ETHIsFalse as the negation of ETH for deterministic 3-SAT, and MainTheorem as a counting bound for k-CNF formulas on a Mathlib Turing machine."
-        source: "https://github.com/anthropics/formal-math/blob/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/eth/MainResults.lean"
+        source: "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/eth/MainResults.lean"
+  "vp-vnp":
+    lenses:
+      - tag: computation-hardness
+        why: "The deposited statement file states circuit-size claims for the Hamiltonian cycle polynomial and the permanent, and a separation of VP from VNP."
+        source: "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/vp-vnp/Statement.lean"
+  "lattices":
+    lenses:
+      - tag: computation-hardness
+        why: "The deposited paper file states claims about lattice problems and lattice-based cryptography for programs of a quantum word RAM."
+        source: "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/PaperDefs/P01.lean"
+  "isp-hilbert-spaces":
+    lenses:
+      - tag: analysis
+        why: "The deposited statement file states a claim about a bounded operator on l2 and the invariant subspace problem."
+        source: "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/Statement.lean"
   "fermat-last-theorem":
     lenses:
       - tag: number-theory

@@ -1,0 +1,68 @@
+---
+import Base from "../../layouts/Base.astro";
+import { atlas, formatIso, shortSha } from "../../lib/atlas";
+
+const base = import.meta.env.BASE_URL;
+const record = atlas.formalpapers;
+const counts = record.counts;
+const commit = record.source.commit;
+---
+
+<Base
+  title="Formal Papers · Math Release Atlas"
+  description="AI formalizations of already-published papers on PaperLib. Some results depend on tagged megatheorem axioms, which are assumptions."
+>
+  <article class="prose source-page">
+    <p class="meta"><a href={`${base}source/`}>All sources</a></p>
+    <h1>Formal Papers</h1>
+    <p class="status-line">
+      <span class="badge formalization">{record.badge}</span>
+      <span>{record.check_wording}</span>
+    </p>
+    <p>
+      {record.source.org}. Repository{" "}
+      <a href={record.source.repo}>{record.source.repo}</a>.
+      Commit <a href={`${record.source.repo}/commit/${commit}`}><code>{commit}</code></a>{" "}
+      ({shortSha(commit)}), committed {formatIso(record.commit_date)}, message “{record.commit_subject}”.
+      License: {record.source.license}. {record.product_note}
+    </p>
+    <p class="summary-lead">
+      {record.statement} {counts.papers} paper directories
+      ({counts.papers_with_lean} contain a Lean file) across {counts.period_repositories} period repositories,
+      with {counts.period_lean_files} Lean files in those repositories.
+      PaperLib in the hub has {counts.paperlib_lean_files} Lean files under PaperLib/
+      and {counts.paperlib_root_lean} root PaperLib.lean file.
+      {counts.script_lean_files} further Lean files sit under scripts/.
+      {record.megatheorem_note}
+    </p>
+    <h2>Period repositories</h2>
+    <p>
+      Each commit below is the commit recorded for that repository in the pin.
+      A paper is a directory that contains lakefile.toml. Lean files are counted from the tree.
+    </p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Repository</th>
+            <th>Commit</th>
+            <th>Papers</th>
+            <th>Lean files</th>
+          </tr>
+        </thead>
+        <tbody>
+          {record.periods.map((period) => (
+            <tr>
+              <td>
+                <a href={`https://github.com/google-deepmind/${period.repo}/commit/${period.commit}`}>{period.repo}</a>
+              </td>
+              <td><code>{shortSha(period.commit)}</code></td>
+              <td>{period.papers}</td>
+              <td>{period.lean_files}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</Base>

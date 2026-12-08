@@ -49,6 +49,7 @@ PINNED_SOURCE_ORGS = {
     "openai-math": "OpenAI",
     "alphaproof-nexus": "Google DeepMind",
     "alphaevolve": "Google DeepMind",
+    "formal-papers": "Google DeepMind",
     "anthropic": "Anthropic",
 }
 
@@ -1487,6 +1488,10 @@ REQUIRED_CAUTIONS = {
     "103": "Very large claims (UGC, L=RL, ω ≤ 9/4); treat as claims until checked.",
     "107": "Very large claims (UGC, L=RL, ω ≤ 9/4); treat as claims until checked.",
     "376": "Forced Navier–Stokes computation — not the Clay Millennium Navier–Stokes problem.",
+    "381": (
+        "Manuscripts claim exotic four-spheres and that the smooth four-dimensional "
+        "Poincaré conjecture is false."
+    ),
 }
 REQUIRED_CAUTION_IDS = list(REQUIRED_CAUTIONS)
 
@@ -1686,6 +1691,13 @@ def check_direct_links(index_html: str, catalog: dict[str, Any]) -> list[str]:
         element_id = f"ae-{record['anchor']}"
         rows.append((element_id, alphaevolve_direct_hrefs(record)))
         commits[element_id] = alphaevolve_commit
+    formalpapers = catalog.get("formalpapers") or {}
+    formalpapers_source = formalpapers.get("source") or {}
+    formalpapers_commit = str(formalpapers_source.get("commit", ""))
+    formalpapers_href = str(formalpapers.get("readme_url") or "")
+    if formalpapers_commit or formalpapers_href:
+        rows.append(("fp-formal-papers", [formalpapers_href]))
+        commits["fp-formal-papers"] = formalpapers_commit
     for release in catalog["anthropic"]["releases"]:
         element_id = f"an-{release['id']}"
         rows.append((element_id, anthropic_direct_hrefs(release)))
@@ -2213,6 +2225,7 @@ _PIN_FIELDS = {
         "zeta_tag",
         "zeta_tag_commit",
     },
+    "formal-papers": {"commit", "digest", "periods"},
 }
 
 
@@ -2264,6 +2277,23 @@ def assert_pinned_overview_line_count(recorded: Any, text: str) -> None:
         )
 
 
+def _require_formalpapers_periods(periods: Any) -> None:
+    """Each period repository is named and pinned. An empty list fails."""
+    if not isinstance(periods, list) or not periods:
+        raise AtlasError("formal-papers pin has no period commits")
+    seen: set[str] = set()
+    for item in periods:
+        if not isinstance(item, dict) or set(item) != {"repo", "commit"}:
+            raise AtlasError("formal-papers period pin has unexpected fields")
+        repo = item.get("repo")
+        if not isinstance(repo, str) or not re.fullmatch(r"formal-papers-[0-9a-z]+", repo):
+            raise AtlasError(f"formal-papers period repo is not a period repository name: {repo!r}")
+        _require_sha(item.get("commit"), f"formal-papers {repo} pin")
+        if repo in seen:
+            raise AtlasError(f"formal-papers period pin repeats {repo}")
+        seen.add(repo)
+
+
 def load_upstream_pins(path: Path | None = None) -> dict[str, Any]:
     """Pins recorded in upstream.json. Every live commit and digest is read from there.
 
@@ -2294,6 +2324,8 @@ def load_upstream_pins(path: Path | None = None) -> dict[str, Any]:
         _require_digest(entry.get("digest"), f"{source_id} pin digest")
         if source_id == "openai-math":
             require_overview_line_count(entry.get("overview_line_count"))
+        if source_id == "formal-papers":
+            _require_formalpapers_periods(entry.get("periods"))
     anthropic = pins["anthropic"]
     _require_sha(anthropic.get("flt_commit"), "anthropic flt pin")
     _require_sha(anthropic.get("flashprove_commit"), "anthropic flashprove pin")
@@ -3432,7 +3464,7 @@ def check_graph_page(dist: Path, catalog: dict[str, Any]) -> list[str]:
     failures: list[str] = []
     for phrase in (
         "Citation edges come from OpenAI Math manuscripts only.",
-        "AlphaProof Nexus, AlphaEvolve, and Anthropic records have no citation data in this atlas.",
+        "AlphaProof Nexus, AlphaEvolve, Formal Papers, and Anthropic records have no citation data in this atlas.",
         "source/cross/",
     ):
         if phrase not in text:
@@ -4725,6 +4757,7 @@ def check_inline_spacing(dist: Path, catalog: dict[str, Any]) -> list[str]:
         "https://github.com/openai/math · "
         "https://github.com/google-deepmind/alphaproof-nexus-results · "
         "https://github.com/google-deepmind/alphaevolve · "
+        "https://github.com/google-deepmind/formal-papers · "
         "https://github.com/anthropics/formal-math · "
         "https://github.com/anthropics/fermats-last-theorem · "
         "https://github.com/anthropics/FlashProve"
@@ -4732,7 +4765,8 @@ def check_inline_spacing(dist: Path, catalog: dict[str, Any]) -> list[str]:
     if footer is None or footer_phrase not in tight_text(footer.group(0)):
         failures.append("footer catalogue links run together")
     source_phrase = (
-        "AlphaProof Nexus counts and scope notes · AlphaEvolve notebook constructions · Anthropic releases · Cross-source problem ids"
+        "AlphaProof Nexus counts and scope notes · AlphaEvolve notebook constructions · "
+        "Formal Papers formalizations · Anthropic releases · Cross-source problem ids"
     )
     if source_phrase not in tight_text(source_path.read_text(encoding="utf-8")):
         failures.append("source index runs the catalogue links together")

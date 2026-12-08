@@ -355,12 +355,46 @@ export interface CrossJoin {
   anthropic_empty_text: string;
 }
 
+export interface FormalPapersPeriod {
+  repo: string;
+  commit: string;
+  papers: number;
+  papers_with_lean: number;
+  lean_files: number;
+}
+
+export interface FormalPapersData {
+  catalogue_shape: "formalization-library";
+  source: SourceInfo;
+  commit_date: string;
+  commit_subject: string;
+  statement: string;
+  megatheorem_note: string;
+  product_note: string;
+  check_wording: string;
+  badge: string;
+  readme_url: string;
+  counts: {
+    papers: number;
+    papers_with_lean: number;
+    period_repositories: number;
+    period_lean_files: number;
+    paperlib_lean_files: number;
+    paperlib_root_lean: number;
+    script_lean_files: number;
+    hub_lean_files: number;
+    lean_files: number;
+  };
+  periods: FormalPapersPeriod[];
+}
+
 export interface AtlasData {
   schema_version: number;
   generated_at: string;
   sources: { schema_version: number; sources: SourceInfo[] };
   alphaproof: AlphaProofData;
   alphaevolve: AlphaEvolveData;
+  formalpapers: FormalPapersData;
   anthropic: AnthropicData;
   cross: CrossJoin;
   upstream: {

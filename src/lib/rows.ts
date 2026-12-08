@@ -12,7 +12,7 @@ export interface DirectLink {
   label: string;
 }
 
-export type CatalogueSource = "openai-math" | "alphaproof-nexus" | "alphaevolve" | "anthropic";
+export type CatalogueSource = "openai-math" | "alphaproof-nexus" | "alphaevolve" | "formal-papers" | "anthropic";
 
 export interface LensRow {
   source: CatalogueSource;
@@ -150,6 +150,8 @@ export function sourceChip(source: CatalogueSource): string {
       return "APN";
     case "alphaevolve":
       return "AlphaEvolve";
+    case "formal-papers":
+      return "Formal Papers";
     case "anthropic":
       return "Anthropic";
     default: {
@@ -167,6 +169,8 @@ function sourceBadge(source: CatalogueSource): { label: string; className: strin
       return { label: "AlphaProof Nexus", className: "source-alphaproof" };
     case "alphaevolve":
       return { label: "AlphaEvolve", className: "source-alphaevolve" };
+    case "formal-papers":
+      return { label: "Formal Papers", className: "source-formalpapers" };
     case "anthropic":
       return { label: "Anthropic", className: "source-anthropic" };
     default: {
@@ -270,6 +274,7 @@ export function lensSourceCounts(tag: string): Record<CatalogueSource, number> {
     "openai-math": 0,
     "alphaproof-nexus": 0,
     alphaevolve: 0,
+    "formal-papers": 0,
     anthropic: 0,
   };
   for (const row of lensRows(tag)) {

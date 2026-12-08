@@ -38,7 +38,10 @@ interface ShareRelease {
 
 interface ShareBlock {
   source?: { id?: string };
+  catalogue_shape?: string;
   counts?: {
+    papers?: number;
+    papers_with_lean?: number;
     lean_files?: number;
     releases?: number;
     new_results?: number;
@@ -179,12 +182,11 @@ function familyRow(name: string, org: string, families: Family[]): ShareRow {
   if (total <= 0) {
     throw new Error(`${name} has no result families`);
   }
-  const familyNoun = total === 1 ? "family" : "families";
   return {
     name,
     org,
     percent: `${percent(main + challenge, total)}%`,
-    alt: `of ${total} ${familyNoun} (${main} main result, ${challenge} challenge only, ${paper} paper only)`,
+    alt: `${total}: ${main} Lean, ${challenge} challenge, ${paper} paper`,
   };
 }
 
@@ -311,6 +313,20 @@ function releaseRow(name: string, org: string, block: ShareBlock): ShareRow {
   };
 }
 
+function libraryRow(name: string, org: string, block: ShareBlock): ShareRow {
+  const papers = integer(block.counts?.papers);
+  const withLean = integer(block.counts?.papers_with_lean);
+  if (papers === null || papers <= 0 || withLean === null || withLean < 0 || withLean > papers) {
+    throw new Error(`${name} has no formalization count`);
+  }
+  return {
+    name,
+    org,
+    percent: `${percent(withLean, papers)}%`,
+    alt: `(${papers})`,
+  };
+}
+
 function notebookRow(name: string, org: string, block: ShareBlock): ShareRow {
   const records = integer(block.counts?.records);
   if (records === null || records <= 0) {
@@ -338,6 +354,9 @@ function rowFor(sourceId: string, name: string, org: string): ShareRow {
   }
   if (block === null) {
     throw new Error(`${name} has no catalogue the share card can draw`);
+  }
+  if (block.catalogue_shape === "formalization-library") {
+    return libraryRow(name, org, block);
   }
   if (Array.isArray(block.releases)) {
     return releaseRow(name, org, block);

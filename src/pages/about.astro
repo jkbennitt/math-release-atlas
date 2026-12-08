@@ -13,7 +13,7 @@ const commit = atlas.upstream.commit;
   <article class="prose">
     <h1>About</h1>
     <p>
-      Math Release Atlas is an unofficial index of four public catalogues. One is the result families
+      Math Release Atlas is an unofficial index of five public catalogues. One is the result families
       in the manuscript collection at <a href="https://github.com/openai/math">github.com/openai/math</a>.
       Another is the Lean files in{" "}
       <a href="https://github.com/google-deepmind/alphaproof-nexus-results">github.com/google-deepmind/alphaproof-nexus-results</a>,
@@ -120,6 +120,19 @@ const commit = atlas.upstream.commit;
     </p>
     <p>
       <a href={`${base}source/alphaevolve/`}>AlphaEvolve source page</a>
+    </p>
+
+    <h2>Formal Papers</h2>
+    <p>
+      Formal Papers is a separate DeepMind source, next to AlphaEvolve. It is AI formalizations of
+      already-published papers, built on PaperLib. The hub holds PaperLib. Each period repository
+      holds one directory per paper. {atlas.formalpapers.megatheorem_note}
+      {" "}
+      {atlas.formalpapers.product_note}
+      The license is Apache-2.0.
+    </p>
+    <p>
+      <a href={`${base}source/formal-papers/`}>Formal Papers source page</a>
     </p>
 
     <h2>Anthropic</h2>

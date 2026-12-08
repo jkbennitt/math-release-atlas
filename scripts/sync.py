@@ -55,6 +55,15 @@ from alphaevolve import (
     build_alphaevolve,
     snapshot_digest as alphaevolve_snapshot_digest,
 )
+from formalpapers import (
+    FORMALPAPERS_JSON,
+    FORMALPAPERS_URL,
+    HUB_SPARSE_PATHS as FORMALPAPERS_SPARSE_PATHS,
+    build_formalpapers,
+    pin_entry as formalpapers_pin,
+    remote_head,
+    snapshot_digest as formalpapers_snapshot_digest,
+)
 from atlaslib import (
     CAUTIONS_JSON,
     CURATED_DIR,
@@ -137,6 +146,42 @@ def current_alphaevolve_commit() -> str:
         return ""
     commit = read_json(ALPHAEVOLVE_JSON).get("source", {}).get("commit")
     return commit if isinstance(commit, str) else ""
+
+
+def current_formalpapers() -> tuple[str, list[tuple[str, str]]]:
+    if not FORMALPAPERS_JSON.is_file():
+        return "", []
+    payload = read_json(FORMALPAPERS_JSON)
+    commit = payload.get("source", {}).get("commit")
+    periods = payload.get("periods")
+    recorded: list[tuple[str, str]] = []
+    if isinstance(periods, list):
+        for item in periods:
+            if isinstance(item, dict) and isinstance(item.get("repo"), str) and isinstance(item.get("commit"), str):
+                recorded.append((item["repo"], item["commit"]))
+    return (commit if isinstance(commit, str) else ""), recorded
+
+
+def formalpapers_summary(old_commit: str, payload: dict[str, Any], old_periods: list[tuple[str, str]]) -> str:
+    counts = payload["counts"]
+    lines = [
+        f"Formal Papers `{old_commit[:12]}` → `{payload['source']['commit'][:12]}`.",
+        "",
+        f"- Papers: {counts['papers']} ({counts['papers_with_lean']} directories contain a Lean file)",
+        f"- Period repositories: {counts['period_repositories']}",
+        f"- Period Lean files: {counts['period_lean_files']}",
+        f"- PaperLib Lean files: {counts['paperlib_lean_files']}",
+        f"- Lean files in the pinned trees: {counts['lean_files']}",
+        "",
+        payload["megatheorem_note"],
+        payload["product_note"],
+    ]
+    old = dict(old_periods)
+    for item in payload["periods"]:
+        previous = old.get(item["repo"], "")
+        if previous != item["commit"]:
+            lines.append(f"- {item['repo']} `{previous[:12] or 'missing'}` → `{item['commit'][:12]}`")
+    return "\n".join(lines)
 
 
 def current_anthropic_commits() -> tuple[str, str]:
@@ -227,6 +272,8 @@ def write_outputs(
     fp_new: str,
     ae_old: str,
     ae_new: str,
+    fml_old: str,
+    fml_new: str,
 ) -> None:
     SUMMARY_PATH.write_text(body + "\n", encoding="utf-8")
     set_output("status", status)
@@ -242,6 +289,8 @@ def write_outputs(
     set_output("fp_new", fp_new)
     set_output("ae_old", ae_old)
     set_output("ae_new", ae_new)
+    set_output("fml_old", fml_old)
+    set_output("fml_new", fml_new)
     print(body)
     print(f"status={status}")
 
@@ -251,6 +300,7 @@ def stamp_catalogue_pins(
     alphaproof_payload: dict[str, Any],
     anthropic_payload: dict[str, Any],
     alphaevolve_payload: dict[str, Any],
+    formalpapers_payload: dict[str, Any],
     previous: dict[str, Any] | None = None,
     overview_line_count: int | None = None,
 ) -> dict[str, Any]:
@@ -302,7 +352,10 @@ def stamp_catalogue_pins(
             "zeta_tag_commit": tag["commit"],
             "digest": anthropic_snapshot_digest(anthropic_payload),
         },
+        "formal-papers": formalpapers_pin(formalpapers_payload),
     }
+    if formalpapers_snapshot_digest(formalpapers_payload) != formalpapers_payload["snapshot_digest"]:
+        raise AtlasError("formal-papers snapshot digest drifted before the pin was stamped")
     return stamped
 
 
@@ -379,6 +432,7 @@ def main() -> int:
     parser.add_argument("--flt-sha", help="fermats-last-theorem commit. Defaults to origin HEAD.")
     parser.add_argument("--flashprove-sha", help="FlashProve commit. Defaults to origin HEAD.")
     parser.add_argument("--alphaevolve-sha", help="AlphaEvolve commit. Defaults to origin HEAD.")
+    parser.add_argument("--formal-papers-sha", help="formal-papers hub commit. Defaults to origin HEAD.")
     parser.add_argument("--repo-url", default=UPSTREAM_URL)
     parser.add_argument("--force", action="store_true", help="Rewrite data even if every commit matches.")
     args = parser.parse_args()
@@ -387,6 +441,7 @@ def main() -> int:
     old_fm, old_flt = current_anthropic_commits()
     old_fp = current_flashprove_commit()
     old_ae = current_alphaevolve_commit()
+    old_fml, old_periods = current_formalpapers()
     owned: list[tempfile.TemporaryDirectory[str]] = []
     openai_repo: Path | None = None
     try:
@@ -409,12 +464,15 @@ def main() -> int:
         flt_full = resolve_remote_sha(FLT_URL, args.flt_sha)
         fp_full = resolve_remote_sha(FLASHPROVE_URL, args.flashprove_sha)
         ae_full = resolve_remote_sha(ALPHAEVOLVE_URL, args.alphaevolve_sha)
+        fml_full = resolve_remote_sha(FORMALPAPERS_URL, args.formal_papers_sha)
+        period_heads = [(name, remote_head(name)) for name, _commit in old_periods] if old_periods else []
         openai_changed = full != old_commit
         apn_changed = apn_full != old_apn
         fm_changed = fm_full != old_fm
         flt_changed = flt_full != old_flt
         fp_changed = fp_full != old_fp
         ae_changed = ae_full != old_ae
+        fml_changed = fml_full != old_fml or period_heads != old_periods or not old_periods
         if (
             not openai_changed
             and not apn_changed
@@ -422,6 +480,7 @@ def main() -> int:
             and not flt_changed
             and not fp_changed
             and not ae_changed
+            and not fml_changed
             and not args.force
         ):
             # Every recorded commit still matches HEAD. Upstream commit is unchanged.
@@ -440,6 +499,8 @@ def main() -> int:
                 fp_full,
                 old_ae,
                 ae_full,
+                old_fml,
+                fml_full,
             )
             return 0
         if args.checkout:
@@ -497,6 +558,19 @@ def main() -> int:
             alphaevolve_payload = read_json(ALPHAEVOLVE_JSON)
         if alphaevolve_payload["source"]["commit"] != ae_full:
             raise AtlasError("built AlphaEvolve commit does not match the requested sha")
+        if fml_changed or args.force or not FORMALPAPERS_JSON.is_file():
+            scratch = tempfile.TemporaryDirectory(prefix="math-atlas-formalpapers-")
+            owned.append(scratch)
+            fml_repo = Path(scratch.name) / "formal-papers"
+            materialize_upstream(FORMALPAPERS_URL, fml_full, fml_repo, FORMALPAPERS_SPARSE_PATHS)
+            formalpapers_payload = build_formalpapers(fml_repo)
+        else:
+            formalpapers_payload = read_json(FORMALPAPERS_JSON)
+        if formalpapers_payload["source"]["commit"] != fml_full:
+            raise AtlasError("built Formal Papers commit does not match the requested sha")
+        if period_heads and [(item["repo"], item["commit"]) for item in formalpapers_payload["periods"]] != period_heads:
+            if not (fml_changed or args.force):
+                raise AtlasError("Formal Papers period commits do not match upstream HEAD")
         old_payload = read_json(UPSTREAM_JSON) if UPSTREAM_JSON.is_file() else None
         curated = load_curated(CURATED_DIR)
         if openai_repo is not None and (openai_changed or args.force):
@@ -514,10 +588,17 @@ def main() -> int:
             alphaproof_payload,
             anthropic_payload,
             alphaevolve_payload,
+            formalpapers_payload,
             old_payload,
             overview_line_count,
         )
-        extras = catalogue_extras(upstream, alphaproof_payload, anthropic_payload, alphaevolve_payload)
+        extras = catalogue_extras(
+            upstream,
+            alphaproof_payload,
+            anthropic_payload,
+            alphaevolve_payload,
+            formalpapers_payload,
+        )
         merged = merge_data(
             upstream,
             curated,
@@ -534,6 +615,8 @@ def main() -> int:
             write_json(ANTHROPIC_JSON, anthropic_payload)
         if ae_changed or args.force or not ALPHAEVOLVE_JSON.is_file():
             write_json(ALPHAEVOLVE_JSON, alphaevolve_payload)
+        if fml_changed or args.force or not FORMALPAPERS_JSON.is_file():
+            write_json(FORMALPAPERS_JSON, formalpapers_payload)
         write_json(FAMILIES_JSON, merged)
         write_json(SOURCES_JSON, extras["sources"])
         openai_body = diff_summary(old_payload, upstream, set(curated))
@@ -550,6 +633,8 @@ def main() -> int:
                 old_zeta_tag,
                 old_zeta_commit,
             )
+            + "\n\n"
+            + formalpapers_summary(old_fml, formalpapers_payload, old_periods)
             + "\n\n"
             + count_golden_section(upstream, alphaproof_payload, anthropic_payload)
         )
@@ -569,6 +654,8 @@ def main() -> int:
             fp_full,
             old_ae,
             ae_full,
+            old_fml,
+            fml_full,
         )
         return 2 if counts_ok else 3
     finally:

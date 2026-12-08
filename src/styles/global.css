@@ -460,6 +460,7 @@ a.chip:hover { border-color: var(--accent); }
 .badge.source-alphaproof { background: var(--deposited); }
 .badge.source-anthropic { background: var(--comparator); }
 .badge.source-alphaevolve { background: #0c245c; }
+.badge.source-formalpapers { background: #1d4a3a; }
 .badge.not-formalized { background: var(--more-than-paper); }
 .badge.noted { background: var(--comparator); }
 .source-grid {
@@ -540,6 +541,13 @@ a.tag:hover { text-decoration: underline; }
 .graph-actions:not(:has(button:not([hidden]), .graph-mode-note:not(:empty))) {
   display: none;
 }
+.graph-layout {
+  display: flex;
+  flex-direction: column;
+}
+.graph-layout > .graph-actions { order: 1; }
+.graph-layout > .graph-map-return { order: 2; }
+.graph-layout > .graph-scroll { order: 3; }
 .graph-actions {
   display: flex;
   flex-wrap: wrap;
