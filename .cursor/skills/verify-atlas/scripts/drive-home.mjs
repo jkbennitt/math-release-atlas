@@ -66,6 +66,38 @@ try {
   if (!catalogue.includes("Lean-checked claim, independently rebuilt")) {
     fail(`catalogue missed the independent label: ${catalogue}`);
   }
+  if (!catalogue.includes("Schiller, arXiv 2611.37492, says the note is not a certification.")) {
+    fail(`catalogue missed the Schiller sentence: ${catalogue}`);
+  }
+  const caveat = "1 claim · no mathematician read-through · atlas did not run Lean";
+  const shareItems = page.locator("ol.share-rows > li");
+  if ((await shareItems.count()) !== counts.length) {
+    fail(`share rows ${await shareItems.count()}`);
+  }
+  for (const count of counts) {
+    const name = count.label.replace(/ \(\d+\)$/, "");
+    const row = shareItems.filter({ has: page.locator(".share-name", { hasText: name }) });
+    if ((await row.count()) !== 1) fail(`share row for ${name} is ${await row.count()}`);
+    const bars = await row.locator(".share-bar").count();
+    const pcts = await row.locator(".share-pct").count();
+    if (count.value === "independent") {
+      if (bars !== 0 || pcts !== 0) fail(`independent share row has bars ${bars} pcts ${pcts}`);
+      const full = await textOf(row.locator(".share-caption-full"));
+      const short = ((await row.locator(".share-caption-short").evaluate((el) => el.textContent)) || "")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (full !== caveat || short !== caveat) {
+        fail(`independent caveat ${JSON.stringify(full)} / ${JSON.stringify(short)}`);
+      }
+    } else if (bars !== 1 || pcts !== 1) {
+      fail(`${name} share row has bars ${bars} pcts ${pcts}`);
+    }
+  }
+  const affiliation = await textOf(page.locator("footer.site-footer p").first());
+  if (affiliation !== "Unofficial. Not affiliated with OpenAI, Google DeepMind, or Anthropic.") {
+    fail(`affiliation is ${JSON.stringify(affiliation)}`);
+  }
+  notes.push("independent share row has no percent bar");
   const openaiCommitHref = await page.locator('a[href*="github.com/openai/math/commit/"]').first().getAttribute("href");
   const openaiCommit = openaiCommitHref ? openaiCommitHref.split("/commit/")[1] : "";
   if (!/^[0-9a-f]{40}$/.test(openaiCommit)) fail(`openai commit ${openaiCommitHref}`);
@@ -82,6 +114,16 @@ try {
     if (visible !== count.visible) fail(`${count.value} left ${visible} rows visible`);
     const others = await page.locator(`tbody tr[data-source]:not([data-source="${count.value}"]):not([hidden])`).count();
     if (others !== 0) fail(`${count.value} left ${others} other rows visible`);
+    if (count.value === "independent") {
+      const badge = await textOf(page.locator('tr[data-source="independent"]:not([hidden]) .badge'));
+      if (badge !== "Lean-checked claim, independently rebuilt") {
+        fail(`independent badge is ${JSON.stringify(badge)}`);
+      }
+      const rowTitle = await textOf(page.locator("tr#ind-independent .title"));
+      if (rowTitle !== "Riemann Hypothesis, Lean archive") {
+        fail(`independent title is ${JSON.stringify(rowTitle)}`);
+      }
+    }
     await page.screenshot({ path: `${evidence}/home-${count.value}.png` });
     notes.push(`${count.value} filter -> ${shown}`);
   }
@@ -149,6 +191,39 @@ try {
   await page.screenshot({ path: `${evidence}/source-anthropic.png` });
   notes.push("anthropic page names FlashProve");
 
+  await page.goto(`${home}source/`, { waitUntil: "networkidle", timeout: 60000 });
+  await page.getByRole("link", { name: "Formal Papers formalizations" }).click();
+  await page.waitForURL(/\/math-release-atlas\/source\/formal-papers\/$/);
+  const formalHeading = await textOf(page.locator("h1"));
+  if (formalHeading !== "Formal Papers") fail(`formal papers heading ${JSON.stringify(formalHeading)}`);
+  const formalLead = await textOf(page.locator("p.summary-lead"));
+  if (!formalLead.includes("25022 paper directories")) {
+    fail(`formal papers lead is ${JSON.stringify(formalLead)}`);
+  }
+  await writeFile(`${evidence}/source-formal-papers.html`, await page.content());
+  await page.screenshot({ path: `${evidence}/source-formal-papers.png` });
+  notes.push(`formal papers -> ${formalLead}`);
+
+  await page.goto(`${home}source/`, { waitUntil: "networkidle", timeout: 60000 });
+  await page.getByRole("link", { name: "Independent Lean-checked claim" }).click();
+  await page.waitForURL(/\/math-release-atlas\/source\/independent\/$/);
+  const independentHeading = await textOf(page.locator("h1"));
+  if (independentHeading !== "Independent") fail(`independent heading ${JSON.stringify(independentHeading)}`);
+  const independentStatus = await textOf(page.locator("p.status-line"));
+  if (!independentStatus.includes("Lean-checked claim, independently rebuilt")) {
+    fail(`independent status is ${JSON.stringify(independentStatus)}`);
+  }
+  const independentLead = await textOf(page.locator("p.summary-lead"));
+  if (!independentLead.includes("Schiller, arXiv 2611.37492, says the note is not a certification.")) {
+    fail(`independent lead missed Schiller: ${independentLead}`);
+  }
+  if (!independentLead.includes("This atlas did not run Lean.")) {
+    fail(`independent lead is ${JSON.stringify(independentLead)}`);
+  }
+  await writeFile(`${evidence}/source-independent.html`, await page.content());
+  await page.screenshot({ path: `${evidence}/source-independent.png` });
+  notes.push("independent source page names the Schiller caveat");
+
   await page.goto(`${home}graph/`, { waitUntil: "networkidle", timeout: 60000 });
   await page.locator("h1").waitFor();
   const graphSvg = page.locator("svg.graph-map");
@@ -159,14 +234,8 @@ try {
   if (!graphBody.includes("124 directed links among 128 families in this catalogue.")) {
     fail(`graph sentence drifted: ${graphBody}`);
   }
-  if (!graphBody.includes("Formal Papers")) {
-    fail("graph page did not name Formal Papers");
-  }
-  if (!graphBody.includes("Independent") || !graphBody.includes("have no citation data")) {
-    fail("graph page did not say Independent has no citation data");
-  }
-  if (!graphBody.includes("AlphaEvolve") || !graphBody.includes("have no citation data")) {
-    fail("graph page did not say AlphaEvolve has no citation data");
+  if (!graphBody.includes("AlphaProof Nexus, AlphaEvolve, Formal Papers, Independent, and Anthropic records have no citation data in this atlas.")) {
+    fail(`graph page did not name every source without citation data: ${graphBody}`);
   }
   const edges = await page.locator("ul.edge-list > li").count();
   if (edges !== 124) fail(`graph listed ${edges} edges`);

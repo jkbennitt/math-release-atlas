@@ -30,5 +30,5 @@ On the home table, open the result title in row `f-001`. The title is a link to 
 ## Gotchas
 
 - The title uses the catalogue's apostrophe. Compare the heading to the link you clicked, or to `data/families.json`, instead of retyping the character.
-- Family pages exist for OpenAI ids only. AlphaProof, AlphaEvolve, and Anthropic rows link to their source sections, not to `/f/<id>/`. AlphaEvolve rows are notebook constructions.
+- Family pages exist for OpenAI ids only. AlphaProof, AlphaEvolve, Formal Papers, Independent, and Anthropic titles link to the upstream file, not to `/f/<id>/`. The receipt on each of those rows has a Source notes link to the atlas source section. AlphaEvolve rows are notebook constructions. The Independent title is `Riemann Hypothesis, Lean archive`.
 - A caution, when the family has one, is `p.caution`. Family 001 has no caution element. Do not require one on this page.

@@ -11,7 +11,7 @@
 
 ## How to get to it (user POV)
 
-There is no page for the pins. The home page links the OpenAI commit. The source pages show the pinned commits for OpenAI Math, AlphaProof Nexus, AlphaEvolve, and the Anthropic releases, including FlashProve. The check is a terminal command, which is what CI runs in Guard and again inside `npm run build`. `--verify-upstream` sparse-fetches those commits, including the AlphaEvolve commit and the FlashProve commit.
+There is no page for the pins. The home page links the OpenAI commit. The source pages show the pinned commits for OpenAI Math, AlphaProof Nexus, AlphaEvolve, Formal Papers, Independent (the community repository and the shorter rewrite), and the Anthropic releases, including FlashProve. The check is a terminal command, which is what CI runs in Guard and again inside `npm run build`. `--verify-upstream` sparse-fetches the commits named in `data/upstream.json`, `data/alphaproof.json`, `data/alphaevolve.json`, `data/formalpapers.json`, `data/anthropic.json`, and `data/independent.json`.
 
 ## Driving it with check.py
 
