@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2
+
+- Build runs for pull requests that change `.cursor/**`, so a skill-only pull request still reports the required `build` check.
+- The Formal Papers summary lead keeps a space after "PaperLib.lean file." and after "scripts/."
+- The Independent home-table badge and the Sources link "Independent Lean-checked claim" show "· not yet read through" beside them. The built site fails if either appears without that caveat, and if either source lead joins a sentence to the next capital or digit.
+
 ## 0.6.1
 
 - Independent is a new source. The row is one Lean-checked claim, independently rebuilt. The community repository is pinned at `b3c3d1a99bfeed2c18c66dc77df73c8466af8b97` (2026-12-08) and the shorter rewrite at `72fead102f663d5c7a407964a13dc0cf9d977207` (2026-11-25). Guard re-reads both READMEs at those commits and requires the markers in `scripts/independent.py`. The daily sync keeps this pin and does not advance it when either default branch moves. Andrew Sutherland at MIT records 175,187 modules and 17,374,215 lines. The headline type named there is Mathlib's Riemann Hypothesis. The shorter-rewrite README says no mathematician has read it through. The Clay Mathematics Institute posted an update on 4 Dec 2026. Schiller, arXiv 2611.37492, says the note is not a certification. This atlas did not run Lean. The OpenAI, AlphaProof, AlphaEvolve, Formal Papers, and Anthropic pins are unchanged.
