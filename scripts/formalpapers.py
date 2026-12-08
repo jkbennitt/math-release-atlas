@@ -272,6 +272,7 @@ def assemble(
             "script_lean_files": hub["script_lean_files"],
             "hub_lean_files": hub["hub_lean_files"],
             "lean_files": hub["hub_lean_files"] + period_lean,
+            "table_rows": 1,
         },
         "periods": periods,
     }
@@ -321,6 +322,8 @@ def assert_formalpapers(
         raise AtlasError("formal-papers Lean total does not add up")
     if int(counts["paperlib_lean_files"]) <= 0 or int(counts["papers"]) <= 0:
         raise AtlasError("formal-papers snapshot is missing PaperLib or papers")
+    if counts.get("table_rows") != 1:
+        raise AtlasError("formal-papers home row count is not 1")
     seen: set[str] = set()
     for item in periods:
         repo = item.get("repo")

@@ -192,7 +192,19 @@ export function mountGraph(): void {
     spin.setAttribute("aria-pressed", paused ? "true" : "false");
   }
 
+  let selection = 0;
+
+  function takeSelection(): number {
+    selection += 1;
+    return selection;
+  }
+
+  function selectionIsCurrent(token: number): boolean {
+    return token === selection;
+  }
+
   function useSvg(): void {
+    takeSelection();
     paintBroken = true;
     session?.stop();
     view = "flat";
@@ -222,6 +234,7 @@ export function mountGraph(): void {
   });
 
   function showFlat(): void {
+    takeSelection();
     view = "flat";
     session?.stop();
     showSpin(false);
@@ -264,11 +277,15 @@ export function mountGraph(): void {
 
   async function showSpace(): Promise<void> {
     if (opening) return;
+    const token = takeSelection();
     opening = true;
     button.disabled = true;
+    // The citation map can be chosen while this chunk is still importing.
+    showMapButton(true);
     try {
       // Three.js stays in this chunk so browsers without the drawable canvas do not fetch it.
       const mod = await import("./graph-3d");
+      if (!selectionIsCurrent(token)) return;
       for (const label of labels) {
         label.style.fontSize = "";
         if (label.parentElement !== space) space.appendChild(label);
@@ -288,6 +305,10 @@ export function mountGraph(): void {
         session.setReducedMotion(reducedMotion());
         session.start();
       }
+      if (!selectionIsCurrent(token)) {
+        session?.stop();
+        return;
+      }
       view = "space";
       button.setAttribute("aria-pressed", "true");
       button.textContent = buttonLabel("space");
@@ -295,6 +316,7 @@ export function mountGraph(): void {
       showMapButton(true);
       showNote();
     } catch {
+      if (!selectionIsCurrent(token)) return;
       for (const label of labels) {
         if (label.parentElement !== flat) flat.appendChild(label);
       }
@@ -322,7 +344,9 @@ export function mountGraph(): void {
         flat.requestPaint?.();
       }
     } finally {
-      button.disabled = false;
+      if (selectionIsCurrent(token)) {
+        button.disabled = false;
+      }
       opening = false;
     }
   }
@@ -330,6 +354,7 @@ export function mountGraph(): void {
   // The citation map stays on screen at load. Chrome 157 can draw the canvas
   // labels, and opening that canvas here would set the SVG to display:none.
   function showCitationMap(): void {
+    takeSelection();
     view = "flat";
     session?.stop();
     flat.hidden = true;

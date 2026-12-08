@@ -343,6 +343,70 @@ async function checkDrawable(page) {
   if (backDisplay === "none") fail("drawable: citation map control left the svg hidden");
 }
 
+async function checkCitationMapWinsImport(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 1600 } });
+  const gate = { promise: null, resolve: null, held: false };
+  await page.route("**/*", async (route) => {
+    const requestUrl = route.request().url();
+    if (gate.promise && /graph-3d/i.test(requestUrl)) {
+      gate.held = true;
+      await gate.promise;
+    }
+    await route.continue();
+  });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
+  gate.promise = new Promise((resolve) => {
+    gate.resolve = resolve;
+  });
+  await page.locator("#graph-3d").click();
+  await page.waitForFunction(() => {
+    const map = document.querySelector("#graph-map");
+    return !!map && !map.hasAttribute("hidden");
+  });
+  const deadline = Date.now() + 5000;
+  while (!gate.held && Date.now() < deadline) {
+    await page.waitForTimeout(50);
+  }
+  if (!gate.held) {
+    gate.resolve();
+    fail("drawable: 3D chunk was not held during import");
+    await page.close();
+    return;
+  }
+  await page.locator("#graph-map").click();
+  gate.resolve();
+  await page.waitForTimeout(1500);
+  const state = await page.evaluate(() => {
+    const svg = document.querySelector("svg.graph-map");
+    const button = document.querySelector("#graph-3d");
+    const map = document.querySelector("#graph-map");
+    const webgl = document.querySelector("canvas.graph-webgl");
+    return {
+      svgHidden: svg?.hasAttribute("hidden") ?? true,
+      display: svg ? getComputedStyle(svg).display : "",
+      button: (button?.textContent ?? "").trim(),
+      mapHidden: map?.hasAttribute("hidden") ?? false,
+      webglHidden: webgl?.hasAttribute("hidden") ?? false,
+    };
+  });
+  if (state.svgHidden || state.display === "none") {
+    fail("drawable: citation map click during import left the svg hidden");
+  }
+  if (!state.button.includes("3D view")) {
+    fail(`drawable: citation map click during import left the button as ${JSON.stringify(state.button)}`);
+  }
+  if (!state.mapHidden) {
+    fail("drawable: citation map click during import left its button visible");
+  }
+  if (!state.webglHidden) {
+    fail("drawable: citation map click during import left the 3D canvas visible");
+  }
+  if (errors.length) fail(`drawable: citation map race page error: ${errors.join("; ")}`);
+  await page.close();
+}
+
 async function checkReduced(browser, url) {
   const page = await browser.newPage({
     viewport: { width: 1100, height: 900 },
@@ -433,6 +497,7 @@ try {
   await assertMapLabel(page);
   if (drawable) {
     await checkDrawable(page);
+    await checkCitationMapWinsImport(browser, url);
     await checkReduced(browser, url);
   } else {
     await checkFallback(page);

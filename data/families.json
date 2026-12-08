@@ -22031,6 +22031,67 @@
         }
       },
       {
+        "id": "independent",
+        "name": "Independent",
+        "org": "Independent",
+        "repo": "https://github.com/leanprover-community/riemann-hypothesis",
+        "commit": "b3c3d1a99bfeed2c18c66dc77df73c8466af8b97",
+        "paper": null,
+        "license": "Apache-2.0",
+        "sync": "pinned commits; Guard re-reads both READMEs; daily sync keeps this pin",
+        "also": [
+          {
+            "label": "Shorter rewrite",
+            "repo": "https://github.com/lsernau/grh-lean",
+            "commit": "72fead102f663d5c7a407964a13dc0cf9d977207"
+          }
+        ],
+        "preview": {
+          "fragment": "1 Independent Lean-checked claim, 175187 modules",
+          "tiles": [
+            {
+              "value": "1",
+              "label": "Lean-checked claim"
+            },
+            {
+              "value": "175187",
+              "label": "modules"
+            },
+            {
+              "value": "17374215",
+              "label": "archive lines"
+            }
+          ],
+          "detail": "17374215 archive lines",
+          "bindings": [
+            {
+              "value": "1",
+              "path": [
+                "independent",
+                "counts",
+                "claims"
+              ]
+            },
+            {
+              "value": "175187",
+              "path": [
+                "independent",
+                "counts",
+                "modules"
+              ]
+            },
+            {
+              "value": "17374215",
+              "path": [
+                "independent",
+                "counts",
+                "archive_lines"
+              ]
+            }
+          ]
+        }
+      },
+      {
         "id": "anthropic",
         "name": "Anthropic",
         "org": "Anthropic",
@@ -25453,7 +25514,8 @@
       "paperlib_root_lean": 1,
       "script_lean_files": 5,
       "hub_lean_files": 40934,
-      "lean_files": 255212
+      "lean_files": 255212,
+      "table_rows": 1
     },
     "periods": [
       {
@@ -25751,6 +25813,105 @@
         "lean_files": 1
       }
     ],
-    "snapshot_digest": "73fe07d2a14220acc47ceeaad3340ab72378b1a046e156c2ea2b4a7b854318ca"
+    "snapshot_digest": "5a5493bec6a0974d1f6f7609e541f2973b35d9adb36d797dae81c30860976538"
+  },
+  "independent": {
+    "schema_version": 1,
+    "generated_at": "2026-12-08T21:55:32+00:00",
+    "catalogue_shape": "independent-claim",
+    "source": {
+      "id": "independent",
+      "name": "Independent",
+      "org": "Independent",
+      "repo": "https://github.com/leanprover-community/riemann-hypothesis",
+      "commit": "b3c3d1a99bfeed2c18c66dc77df73c8466af8b97",
+      "paper": null,
+      "license": "Apache-2.0",
+      "sync": "pinned commits; Guard re-reads both READMEs; daily sync keeps this pin",
+      "also": [
+        {
+          "label": "Shorter rewrite",
+          "repo": "https://github.com/lsernau/grh-lean",
+          "commit": "72fead102f663d5c7a407964a13dc0cf9d977207"
+        }
+      ]
+    },
+    "commit_date": "2026-12-08",
+    "commit_subject": "Merge pull request #17156 from leanprover-community/batch/m642-on-main",
+    "badge": "Lean-checked claim, independently rebuilt",
+    "title": "Riemann Hypothesis, Lean archive",
+    "statement": "Levent Alpöge announced a Lean archive on 20 Nov 2026. Andrew Sutherland at MIT records 175,187 modules and 17,374,215 lines. The headline type named there is Mathlib's Riemann Hypothesis. The shorter-rewrite README says no mathematician has read it through. The Clay Mathematics Institute posted an update on 4 Dec 2026. This atlas did not run Lean.",
+    "check_wording": "Machine checks are cited from the pages below. This atlas did not run Lean.",
+    "license_note": "The community README says the original archive was published without a license. The pinned repositories use Apache-2.0.",
+    "readme_url": "https://github.com/leanprover-community/riemann-hypothesis/blob/b3c3d1a99bfeed2c18c66dc77df73c8466af8b97/README.md",
+    "counts": {
+      "claims": 1,
+      "lean_checked": 1,
+      "modules": 175187,
+      "archive_lines": 17374215,
+      "readable_code_lines": 299902,
+      "compact_code_lines": 76149,
+      "table_rows": 1
+    },
+    "repos": [
+      {
+        "repo": "leanprover-community/riemann-hypothesis",
+        "commit": "b3c3d1a99bfeed2c18c66dc77df73c8466af8b97",
+        "role": "community"
+      },
+      {
+        "repo": "lsernau/grh-lean",
+        "commit": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "role": "shorter-rewrite"
+      }
+    ],
+    "receipts": [
+      {
+        "note": "Levent Alpöge announced a Lean archive on 20 Nov 2026. Andrew Sutherland names that file as the announcement.",
+        "label": "alpo.ge/remark.pdf",
+        "url": "https://alpo.ge/remark.pdf"
+      },
+      {
+        "note": "Andrew Sutherland at MIT records 175,187 modules and 17,374,215 lines in that archive. That page says all 175,187 modules compile. The axioms named there are only propext, Classical.choice, and Quot.sound. nanoda, con-leche, lean4lean, and the default and paranoid kernels accept the export on that page. Comparator on that page reports okay. The headline type named there is Mathlib's Riemann Hypothesis. Mathlib spells that type RiemannHypothesis. That page names four further statements about Dirichlet L-functions.",
+        "label": "math.mit.edu/~drew/grh/",
+        "url": "https://math.mit.edu/~drew/grh/"
+      },
+      {
+        "note": "The Lean FRO and the Mathlib Initiative posted a joint statement on 21 Nov 2026.",
+        "label": "Lean community blog",
+        "url": "https://leanprover-community.github.io/blog/posts/riemann-hypothesis/"
+      },
+      {
+        "note": "The community README says its main branch is based on the readable edition of the shorter rewrite. The community README says the original archive was published without a license. The pinned repositories use Apache-2.0.",
+        "label": "community README",
+        "url": "https://github.com/leanprover-community/riemann-hypothesis/blob/b3c3d1a99bfeed2c18c66dc77df73c8466af8b97/README.md"
+      },
+      {
+        "note": "Luke Sernau and colleagues posted a shorter rewrite. The shorter-rewrite README names Levent Alpöge, with Claude, as the source of the archive. The shorter-rewrite README says the rewrite was made with colleagues at Anthropic, and Claude. Its README says the readable edition is about 300,000 lines and the compact edition is about 76,000 lines. The shorter-rewrite README says no mathematician has read it through, and that no paper comes with it.",
+        "label": "lsernau/grh-lean",
+        "url": "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/README.md"
+      },
+      {
+        "note": "Sutherland's shorter-archive page records 299,902 code lines in the readable edition and 76,149 code lines in the compact edition. That page says both editions compile and names the same three axioms.",
+        "label": "math.mit.edu/~drew/shortgrh/",
+        "url": "https://math.mit.edu/~drew/shortgrh/"
+      },
+      {
+        "note": "A compact-edition page records a check of the shorter rewrite. That page says the comparator ran without the sandbox.",
+        "label": "grh-lean compact check",
+        "url": "https://mrubinst.github.io/grh-lean-compact-check/"
+      },
+      {
+        "note": "The Clay Mathematics Institute posted an update on 4 Dec 2026. That update says the unhurried nature of the evaluation remains valuable.",
+        "label": "Clay Mathematics Institute, 4 Dec 2026",
+        "url": "https://www.claymath.org/news/millennium-prize-problems-update/"
+      },
+      {
+        "note": "Schiller, arXiv 2611.37492, answers a tautology critique and says the note is not a certification.",
+        "label": "arXiv 2611.37492",
+        "url": "https://arxiv.org/abs/2611.37492"
+      }
+    ],
+    "snapshot_digest": "d0bdffbbf6f09d8a0d26ceb1e55713c23096269fa513d67ca8faa7aea0394f4a"
   }
 }

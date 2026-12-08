@@ -68,6 +68,7 @@ KIND_NEW = "new-result"
 KIND_FORMALIZATION = "formalization"
 KIND_PROTOCOL = "protocol-soundness"
 LIBRARY_SHAPE = "formalization-library"
+CLAIM_SHAPE = "independent-claim"
 ROW_BAR_OFFSET = 18
 ROW_BAR_HEIGHT = 20
 ROW_AFTER_BAR = 14
@@ -589,7 +590,6 @@ def _notebook_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
     total = len(records)
     notebooks = counts.get("notebooks")
     notebook_count = notebooks if isinstance(notebooks, int) else total
-    who = name if name == org else f"{org} {name}"
     return {
         "name": name,
         "org": org,
@@ -597,7 +597,7 @@ def _notebook_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
         "percent": f"{percent(0, total)}%",
         "caption": f"0 in Lean{CAPTION_GAP}{total} checked by notebook",
         "short_caption": f"0 in Lean{CAPTION_GAP}{notebook_count} notebooks",
-        "clause": f"{total} {who} notebook constructions",
+        "clause": f"{total} {name} notebook constructions",
         "alt": "",
         "segments": [(total, "notebook")],
     }
@@ -627,6 +627,29 @@ def _library_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _claim_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
+    counts = block.get("counts") if isinstance(block.get("counts"), dict) else {}
+    claims = counts.get("claims")
+    if not isinstance(claims, int) or claims != 1:
+        raise SystemExit(f"{name} has no single Lean-checked claim")
+    if counts.get("lean_checked") != claims or counts.get("table_rows") != claims:
+        raise SystemExit(f"{name} claim count does not match its home row")
+    badge = str(block.get("badge") or "")
+    if badge != "Lean-checked claim, independently rebuilt":
+        raise SystemExit(f"{name} badge drifted")
+    return {
+        "name": name,
+        "org": org,
+        "unit": "1 claim",
+        "percent": "100%",
+        "caption": badge,
+        "short_caption": "1 Lean-checked claim",
+        "clause": f"1 {name} claim",
+        "alt": "",
+        "segments": [(claims, "lean")],
+    }
+
+
 def row_for(catalog: dict[str, Any], entry: dict[str, Any]) -> dict[str, Any]:
     source_id = str(entry["id"])
     name = str(entry["name"])
@@ -641,6 +664,8 @@ def row_for(catalog: dict[str, Any], entry: dict[str, Any]) -> dict[str, Any]:
         raise SystemExit(f"{name} has no catalogue the share card can draw")
     if block.get("catalogue_shape") == LIBRARY_SHAPE:
         return _library_row(name, org, block)
+    if block.get("catalogue_shape") == CLAIM_SHAPE:
+        return _claim_row(name, org, block)
     if isinstance(block.get("releases"), list):
         return _release_row(name, org, block)
     counts = block.get("counts") if isinstance(block.get("counts"), dict) else {}
@@ -695,10 +720,12 @@ def card_alt(catalog: dict[str, Any]) -> str:
     body = "; ".join(_alt_clause(row) for row in rows)
     note = formalization_note(catalog)
     line = affiliation_sentence([str(row["org"]) for row in rows])
+    # The brand is painted on the card. The alt keeps the headline and every
+    # source, and stays under the 400-character slack check.
     if note:
-        alt = f"{BRAND}. {HEADLINE} {SHARE_LABEL}: {body}. {note}. {line}"
+        alt = f"{HEADLINE} {SHARE_LABEL}: {body}. {note}. {line}"
     else:
-        alt = f"{BRAND}. {HEADLINE} {SHARE_LABEL}: {body}. {line}"
+        alt = f"{HEADLINE} {SHARE_LABEL}: {body}. {line}"
     _reject_overclaim(alt)
     if len(alt) > SOCIAL_IMAGE_ALT_MAX:
         raise SystemExit(f"preview alt is {len(alt)} characters, over {SOCIAL_IMAGE_ALT_MAX}")

@@ -50,6 +50,7 @@ PINNED_SOURCE_ORGS = {
     "alphaproof-nexus": "Google DeepMind",
     "alphaevolve": "Google DeepMind",
     "formal-papers": "Google DeepMind",
+    "independent": "Independent",
     "anthropic": "Anthropic",
 }
 
@@ -1666,6 +1667,53 @@ def check_math_lens_sources(families: list[dict[str, Any]]) -> list[str]:
     return failures
 
 
+def check_home_row_counts(index_html: str, catalog: dict[str, Any]) -> list[str]:
+    """Filter labels and the shown total come from the catalogue counts.
+
+    Formal Papers and the independent source each contribute their table_rows
+    field. A hardcoded 1 that no longer matches that field fails here.
+    """
+    failures: list[str] = []
+    formalpapers = catalog.get("formalpapers") or {}
+    independent = catalog.get("independent") or {}
+    formal_rows = (formalpapers.get("counts") or {}).get("table_rows")
+    independent_counts = independent.get("counts") or {}
+    independent_rows = independent_counts.get("table_rows")
+    if formal_rows != 1:
+        failures.append(f"formal-papers table_rows is {formal_rows}")
+    if independent_rows != 1 or independent_counts.get("claims") != independent_rows:
+        failures.append(f"independent table_rows is {independent_rows}")
+    expected = {
+        "openai-math": catalog["counts"]["families"],
+        "alphaproof-nexus": catalog["alphaproof"]["counts"]["lean_files"],
+        "alphaevolve": catalog["alphaevolve"]["counts"]["records"],
+        "formal-papers": formal_rows,
+        "independent": independent_rows,
+        "anthropic": catalog["anthropic"]["counts"]["releases"],
+    }
+    if any(not isinstance(count, int) for count in expected.values()):
+        failures.append("home row counts are not integers")
+        return failures
+    total = sum(expected.values())
+    for source_id, count in expected.items():
+        rendered = len(re.findall(rf'<tr\b[^>]*\bdata-source="{source_id}"', index_html))
+        if rendered != count:
+            failures.append(f"home renders {rendered} {source_id} rows, data has {count}")
+    labels = {
+        "formal-papers": f"Formal Papers ({formal_rows})",
+        "independent": f"Independent ({independent_rows})",
+    }
+    for source_id, label in labels.items():
+        if label not in index_html:
+            failures.append(f"home filter does not say {label}")
+    formalizations = catalog["anthropic"]["counts"]["formalizations"] + formal_rows
+    if f"Formalization ({formalizations})" not in index_html:
+        failures.append(f"home Formalization filter is not {formalizations}")
+    if f"Showing {total} of {total}" not in index_html:
+        failures.append(f"home shown count is not {total}")
+    return failures
+
+
 def check_direct_links(index_html: str, catalog: dict[str, Any]) -> list[str]:
     """Every home row has an https upstream link pinned to that source's own commit.
 
@@ -1698,6 +1746,15 @@ def check_direct_links(index_html: str, catalog: dict[str, Any]) -> list[str]:
     if formalpapers_commit or formalpapers_href:
         rows.append(("fp-formal-papers", [formalpapers_href]))
         commits["fp-formal-papers"] = formalpapers_commit
+    independent = catalog.get("independent") or {}
+    independent_source = independent.get("source") or {}
+    independent_commit = str(independent_source.get("commit", ""))
+    independent_href = str(independent.get("readme_url") or "")
+    if not independent_commit or not independent_href:
+        failures.append("home catalogue is missing the independent source")
+    else:
+        rows.append(("ind-independent", [independent_href]))
+        commits["ind-independent"] = independent_commit
     for release in catalog["anthropic"]["releases"]:
         element_id = f"an-{release['id']}"
         rows.append((element_id, anthropic_direct_hrefs(release)))
@@ -2226,7 +2283,13 @@ _PIN_FIELDS = {
         "zeta_tag_commit",
     },
     "formal-papers": {"commit", "digest", "periods"},
+    "independent": {"commit", "digest", "repos"},
 }
+
+_INDEPENDENT_REPOS = (
+    "leanprover-community/riemann-hypothesis",
+    "lsernau/grh-lean",
+)
 
 
 def _require_sha(value: Any, label: str) -> str:
@@ -2294,6 +2357,27 @@ def _require_formalpapers_periods(periods: Any) -> None:
         seen.add(repo)
 
 
+def _require_independent_repos(repos: Any, commit: str) -> None:
+    """Both GitHub sources are named, in order, and the first commit is the row pin."""
+    if not isinstance(repos, list) or len(repos) != len(_INDEPENDENT_REPOS):
+        raise AtlasError("independent pin does not name both repositories")
+    seen: set[str] = set()
+    for item, expected in zip(repos, _INDEPENDENT_REPOS):
+        if not isinstance(item, dict) or set(item) != {"repo", "commit"}:
+            raise AtlasError("independent repo pin has unexpected fields")
+        repo = item.get("repo")
+        if repo != expected:
+            raise AtlasError(f"independent pin repository is {repo!r}")
+        _require_sha(item.get("commit"), f"independent {expected} pin")
+        if repo in seen:
+            raise AtlasError(f"independent pin repeats {repo}")
+        seen.add(repo)
+    if repos[0]["commit"] != commit:
+        raise AtlasError("independent pin commit is not the community repository commit")
+    if repos[0]["commit"] == repos[1]["commit"]:
+        raise AtlasError("independent pin repeats a commit")
+
+
 def load_upstream_pins(path: Path | None = None) -> dict[str, Any]:
     """Pins recorded in upstream.json. Every live commit and digest is read from there.
 
@@ -2326,6 +2410,8 @@ def load_upstream_pins(path: Path | None = None) -> dict[str, Any]:
             require_overview_line_count(entry.get("overview_line_count"))
         if source_id == "formal-papers":
             _require_formalpapers_periods(entry.get("periods"))
+        if source_id == "independent":
+            _require_independent_repos(entry.get("repos"), str(entry.get("commit")))
     anthropic = pins["anthropic"]
     _require_sha(anthropic.get("flt_commit"), "anthropic flt pin")
     _require_sha(anthropic.get("flashprove_commit"), "anthropic flashprove pin")
@@ -3464,7 +3550,7 @@ def check_graph_page(dist: Path, catalog: dict[str, Any]) -> list[str]:
     failures: list[str] = []
     for phrase in (
         "Citation edges come from OpenAI Math manuscripts only.",
-        "AlphaProof Nexus, AlphaEvolve, Formal Papers, and Anthropic records have no citation data in this atlas.",
+        "AlphaProof Nexus, AlphaEvolve, Formal Papers, Independent, and Anthropic records have no citation data in this atlas.",
         "source/cross/",
     ):
         if phrase not in text:
@@ -4760,13 +4846,16 @@ def check_inline_spacing(dist: Path, catalog: dict[str, Any]) -> list[str]:
         "https://github.com/google-deepmind/formal-papers · "
         "https://github.com/anthropics/formal-math · "
         "https://github.com/anthropics/fermats-last-theorem · "
-        "https://github.com/anthropics/FlashProve"
+        "https://github.com/anthropics/FlashProve · "
+        "https://github.com/leanprover-community/riemann-hypothesis · "
+        "https://github.com/lsernau/grh-lean"
     )
     if footer is None or footer_phrase not in tight_text(footer.group(0)):
         failures.append("footer catalogue links run together")
     source_phrase = (
         "AlphaProof Nexus counts and scope notes · AlphaEvolve notebook constructions · "
-        "Formal Papers formalizations · Anthropic releases · Cross-source problem ids"
+        "Formal Papers formalizations · Independent Lean-checked claim · "
+        "Anthropic releases · Cross-source problem ids"
     )
     if source_phrase not in tight_text(source_path.read_text(encoding="utf-8")):
         failures.append("source index runs the catalogue links together")
@@ -5002,6 +5091,7 @@ def check_dist(dist: Path) -> list[str]:
     failures.extend(check_math_lens_sources(catalog["families"]))
     failures.extend(check_family_pages(dist, catalog["families"], index_html, repo))
     failures.extend(check_direct_links(index_html, catalog))
+    failures.extend(check_home_row_counts(index_html, catalog))
     failures.extend(check_alphaproof_pages(dist, catalog))
     failures.extend(check_alphaevolve_pages(dist, catalog))
     failures.extend(check_anthropic_pages(dist, catalog))

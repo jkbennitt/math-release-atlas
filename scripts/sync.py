@@ -64,6 +64,7 @@ from formalpapers import (
     remote_head,
     snapshot_digest as formalpapers_snapshot_digest,
 )
+from independent import INDEPENDENT_JSON, pin_entry as independent_pin
 from atlaslib import (
     CAUTIONS_JSON,
     CURATED_DIR,
@@ -301,6 +302,7 @@ def stamp_catalogue_pins(
     anthropic_payload: dict[str, Any],
     alphaevolve_payload: dict[str, Any],
     formalpapers_payload: dict[str, Any],
+    independent_payload: dict[str, Any],
     previous: dict[str, Any] | None = None,
     overview_line_count: int | None = None,
 ) -> dict[str, Any]:
@@ -353,6 +355,7 @@ def stamp_catalogue_pins(
             "digest": anthropic_snapshot_digest(anthropic_payload),
         },
         "formal-papers": formalpapers_pin(formalpapers_payload),
+        "independent": independent_pin(independent_payload),
     }
     if formalpapers_snapshot_digest(formalpapers_payload) != formalpapers_payload["snapshot_digest"]:
         raise AtlasError("formal-papers snapshot digest drifted before the pin was stamped")
@@ -583,12 +586,14 @@ def main() -> int:
                 previous_openai.get("overview_line_count") if isinstance(previous_openai, dict) else None
             )
         cautions = load_cautions(CAUTIONS_JSON)
+        independent_payload = read_json(INDEPENDENT_JSON)
         upstream = stamp_catalogue_pins(
             upstream,
             alphaproof_payload,
             anthropic_payload,
             alphaevolve_payload,
             formalpapers_payload,
+            independent_payload,
             old_payload,
             overview_line_count,
         )
@@ -598,6 +603,7 @@ def main() -> int:
             anthropic_payload,
             alphaevolve_payload,
             formalpapers_payload,
+            independent_payload,
         )
         merged = merge_data(
             upstream,

@@ -38,6 +38,7 @@ from alphaproof import (
 )
 from alphaevolve import ALPHAEVOLVE_JSON, assert_alphaevolve, verify_recorded_alphaevolve
 from formalpapers import FORMALPAPERS_JSON, assert_formalpapers, verify_recorded_formalpapers
+from independent import INDEPENDENT_JSON, assert_independent, verify_recorded_independent
 from anthropic import (
     ANTHROPIC_JSON,
     assert_anthropic,
@@ -174,12 +175,14 @@ def check_source() -> list[str]:
         anthropic_payload = read_json(ANTHROPIC_JSON)
         alphaevolve_payload = read_json(ALPHAEVOLVE_JSON)
         formalpapers_payload = read_json(FORMALPAPERS_JSON)
+        independent_payload = read_json(INDEPENDENT_JSON)
         extras = catalogue_extras(
             upstream,
             alphaproof_payload,
             anthropic_payload,
             alphaevolve_payload,
             formalpapers_payload,
+            independent_payload,
         )
         pins = load_upstream_pins()
         assert_counts(upstream, pins)
@@ -203,6 +206,9 @@ def check_source() -> list[str]:
         assert_formalpapers(formalpapers_payload, pins)
         if formalpapers_payload["source"]["commit"] != pins["formal-papers"]["commit"]:
             raise AtlasError("formal-papers checks did not run for the pin in upstream.json")
+        assert_independent(independent_payload, pins)
+        if independent_payload["source"]["commit"] != pins["independent"]["commit"]:
+            raise AtlasError("independent checks did not run for the pin in upstream.json")
         assert_cross_source(
             upstream["upstream"]["commit"],
             alphaproof_payload["source"]["commit"],
@@ -2549,6 +2555,9 @@ Abstract with ABSTRACT-MARKER that must stay out of the summary.
     merge_error = merge_status_self_test()
     if merge_error:
         failures.append(merge_error)
+    race_error = citation_map_race_self_test()
+    if race_error:
+        failures.append(race_error)
     lens_pin_error = lens_pin_self_test()
     if lens_pin_error:
         failures.append(lens_pin_error)
@@ -2806,10 +2815,20 @@ def preview_self_test() -> list[str]:
         failures.append(f"catalogue alt omits the formalization note: {catalogue_alt}")
     if "AI math claims:" not in catalogue_alt:
         failures.append(f"catalogue alt does not describe the share card: {catalogue_alt}")
-    for source_name in ("OpenAI Math", "AlphaProof Nexus", "AlphaEvolve", "Formal Papers", "Anthropic"):
+    for source_name in (
+        "OpenAI Math",
+        "AlphaProof Nexus",
+        "AlphaEvolve",
+        "Formal Papers",
+        "Independent",
+        "Anthropic",
+    ):
         if source_name not in catalogue_alt:
             failures.append(f"catalogue alt omits {source_name}: {catalogue_alt}")
-    if not catalogue_alt.endswith("Unofficial, not affiliated with OpenAI, Google DeepMind, or Anthropic."):
+    affiliation = atlaslib.affiliation_sentence([str(source["org"]) for source in catalog["sources"]["sources"]])
+    if affiliation != "Unofficial, not affiliated with OpenAI, Google DeepMind, Independent, or Anthropic.":
+        failures.append(f"catalogue affiliation drifted: {affiliation}")
+    if not catalogue_alt.endswith(affiliation):
         failures.append(f"catalogue alt dropped the affiliation: {catalogue_alt}")
     share_page = good.replace(alt, catalogue_alt)
     share_failures = check_social_preview(share_page, "fixture", prefix, entries, catalog)
@@ -3204,6 +3223,22 @@ def _commit_file(repo: Path, name: str, text: str) -> str:
     _git(repo, "add", name)
     _git(repo, "-c", "commit.gpgsign=false", "commit", "-m", name)
     return _git(repo, "rev-parse", "HEAD")
+
+
+def citation_map_race_self_test() -> str | None:
+    """A citation-map click during the 3D import must stay the latest selection."""
+    text = (ROOT / "src" / "scripts" / "graph-canvas.ts").read_text(encoding="utf-8")
+    show = text.split("async function showSpace", 1)[-1].split("function showCitationMap", 1)[0]
+    if "takeSelection()" not in show:
+        return "showSpace does not take a selection token"
+    if show.find("showMapButton(true)") > show.find("await import("):
+        return "showSpace hides the citation map control until the 3D chunk has loaded"
+    if show.find("selectionIsCurrent") < show.find("await import("):
+        return "showSpace applies the 3D view before checking the selection token"
+    citation = text.split("function showCitationMap", 1)[-1].split("function ", 1)[0]
+    if "takeSelection()" not in citation:
+        return "showCitationMap does not take a selection token"
+    return None
 
 
 def lens_pin_self_test() -> str | None:
@@ -3772,6 +3807,7 @@ def main() -> int:
             verify_recorded_anthropic()
             verify_recorded_alphaevolve()
             verify_recorded_formalpapers()
+            verify_recorded_independent()
         except AtlasError as exc:
             failures.append(str(exc))
         except subprocess.CalledProcessError as exc:
