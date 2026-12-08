@@ -78,7 +78,7 @@ any built page is missing `og:image` or `twitter:card`, if `og:image` or
 `og:image:alt` is over 420 characters, if `twitter:description` or
 `og:description` is over 200 characters, or if `twitter:title` is over 70
 characters.
-Package version 0.6.2.
+Package version 0.6.3.
 
 To regenerate the catalogue from a clone that is already at the commit you
 want:

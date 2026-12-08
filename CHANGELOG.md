@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.3
+
+- Formal Papers is re-pinned to hub `2ec1cade71acac44eb9225b9cf351815f18eb60f` (2026-12-08, "Clarify paper-wide and per-declaration axiom evidence (#10)"). Paper directories stay 25022, and none were added or removed. PaperLib Lean files go from 40928 to 40949. `formal-papers-2021` moves to `16770482645c3814650c1301413608f9ae120c46` and its Lean files go from 24077 to 24083, inside existing papers. `formal-papers-2023` moves to `9cd268e857679b5cb9950438f2a23d9132dee7a9` with the same paper count and the same Lean file count. Period Lean files go from 214278 to 214284. Lean files in the pinned trees go from 255212 to 255239. The OpenAI, AlphaProof, AlphaEvolve, Anthropic, and Independent pins are unchanged. The pin guard and the empty skip list are unchanged.
+- The Independent source page shows `· not yet read through` beside the status-line badge.
+- Every source-page summary lead is checked for a sentence joined to the next capital or digit. The Independent source page fails when its badge appears without that caveat.
+- The share-card alt text starts with "Share with Lean files" and does not open with "AI math claims:". The painted headline is unchanged.
+- Package version 0.6.3.
+
 ## 0.6.2
 
 - Build runs for pull requests that change `.cursor/**`, so a skill-only pull request still reports the required `build` check.
