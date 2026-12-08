@@ -57,9 +57,7 @@ GRAY_GAP = 12
 
 BRAND = "Math Release Atlas"
 HEADLINE = "AI math claims: on paper, or in Lean?"
-# The painted card keeps the question. The alt drops it so the independent
-# caveat still fits under the 400-character slack check.
-ALT_LEAD = "AI math claims:"
+# The painted card keeps the question. The alt is a plain description of the bars.
 INDEPENDENT_CAPTION = "1 claim · no mathematician read-through · atlas did not run Lean"
 INDEPENDENT_ALT = "· no mathematician read-through"
 PANEL_TITLE = "SHARE OF EACH CATALOGUE WITH LEAN FILES"
@@ -726,12 +724,12 @@ def card_alt(catalog: dict[str, Any]) -> str:
     body = "; ".join(_alt_clause(row) for row in rows)
     note = formalization_note(catalog)
     line = affiliation_sentence([str(row["org"]) for row in rows])
-    # The brand is painted on the card. The alt keeps the headline and every
-    # source, and stays under the 400-character slack check.
+    # The brand and the question are painted on the card. The alt names the
+    # bars and every source, and stays under the 400-character slack check.
     if note:
-        alt = f"{ALT_LEAD} {SHARE_LABEL}: {body}. {note}. {line}"
+        alt = f"{SHARE_LABEL}: {body}. {note}. {line}"
     else:
-        alt = f"{ALT_LEAD} {SHARE_LABEL}: {body}. {line}"
+        alt = f"{SHARE_LABEL}: {body}. {line}"
     _reject_overclaim(alt)
     if len(alt) > SOCIAL_IMAGE_ALT_MAX:
         raise SystemExit(f"preview alt is {len(alt)} characters, over {SOCIAL_IMAGE_ALT_MAX}")
