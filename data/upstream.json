@@ -16888,8 +16888,8 @@
       "digest": "856d51fd98e0c94dd027847a90cbc44fe38b30e4c7553451ff888f2c9beec334"
     },
     "formal-papers": {
-      "commit": "658b2fbcb57f796710fef90180ea45e5f169d282",
-      "digest": "5a5493bec6a0974d1f6f7609e541f2973b35d9adb36d797dae81c30860976538",
+      "commit": "2ec1cade71acac44eb9225b9cf351815f18eb60f",
+      "digest": "6861f580c7ee485776eb78458fffd558a20309030ce50aabcc61bab7f70ede5f",
       "periods": [
         {
           "repo": "formal-papers-2026",
@@ -16905,7 +16905,7 @@
         },
         {
           "repo": "formal-papers-2023",
-          "commit": "3f50fce0e2eb29e74528dfd380e4fdc64a5491fe"
+          "commit": "9cd268e857679b5cb9950438f2a23d9132dee7a9"
         },
         {
           "repo": "formal-papers-2022",
@@ -16913,7 +16913,7 @@
         },
         {
           "repo": "formal-papers-2021",
-          "commit": "004978f6b3c53f11d0c073f7d55999ab54f90b82"
+          "commit": "16770482645c3814650c1301413608f9ae120c46"
         },
         {
           "repo": "formal-papers-2020",

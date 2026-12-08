@@ -11,10 +11,8 @@ export const PREVIEW_HEIGHT = 630;
 // The dist check fails when the built alt text differs.
 const SOCIAL_IMAGE_ALT_MAX = 420;
 const FORMALIZATION_NOTE = "Fermat's Last Theorem: Formalization, not a new result";
-// The painted card keeps the question. The alt drops it so the independent
-// caveat still fits under the 400-character slack check. Keep this identical
-// to ALT_LEAD in scripts/og_card.py.
-const ALT_LEAD = "AI math claims:";
+// The painted card keeps the question. The alt is a plain description of the
+// bars. Keep this identical to card_alt() in scripts/og_card.py.
 const INDEPENDENT_ALT = "· no mathematician read-through";
 const SHARE_LABEL = "Share with Lean files";
 const LEAN_MAIN = "main-result-formalized";
@@ -435,8 +433,8 @@ export function previewAltFromCatalogue(): string {
   const note = formalizationNote();
   const line = affiliation(rows.map((row) => row.org));
   const alt = note
-    ? `${ALT_LEAD} ${SHARE_LABEL}: ${body}. ${note}. ${line}`
-    : `${ALT_LEAD} ${SHARE_LABEL}: ${body}. ${line}`;
+    ? `${SHARE_LABEL}: ${body}. ${note}. ${line}`
+    : `${SHARE_LABEL}: ${body}. ${line}`;
   rejectClaimWords(alt, "preview alt");
   if (alt.length > SOCIAL_IMAGE_ALT_MAX) {
     throw new Error(`preview alt is ${alt.length} characters, over ${SOCIAL_IMAGE_ALT_MAX}`);

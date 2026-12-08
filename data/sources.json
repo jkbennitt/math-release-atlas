@@ -222,12 +222,12 @@
       "name": "Formal Papers",
       "org": "Google DeepMind",
       "repo": "https://github.com/google-deepmind/formal-papers",
-      "commit": "658b2fbcb57f796710fef90180ea45e5f169d282",
+      "commit": "2ec1cade71acac44eb9225b9cf351815f18eb60f",
       "paper": null,
       "license": "Apache-2.0",
       "sync": "manual pin; daily sync opens a pull request when the hub or a period repository moves",
       "preview": {
-        "fragment": "25022 formalizations of already-published papers from Formal Papers (42 period repositories, 255212 Lean files). Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean.",
+        "fragment": "25022 formalizations of already-published papers from Formal Papers (42 period repositories, 255239 Lean files). Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean.",
         "tiles": [
           {
             "value": "25022",
@@ -238,11 +238,11 @@
             "label": "period repositories"
           },
           {
-            "value": "255212",
+            "value": "255239",
             "label": "Lean files"
           },
           {
-            "value": "40928",
+            "value": "40949",
             "label": "PaperLib Lean files"
           }
         ],
@@ -265,7 +265,7 @@
             ]
           },
           {
-            "value": "255212",
+            "value": "255239",
             "path": [
               "formalpapers",
               "counts",
@@ -273,7 +273,7 @@
             ]
           },
           {
-            "value": "40928",
+            "value": "40949",
             "path": [
               "formalpapers",
               "counts",
