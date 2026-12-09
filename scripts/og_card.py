@@ -601,7 +601,7 @@ def _notebook_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
         "caption": f"0 in Lean{CAPTION_GAP}{total} checked by notebook",
         "short_caption": f"0 in Lean{CAPTION_GAP}{notebook_count} notebooks",
         "clause": f"{total} {name} notebook constructions",
-        "alt": "",
+        "alt": f"{total} constructions",
         "segments": [(total, "notebook")],
     }
 

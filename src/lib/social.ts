@@ -368,7 +368,7 @@ function notebookRow(name: string, org: string, block: ShareBlock): ShareRow {
     name,
     org,
     percent: `${percent(0, records)}%`,
-    alt: "",
+    alt: `${records} constructions`,
   };
 }
 
