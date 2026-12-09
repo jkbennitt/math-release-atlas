@@ -30,6 +30,8 @@ const graphCurrent = here.startsWith(`${base}graph`) ? "page" : undefined;
 const statusCurrent = here.startsWith(`${base}status`) ? "page" : undefined;
 const aboutCurrent = here.startsWith(`${base}about`) ? "page" : undefined;
 const sourceCurrent = here.startsWith(`${base}source`) ? "page" : undefined;
+const analyticsBeacon =
+  `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ad2a01a4746f468eada4dfe11a8cca60"}'></script>`;
 ---
 
 <html lang="en">
@@ -100,7 +102,9 @@ const sourceCurrent = here.startsWith(`${base}source`) ? "page" : undefined;
           <a href="https://github.com/lsernau/grh-lean">https://github.com/lsernau/grh-lean</a>
         </p>
         <p>Atlas license: Apache-2.0. Titles and summaries on this site are derived from those catalogues.</p>
+        <p>Visit counts use Cloudflare Web Analytics. That beacon sets no cookie.</p>
       </div>
     </footer>
+    <Fragment set:html={analyticsBeacon} />
   </body>
 </html>
