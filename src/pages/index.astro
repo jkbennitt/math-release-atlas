@@ -416,12 +416,19 @@ const protocolWord =
               <p class="title">
                 <a class="direct-upstream" href={independent.readme_url}>{independent.title}</a>
               </p>
+              <p class="meta">
+                <a href={`${base}source/independent/#claims-watch`}>Claims watch</a>
+              </p>
               <details class="row-more">
                 <summary>Receipt</summary>
                 <div class="receipt">
                   <p>{independent.statement}</p>
                   <p class="meta">{independent.license_note}</p>
-                  <p class="meta"><a href={`${base}source/independent/`}>Source notes</a></p>
+                  <p class="meta">
+                    <a href={`${base}source/independent/`}>Source notes</a>
+                    {" · "}
+                    <a href={`${base}source/independent/#claims-watch`}>Claims watch</a>
+                  </p>
                 </div>
               </details>
             </div>
@@ -548,7 +555,8 @@ const protocolWord =
     </li>
     <li>
       <strong>Independent.</strong> {independent.badge}. {independent.statement}{" "}
-      <a href={`${base}source/independent/`}>Source page</a>.
+      <a href={`${base}source/independent/`}>Source page</a>.{" "}
+      <a href={`${base}source/independent/#claims-watch`}>Claims watch</a>.
     </li>
     <li>
       <strong>Anthropic.</strong> {anthropic.counts.releases} releases and {anthropic.counts.lean_files} Lean files

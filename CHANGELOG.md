@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.4
+
+- Claims watch sits on the Independent page and is linked from the home page. It records the 7 Dec 2026 statements archive at sha256 `8320c39d8c43ba74d4ba5d3b2e3bb87a6340764d1c2e5d923d3f99f848636796`: 41 Lean files, and each theorem ends in sorry. The status is pending. It is not counted as a result and it is not a share-bar segment. The 20 Nov 2026 Riemann Hypothesis archive stays a separate entry.
+- The link-preview image is the poster. It asks "Math is SOLVED?" and then shows 41 statements and 41 sorrys, plus the headline names. The two labels are the pending label and "Riemann Hypothesis · Lean-checked, independently rebuilt · not yet read through". The home page keeps its share bars and the headline "AI math claims: on paper, or in Lean?". The image alt describes the poster and does not say SOLVED.
+- Cookieless visit counts via Cloudflare Web Analytics. The beacon is on every page, and the footer says it sets no cookie.
+- Package version 0.6.4.
+
 ## 0.6.3
 
 - Formal Papers is re-pinned to hub `2ec1cade71acac44eb9225b9cf351815f18eb60f` (2026-12-08, "Clarify paper-wide and per-declaration axiom evidence (#10)"). Paper directories stay 25022, and none were added or removed. PaperLib Lean files go from 40928 to 40949. `formal-papers-2021` moves to `16770482645c3814650c1301413608f9ae120c46` and its Lean files go from 24077 to 24083, inside existing papers. `formal-papers-2023` moves to `9cd268e857679b5cb9950438f2a23d9132dee7a9` with the same paper count and the same Lean file count. Period Lean files go from 214278 to 214284. Lean files in the pinned trees go from 255212 to 255239. The OpenAI, AlphaProof, AlphaEvolve, Anthropic, and Independent pins are unchanged. The pin guard and the empty skip list are unchanged.

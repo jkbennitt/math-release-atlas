@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Draw the link-preview card from the registered catalogues.
+"""Draw the link-preview card, and the home-page share rows.
 
-Each source contributes one share bar. The bar is chosen from the shape of
-that source's records: families with a Lean status, a release list, or Lean
-files plus one paper gap. A source that matches none of those shapes stops
-the build. The card does not name a source of its own. The alt text is
-card_alt().
+The image is the poster: one headline, the pending statements, and the
+Riemann Hypothesis archive. The home page still draws one share bar per
+registered source. A source that matches none of those shapes stops the
+build. The alt text is card_alt().
 """
 
 from __future__ import annotations
@@ -20,13 +19,11 @@ from PIL import Image, ImageDraw, ImageFont
 
 from atlaslib import (
     FAMILIES_JSON,
-    FLT_PREVIEW_NOTE,
     PREVIEW_HEIGHT,
     PREVIEW_IMAGE_NAME,
     PREVIEW_WIDTH,
     ROOT,
     SOCIAL_IMAGE_ALT_MAX,
-    affiliation_sentence,
     preview_entries,
     published_prefix,
     claim_word_failures,
@@ -57,7 +54,11 @@ GRAY_GAP = 12
 
 BRAND = "Math Release Atlas"
 HEADLINE = "AI math claims: on paper, or in Lean?"
-# The painted card keeps the question. The alt is a plain description of the bars.
+# The home page keeps this question. The preview image uses the poster below.
+CARD_KICKER = "Math is"
+CARD_JOKE = "SOLVED?"
+PENDING_LABEL = "claimed \u00b7 Lean statements public, proofs pending"
+RH_LABEL = "Riemann Hypothesis \u00b7 Lean-checked, independently rebuilt \u00b7 not yet read through"
 INDEPENDENT_CAPTION = "1 claim · no mathematician read-through · atlas did not run Lean"
 INDEPENDENT_ALT = "· no mathematician read-through"
 PANEL_TITLE = "SHARE OF EACH CATALOGUE WITH LEAN FILES"
@@ -601,7 +602,7 @@ def _notebook_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
         "caption": f"0 in Lean{CAPTION_GAP}{total} checked by notebook",
         "short_caption": f"0 in Lean{CAPTION_GAP}{notebook_count} notebooks",
         "clause": f"{total} {name} notebook constructions",
-        "alt": "",
+        "alt": f"{total} constructions",
         "segments": [(total, "notebook")],
     }
 
@@ -702,251 +703,248 @@ def share_sentence(rows: list[dict[str, Any]]) -> str:
     return f"{joined}{SENTENCE_TAIL}"
 
 
-def formalization_note(catalog: dict[str, Any]) -> str:
-    entries = preview_entries(catalog["sources"]["sources"])
-    for entry in entries:
-        blob = f"{entry.get('fragment', '')}\n{entry.get('detail', '')}"
-        if FLT_PREVIEW_NOTE in blob:
-            return FLT_PREVIEW_NOTE
-    return ""
+def claims_watch() -> dict[str, Any]:
+    path = FAMILIES_JSON.parent / "claims-watch.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("sorry_files") != payload.get("lean_files"):
+        raise SystemExit("claims watch sorry count disagrees with its Lean files")
+    if payload.get("theorem_ending") != "sorry":
+        raise SystemExit("claims watch theorem ending drifted")
+    return payload
 
 
-def _alt_clause(row: dict[str, Any]) -> str:
-    alt = str(row["alt"]).strip()
-    if alt:
-        return f"{row['name']} {alt}"
-    return str(row["name"])
+def poster_names(watch: dict[str, Any]) -> list[str]:
+    """Headline names the card font can draw. It has no en dash."""
+    names = []
+    for item in watch["headline"]:
+        name = str(item["name"]).replace("\u2013", "-")
+        if not name:
+            raise SystemExit("claims watch headline is missing a name")
+        names.append(name)
+    if len(names) < 2:
+        raise SystemExit("claims watch headline is too short for the poster")
+    return names
 
 
 def card_alt(catalog: dict[str, Any]) -> str:
-    """Image alt for the share card. Names every source and stays within the X limit."""
-    rows = share_rows(catalog)
-    body = "; ".join(_alt_clause(row) for row in rows)
-    note = formalization_note(catalog)
-    line = affiliation_sentence([str(row["org"]) for row in rows])
-    # The brand and the question are painted on the card. The alt names the
-    # bars and every source, and stays under the 400-character slack check.
-    if note:
-        alt = f"{SHARE_LABEL}: {body}. {note}. {line}"
-    else:
-        alt = f"{SHARE_LABEL}: {body}. {line}"
+    """Image alt for the poster. It describes the card and skips the headline joke."""
+    del catalog
+    watch = claims_watch()
+    count = int(watch["lean_files"])
+    names = ", ".join(poster_names(watch))
+    alt = (
+        f"{count} Lean statements, each ending in sorry. "
+        f"Claimed, proofs pending: {names}. "
+        "Riemann Hypothesis, Lean-checked and independently rebuilt, not yet read through. "
+        "Unofficial."
+    )
     _reject_overclaim(alt)
+    if "SOLVED" in alt:
+        raise SystemExit("preview alt repeats the headline joke")
     if len(alt) > SOCIAL_IMAGE_ALT_MAX:
         raise SystemExit(f"preview alt is {len(alt)} characters, over {SOCIAL_IMAGE_ALT_MAX}")
     return alt
 
 
-def _headline_lines() -> tuple[ImageFont.FreeTypeFont, list[str]]:
-    size = 66
-    while size >= 32:
-        face = font(SERIF_BOLD, size)
-        lines = wrap_text(face, HEADLINE, LW)
-        if len(lines) <= 3:
-            return face, lines
-        size -= 2
-    raise SystemExit("preview headline does not fit")
+POSTER_BG = (0, 0, 0)
+POSTER_WHITE = (255, 255, 255)
+POSTER_YELLOW = (255, 226, 64)
+POSTER_AMBER = (255, 186, 64)
+POSTER_AMBER_INK = (28, 16, 0)
+POSTER_MINT = (128, 232, 176)
+POSTER_MINT_INK = (6, 36, 24)
+POSTER_MUTED = (168, 168, 168)
+POSTER_GAP = 8
 
 
-def _barless(row: dict[str, Any]) -> bool:
-    return row["segments"] == [] and str(row["percent"]) == ""
+@dataclass(frozen=True)
+class Box:
+    kind: str
+    label: str
+    x0: int
+    y0: int
+    x1: int
+    y1: int
+    group: str = ""
 
 
-def _caption_lines(face: ImageFont.FreeTypeFont, label: str, width: int) -> list[str]:
-    """One line when it fits. Otherwise break before the last caveat clause."""
-    if text_width(face, label) <= width:
-        return [label]
-    if " · " in label:
-        head, tail = label.rsplit(" · ", 1)
-        if text_width(face, head) <= width and text_width(face, tail) <= width:
-            return [head, tail]
-    lines = wrap_text(face, label, width)
-    if not lines or len(lines) > 3 or any(text_width(face, line) > width for line in lines):
-        raise SystemExit(f"label overflows: {label}")
-    return lines
+def _hit(left: Box, right: Box, gap: int) -> bool:
+    return (
+        left.x0 - gap < right.x1
+        and right.x0 - gap < left.x1
+        and left.y0 - gap < right.y1
+        and right.y0 - gap < left.y1
+    )
 
 
-def _barless_bottom(y: int, line_count: int) -> int:
-    return y + 36 + 22 * line_count + 8
+def _inside(inner: Box, outer: Box) -> bool:
+    return (
+        inner.x0 >= outer.x0
+        and inner.y0 >= outer.y0
+        and inner.x1 <= outer.x1
+        and inner.y1 <= outer.y1
+    )
 
 
-def compose(catalog: dict[str, Any]) -> list[str]:
-    """The exact strings the card draws, in paint order. Overflow stops the build."""
-    _require_segment_contrast()
-    rows = share_rows(catalog)
-    sentence = share_sentence(rows)
-    _reject_overclaim(sentence)
-    headline_face, headline_lines = _headline_lines()
-    sentence_face = font(SANS, 25)
-    sentence_lines = wrap_text(sentence_face, sentence, LW)
-    y = 118
-    line_height = int(headline_face.size * 1.12)
-    y += line_height * len(headline_lines)
-    y += 18
-    y += 34 * len(sentence_lines)
-    if y > 540:
-        raise SystemExit(f"preview card left column is too tall: {y}")
-
-    lines = [BRAND, *headline_lines, *sentence_lines, card_host(), UNAFFILIATED, PANEL_TITLE]
-    name_face = font(SERIF_BOLD, 28)
-    unit_face = font(SANS, 19)
-    caption_face = font(SANS, 17)
-    percent_face = font(SERIF_BOLD, 24)
-    ix = RX + 28
-    iw = RW - 56
-    y = 108
-    for row in rows:
-        name = str(row["name"])
-        unit = str(row["unit"])
-        label = str(row["caption"])
-        pct = str(row["percent"])
-        if text_width(name_face, name) + text_width(unit_face, unit) + 8 > iw:
-            raise SystemExit(f"{name} does not fit beside its unit")
-        caption_lines = _caption_lines(caption_face, label, iw)
-        if _barless(row):
-            _reject_overclaim(f"{name} {unit} {label}")
-            lines.extend([name, unit, *caption_lines])
-            y = _barless_bottom(y, len(caption_lines))
+def overlap_failures(boxes: list[Box] | tuple[Box, ...], gap: int = POSTER_GAP) -> list[str]:
+    """Text stays off other text. A label may sit inside its own pill."""
+    failures: list[str] = []
+    items = list(boxes)
+    for index, left in enumerate(items):
+        if left.x1 <= left.x0 or left.y1 <= left.y0:
+            failures.append(f"{left.label!r} has an empty box")
             continue
-        if not pct.endswith("%"):
-            raise SystemExit(f"{name} share percent is missing")
-        segments = [(count, color) for count, color in row["segments"] if count > 0]
-        total = sum(count for count, _color in segments)
-        if total <= 0:
-            raise SystemExit(f"{name} has an empty share bar")
-        bar_w = iw - PERCENT_GUTTER
-        if bar_w < 120:
-            raise SystemExit("share bar has no room beside the percent")
-        if text_width(percent_face, pct) > PERCENT_GUTTER - 8:
-            raise SystemExit(f"percent label does not fit beside the bar for {name}")
-        _reject_overclaim(f"{name} {unit} {pct} {label}")
-        lines.extend([name, unit, pct, label])
-        y = (y + ROW_BAR_OFFSET) + ROW_BAR_HEIGHT + ROW_AFTER_BAR
-    legend_lines = _legend_lines(legend_for(rows), caption_face, iw)
-    legend_y = y + 2
-    if legend_y + _legend_height(len(legend_lines)) > 540:
-        raise SystemExit(f"right panel too tall: {legend_y}")
-    for legend_line in legend_lines:
-        lines.extend(style.label for style in legend_line)
-    return lines
+        for right in items[index + 1 :]:
+            if left.kind == "text" and right.kind == "pill" and left.group and left.group == right.group and _inside(left, right):
+                continue
+            if right.kind == "text" and left.kind == "pill" and right.group and right.group == left.group and _inside(right, left):
+                continue
+            if _hit(left, right, gap):
+                failures.append(f"{left.label!r} overlaps {right.label!r}")
+    return failures
+
+
+class _Poster:
+    def __init__(self) -> None:
+        self.image = Image.new("RGB", (PREVIEW_WIDTH, PREVIEW_HEIGHT), POSTER_BG)
+        self.draw = ImageDraw.Draw(self.image)
+        self.boxes: list[Box] = []
+        self.lines: list[str] = []
+
+    def text(
+        self,
+        face: ImageFont.FreeTypeFont,
+        text: str,
+        x: int,
+        y: int,
+        fill: tuple[int, int, int],
+        group: str = "",
+    ) -> Box:
+        require_glyphs(face, text)
+        if text != CARD_JOKE:
+            _reject_overclaim(text)
+        bbox = face.getbbox(text)
+        baseline = y - bbox[1]
+        self.draw.text((x, baseline), text, font=face, fill=fill)
+        box = Box("text", text, x + bbox[0], baseline + bbox[1], x + bbox[2], baseline + bbox[3], group)
+        self.boxes.append(box)
+        self.lines.append(text)
+        return box
+
+    def pill(
+        self,
+        text: str,
+        y: int,
+        fill: tuple[int, int, int],
+        ink: tuple[int, int, int],
+        group: str,
+        size: int = 32,
+    ) -> None:
+        face = font(SANS, size)
+        width = text_width(face, text) + 56
+        width = max(width, 980)
+        if width > PREVIEW_WIDTH - 48:
+            raise SystemExit(f"poster pill does not fit: {text}")
+        left = (PREVIEW_WIDTH - width) // 2
+        height = 64
+        self.draw.rounded_rectangle([left, y, left + width, y + height], radius=32, fill=fill)
+        self.boxes.append(Box("pill", text, left, y, left + width, y + height, group))
+        box = face.getbbox(text)
+        text_height = box[3] - box[1]
+        text_x = left + (width - text_width(face, text)) // 2
+        text_y = y + (height - text_height) // 2
+        self.text(face, text, text_x, text_y, ink, group)
+
+
+def _name_rows(names: list[str]) -> tuple[ImageFont.FreeTypeFont, list[list[tuple[str, int]]]]:
+    left, right = 48, PREVIEW_WIDTH - 48
+    per_row = (len(names) + 1) // 2
+    rows = [names[:per_row], names[per_row:]]
+    for size in range(84, 47, -2):
+        face = font(SERIF_BOLD, size)
+        placed: list[list[tuple[str, int]]] = []
+        fits = True
+        for row in rows:
+            widths = [text_width(face, name) for name in row]
+            spare = (right - left) - sum(widths)
+            if spare < 20 * (len(row) - 1):
+                fits = False
+                break
+            gap = spare / (len(row) - 1)
+            cursor = left
+            spots: list[tuple[str, int]] = []
+            for name, width in zip(row, widths):
+                spots.append((name, int(cursor)))
+                cursor += width + gap
+            placed.append(spots)
+        if fits:
+            return face, placed
+    raise SystemExit("poster names do not fit")
+
+
+def _draw_poster(catalog: dict[str, Any]) -> _Poster:
+    """Paint the chosen poster. share_rows still rejects a source with no model."""
+    share_rows(catalog)
+    watch = claims_watch()
+    names = poster_names(watch)
+    count = int(watch["lean_files"])
+    card = _Poster()
+    card.text(font(SANS, 34), CARD_KICKER, 56, 24, POSTER_WHITE)
+    joke = font(SERIF_BOLD, 118)
+    card.text(joke, CARD_JOKE, 56, 68, POSTER_YELLOW)
+    tagline = f"{count} statements. {count} sorrys."
+    card.text(font(SERIF_BOLD, 42), tagline, 56, 168, POSTER_WHITE)
+    face, rows = _name_rows(names)
+    name_y = 220
+    for row_index, row in enumerate(rows):
+        for name_index, (name, x) in enumerate(row):
+            ink = POSTER_YELLOW if (row_index + name_index) % 2 == 0 else POSTER_WHITE
+            card.text(face, name, x, name_y, ink)
+        name_y += face.size + 18
+    card.pill(PENDING_LABEL, name_y + 8, POSTER_AMBER, POSTER_AMBER_INK, "pending")
+    card.pill(RH_LABEL, name_y + 84, POSTER_MINT, POSTER_MINT_INK, "archive", size=30)
+    footer = font(SANS, 18)
+    host = card_host()
+    card.text(footer, "Unofficial", 56, 596, POSTER_MUTED)
+    card.text(footer, host, PREVIEW_WIDTH - 56 - text_width(footer, host), 596, POSTER_MUTED)
+    return card
 
 
 def planned_text(catalog: dict[str, Any]) -> list[str]:
-    return compose(catalog)
+    return list(_draw_poster(catalog).lines)
 
 
 def render(catalog: dict[str, Any]) -> Image.Image:
-    expected = compose(catalog)
-    rows = share_rows(catalog)
-    image = Image.new("RGB", (PREVIEW_WIDTH, PREVIEW_HEIGHT), BG)
-    draw = ImageDraw.Draw(image)
-    drawn: list[str] = []
+    card = _draw_poster(catalog)
+    hits = overlap_failures(card.boxes)
+    if hits:
+        raise SystemExit(f"preview card overlaps: {hits[0]}")
+    for box in card.boxes:
+        if box.x0 < 16 or box.y0 < 8 or box.x1 > PREVIEW_WIDTH - 16 or box.y1 > PREVIEW_HEIGHT - 8:
+            raise SystemExit(f"preview card text leaves the image: {box.label}")
+    if card.lines != planned_text(catalog):
+        raise SystemExit("preview card omitted a poster line")
+    return card.image
 
-    def paint(face: ImageFont.FreeTypeFont, text: str, xy: tuple[int, int], fill: tuple[int, int, int]) -> None:
-        require_glyphs(face, text)
-        draw.text(xy, text, font=face, fill=fill)
-        drawn.append(text)
 
-    draw.rectangle([0, 0, PREVIEW_WIDTH, 10], fill=ACCENT)
-    draw.rectangle([0, PREVIEW_HEIGHT - 10, PREVIEW_WIDTH, PREVIEW_HEIGHT], fill=ACCENT)
-
-    draw_mark(draw, LX, 40, 40)
-    brand_face = font(SERIF_BOLD, 24)
-    paint(brand_face, BRAND, (LX + 54, ink_top(brand_face, BRAND, 49)), ACCENT)
-
-    headline_face, headline_lines = _headline_lines()
-    y = 118
-    line_height = int(headline_face.size * 1.12)
-    for line in headline_lines:
-        paint(headline_face, line, (LX, ink_top(headline_face, line, y)), INK)
-        y += line_height
-    y += 18
-    sentence_face = font(SANS, 25)
-    for line in wrap_text(sentence_face, share_sentence(rows), LW):
-        paint(sentence_face, line, (LX, ink_top(sentence_face, line, y)), MUTED)
-        y += 34
-
-    footer_face = font(SANS, 20)
-    host = card_host()
-    paint(footer_face, host, (LX, ink_top(footer_face, host, 578)), ACCENT)
-    paint(
-        footer_face,
-        UNAFFILIATED,
-        (PREVIEW_WIDTH - 56 - text_width(footer_face, UNAFFILIATED), ink_top(footer_face, UNAFFILIATED, 578)),
-        MUTED,
-    )
-
-    draw.rounded_rectangle(
-        [RX, PANEL_TOP, RX + RW, PANEL_BOTTOM],
-        radius=18,
-        fill=PAPER,
-        outline=LINE,
-        width=2,
-    )
-    ix = RX + 28
-    iw = RW - 56
-    title_face = font(SANS, 19)
-    paint(title_face, PANEL_TITLE, (ix, ink_top(title_face, PANEL_TITLE, 66)), MUTED)
-
-    y = 108
-    name_face = font(SERIF_BOLD, 28)
-    unit_face = font(SANS, 19)
-    caption_face = font(SANS, 17)
-    percent_face = font(SERIF_BOLD, 24)
-    for row in rows:
-        name = str(row["name"])
-        unit = str(row["unit"])
-        label = str(row["caption"])
-        pct = str(row["percent"])
-        paint(name_face, name, (ix, ink_top(name_face, name, y)), INK)
-        paint(
-            unit_face,
-            unit,
-            (ix + iw - text_width(unit_face, unit), ink_top(unit_face, unit, y + 6)),
-            MUTED,
-        )
-        if _barless(row):
-            caption_y = y + 36
-            for caption_line in _caption_lines(caption_face, label, iw):
-                paint(caption_face, caption_line, (ix, ink_top(caption_face, caption_line, caption_y)), MUTED)
-                caption_y += 22
-            y = _barless_bottom(y, len(_caption_lines(caption_face, label, iw)))
-            continue
-        bar_y = y + ROW_BAR_OFFSET
-        bar_h = ROW_BAR_HEIGHT
-        bar_w = iw - PERCENT_GUTTER
-        segments = [(count, style_for(role)) for count, role in row["segments"] if count > 0]
-        total = sum(count for count, _style in segments)
-        cursor = ix
-        for index, (count, style) in enumerate(segments):
-            width = round(bar_w * count / total) if index < len(segments) - 1 else ix + bar_w - cursor
-            _fill_segment(image, [cursor, bar_y, cursor + width, bar_y + bar_h], style.fill, style.hatch)
-            cursor += width
-        paint(
-            percent_face,
-            pct,
-            (ix + iw - text_width(percent_face, pct), ink_top(percent_face, pct, bar_y + 7)),
-            INK,
-        )
-        paint(caption_face, label, (ix, ink_top(caption_face, label, bar_y + bar_h + 10)), MUTED)
-        y = bar_y + bar_h + ROW_AFTER_BAR
-
-    legend_y = y + 2
-    for line_index, legend_line in enumerate(_legend_lines(legend_for(rows), caption_face, iw)):
-        cursor = ix
-        top = legend_y + line_index * LEGEND_LINE
-        for style in legend_line:
-            _fill_segment(
-                image,
-                [cursor, top, cursor + LEGEND_SWATCH, top + LEGEND_SWATCH],
-                style.fill,
-                style.hatch,
-            )
-            paint(caption_face, style.label, (cursor + 26, ink_top(caption_face, style.label, top + 1)), INK)
-            cursor += 26 + text_width(caption_face, style.label) + LEGEND_GAP
-
-    if drawn != expected:
-        raise SystemExit("preview card omitted a registered source")
-    return image
+def poster_self_test() -> list[str]:
+    """The poster text does not collide, and a known overlap is rejected."""
+    failures: list[str] = []
+    if not overlap_failures(
+        [Box("text", "left", 0, 0, 20, 20), Box("text", "right", 16, 8, 40, 28)]
+    ):
+        failures.append("overlapping poster text was accepted")
+    if overlap_failures(
+        [Box("text", "left", 0, 0, 20, 20), Box("text", "right", 36, 0, 56, 20)]
+    ):
+        failures.append("separated poster text was rejected")
+    label = Box("text", "label", 12, 12, 40, 28, "tag")
+    pill = Box("pill", "label", 4, 4, 80, 40, "tag")
+    if overlap_failures([label, pill]):
+        failures.append("a label inside its pill was rejected")
+    if not overlap_failures([Box("text", "name", 0, 0, 30, 20), pill]):
+        failures.append("a name on top of a pill was accepted")
+    return failures
 
 
 def png_bytes(image: Image.Image) -> bytes:
@@ -960,7 +958,7 @@ SHARE_HEADING = "Share of each catalogue with Lean files"
 
 
 def share_document(catalog: dict[str, Any]) -> dict[str, Any]:
-    """The bars, percents, and legend the site draws. Same rows as the card."""
+    """The bars, percents, and legend the home page draws."""
     if SHARE_HEADING.upper() != PANEL_TITLE:
         raise SystemExit("share heading drifted from the card panel title")
     rows = share_rows(catalog)

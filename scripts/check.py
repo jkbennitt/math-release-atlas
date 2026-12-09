@@ -7,6 +7,7 @@ import argparse
 import ast
 import contextlib
 import copy
+import html
 import inspect
 import io
 import json
@@ -162,6 +163,138 @@ def report_check_counts(
     return failures
 
 
+CLAIMS_WATCH_JSON = ROOT / "data" / "claims-watch.json"
+CLAIMS_WATCH_SHA = "8320c39d8c43ba74d4ba5d3b2e3bb87a6340764d1c2e5d923d3f99f848636796"
+CLAIMS_WATCH_LABEL = "claimed · Lean statements public, proofs pending"
+CLAIMS_WATCH_NAMES = (
+    "abc",
+    "Roth",
+    "Mordell/Faltings",
+    "Vojta",
+    "Zilber–Pink",
+    "ERH",
+    "Artin",
+    "Dedekind",
+)
+
+
+def claims_watch_failures(watch: dict, families: dict) -> list[str]:
+    """The Dec 7 statements stay pending and out of every share bar."""
+    failures: list[str] = []
+    if watch.get("status") != "pending":
+        failures.append("claims watch is not listed as pending")
+    if watch.get("counted_as_result") is not False:
+        failures.append("claims watch is counted as a result")
+    if watch.get("label") != CLAIMS_WATCH_LABEL:
+        failures.append(f"claims watch label drifted: {watch.get('label')}")
+    if watch.get("sha256") != CLAIMS_WATCH_SHA:
+        failures.append("claims watch sha256 drifted")
+    if watch.get("source_url") != "https://alpo.ge/statements_only.tar.gz":
+        failures.append("claims watch source URL drifted")
+    if watch.get("post_url") != "https://x.com/__alpoge__/status/2130080183470411888":
+        failures.append("claims watch post URL drifted")
+    files = watch.get("files")
+    headline = watch.get("headline")
+    if (
+        watch.get("lean_files") != 41
+        or watch.get("sorry_files") != 41
+        or not isinstance(files, list)
+        or len(files) != 41
+        or len(set(files)) != 41
+    ):
+        failures.append("claims watch file count is not 41")
+    if watch.get("theorem") != "statement" or watch.get("theorem_ending") != "sorry":
+        failures.append("claims watch no longer records a sorry theorem")
+    summary = str(watch.get("summary") or "")
+    if "not counted as a result" not in summary or "20 Nov 2026" not in summary:
+        failures.append("claims watch no longer says it is separate and not a result")
+    if atlaslib.claim_word_hits(summary) or atlaslib.scan_overclaims(summary, "claims watch"):
+        failures.append("claims watch summary overclaims")
+    if atlaslib.claim_word_hits(CLAIMS_WATCH_LABEL):
+        failures.append("claims watch label uses a claim word")
+    names = []
+    if isinstance(headline, list):
+        for item in headline:
+            if isinstance(item, dict) and isinstance(item.get("name"), str):
+                names.append(item["name"])
+            item_files = item.get("files") if isinstance(item, dict) else None
+            if not isinstance(item_files, list) or not item_files:
+                failures.append("claims watch headline is missing its Lean files")
+                continue
+            for file_name in item_files:
+                if not isinstance(files, list) or file_name not in files:
+                    failures.append(f"claims watch names a file that is not in the archive: {file_name}")
+    if tuple(names) != CLAIMS_WATCH_NAMES:
+        failures.append(f"claims watch headline drifted: {names}")
+    if families.get("independent", {}).get("counts", {}).get("claims") != 1:
+        failures.append("claims watch changed the independent claim count")
+    if families.get("independent", {}).get("title") != "Riemann Hypothesis, Lean archive":
+        failures.append("claims watch changed the independent title")
+    catalogue = json.dumps(families)
+    if CLAIMS_WATCH_SHA in catalogue or CLAIMS_WATCH_LABEL in catalogue:
+        failures.append("claims watch was copied into the catalogue")
+    source_ids = [item.get("id") for item in (families.get("sources") or {}).get("sources") or []]
+    if "claims-watch" in source_ids:
+        failures.append("claims watch was registered as a share source")
+    for row in og_card.share_rows(families):
+        if row.get("name") in CLAIMS_WATCH_NAMES or CLAIMS_WATCH_LABEL in json.dumps(row):
+            failures.append(f"claims watch was drawn as a share row: {row.get('name')}")
+        for count, _role in row.get("segments") or []:
+            if count == 41:
+                failures.append(f"a share bar counts the 41 pending statements: {row.get('name')}")
+    return failures
+
+
+ANALYTICS_BEACON = (
+    '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
+    "data-cf-beacon='{\"token\": \"ad2a01a4746f468eada4dfe11a8cca60\"}'></script>"
+)
+
+
+def analytics_beacon_failures(dist: Path) -> list[str]:
+    """The built home page includes the cookieless analytics beacon once."""
+    home = dist / "index.html"
+    if not home.is_file():
+        return ["built site is missing the home page"]
+    html = home.read_text(encoding="utf-8")
+    count = html.count(ANALYTICS_BEACON)
+    if count != 1:
+        return [f"home page includes the analytics beacon {count} times"]
+    if "Visit counts use Cloudflare Web Analytics." not in html:
+        return ["home page dropped the analytics privacy note"]
+    return []
+
+
+def claims_watch_page_failures(dist: Path) -> list[str]:
+    """The built Independent page lists the watch, and the home page links to it."""
+    failures: list[str] = []
+    home = dist / "index.html"
+    page = dist / "source" / "independent" / "index.html"
+    if not home.is_file() or not page.is_file():
+        return ["built site is missing the home page or the independent page"]
+    home_html = home.read_text(encoding="utf-8")
+    page_html = page.read_text(encoding="utf-8")
+    if "source/independent/#claims-watch" not in home_html:
+        failures.append("home page does not link to the claims watch")
+    if 'id="claims-watch"' not in page_html:
+        failures.append("independent page is missing the claims watch")
+    text = html.unescape(page_html)
+    for piece in (
+        CLAIMS_WATCH_LABEL,
+        CLAIMS_WATCH_SHA,
+        "https://alpo.ge/statements_only.tar.gz",
+        "https://x.com/__alpoge__/status/2130080183470411888",
+        "not counted as a result",
+        "theorem statement : Statement := sorry",
+    ):
+        if piece not in text:
+            failures.append(f"claims watch page omitted {piece}")
+    for name in CLAIMS_WATCH_NAMES:
+        if name not in text:
+            failures.append(f"claims watch page omitted {name}")
+    return failures
+
+
 def check_source() -> list[str]:
     failures: list[str] = []
     if not UPSTREAM_JSON.is_file() or not FAMILIES_JSON.is_file():
@@ -248,6 +381,10 @@ def check_source() -> list[str]:
     failures.extend(check_upstream_text_is_shown())
     failures.extend(check_authored())
     failures.extend(check_preview_source())
+    if CLAIMS_WATCH_JSON.is_file() and FAMILIES_JSON.is_file():
+        failures.extend(claims_watch_failures(read_json(CLAIMS_WATCH_JSON), read_json(FAMILIES_JSON)))
+    else:
+        failures.append("claims watch data is missing")
     return failures
 
 
@@ -1667,8 +1804,13 @@ def anthropic_self_test() -> list[str]:
         if image.size != (atlaslib.PREVIEW_WIDTH, atlaslib.PREVIEW_HEIGHT):
             failures.append(f"preview card is {image.size}")
         drawn = "\n".join(og_card.planned_text(catalog))
-        if "Anthropic" not in drawn or "formalization" not in drawn:
-            failures.append(f"preview card omitted a source: {drawn}")
+        if og_card.CARD_JOKE not in drawn or "statements." not in drawn:
+            failures.append(f"preview card omitted its poster: {drawn}")
+        share_blob = " ".join(
+            f"{row['name']} {row['caption']}" for row in og_card.share_document(catalog)["rows"]
+        )
+        if "Anthropic" not in share_blob or "formalization" not in share_blob:
+            failures.append(f"share rows omitted a source: {share_blob}")
         for banned in ("PARTIAL", "MATCH", "MISSING"):
             if banned in drawn:
                 failures.append(f"preview card still shows {banned}")
@@ -2569,6 +2711,18 @@ Abstract with ABSTRACT-MARKER that must stay out of the summary.
     failures.extend(preview_self_test())
     failures.extend(spacing_self_test())
     failures.extend(lead_and_badge_self_test())
+    failures.extend(og_card.poster_self_test())
+    watch = read_json(CLAIMS_WATCH_JSON)
+    families = read_json(FAMILIES_JSON)
+    failures.extend(claims_watch_failures(watch, families))
+    counted = copy.deepcopy(watch)
+    counted["counted_as_result"] = True
+    if not claims_watch_failures(counted, families):
+        failures.append("a claims-watch entry counted as a result was accepted")
+    settled = copy.deepcopy(watch)
+    settled["status"] = "result"
+    if not claims_watch_failures(settled, families):
+        failures.append("a claims-watch entry with a result status was accepted")
     return failures
 
 
@@ -2735,14 +2889,14 @@ def _home_share_fixture(document: dict) -> str:
 
 
 def independent_share_failures(catalog: dict) -> list[str]:
-    """The independent share row has no percent bar, and the caveat is on every surface."""
+    """The independent share row has no percent bar, and its caption is the caveat."""
     failures: list[str] = []
     caveat = og_card.INDEPENDENT_CAPTION
     phrases = ("no mathematician read-through", "atlas did not run Lean")
     try:
         document = og_card.share_document(catalog)
-        drawn = og_card.planned_text(catalog)
         alt = og_card.card_alt(catalog)
+        drawn = "\n".join(og_card.planned_text(catalog))
     except SystemExit as exc:
         return [f"independent share card did not render: {exc}"]
     rows = [row for row in document["rows"] if row["name"] == "Independent"]
@@ -2760,21 +2914,11 @@ def independent_share_failures(catalog: dict) -> list[str]:
     for phrase in phrases:
         if phrase not in str(row["caption"]) or phrase not in str(row["shortCaption"]):
             failures.append(f"independent share caption lacks {phrase!r}")
-    try:
-        start = drawn.index("Independent")
-        end = drawn.index("Anthropic", start)
-    except ValueError:
-        failures.append("independent share card text is missing")
-        block: list[str] = []
-    else:
-        block = drawn[start:end]
-    joined = " ".join(block)
-    if any("%" in line for line in block):
-        failures.append(f"independent share card shows a percent: {block}")
-    for phrase in phrases:
-        if phrase not in joined:
-            failures.append(f"independent share card lacks {phrase!r}")
-    if "no mathematician read-through" not in alt:
+    if "not yet read through" not in drawn or "not yet read through" not in og_card.RH_LABEL:
+        failures.append("independent share card lacks the read-through caveat")
+    if "%" in og_card.RH_LABEL:
+        failures.append(f"independent share card shows a percent: {og_card.RH_LABEL}")
+    if "not yet read through" not in alt:
         failures.append("independent share alt lacks the read-through caveat")
     if "100%" in alt:
         failures.append("independent share alt shows 100%")
@@ -2947,18 +3091,22 @@ def preview_self_test() -> list[str]:
         )
     if len(catalogue_alt) > atlaslib.SOCIAL_IMAGE_ALT_MAX:
         failures.append(f"catalogue alt is {len(catalogue_alt)} characters")
-    if "Share with Lean files" not in catalogue_alt:
-        failures.append(f"catalogue alt does not say what the percent measures: {catalogue_alt}")
     if "per-row provenance" in catalogue_alt or "OEIS" in catalogue_alt:
         failures.append(f"catalogue alt includes a gap status: {catalogue_alt}")
     if "PARTIAL" in catalogue_alt or "MATCH" in catalogue_alt or "MISSING" in catalogue_alt:
         failures.append(f"catalogue alt includes a status word: {catalogue_alt}")
-    if atlaslib.FLT_PREVIEW_NOTE not in catalogue_alt:
-        failures.append(f"catalogue alt omits the formalization note: {catalogue_alt}")
-    if "AI math claims:" in catalogue_alt:
+    if "AI math claims:" in catalogue_alt or "SOLVED" in catalogue_alt:
         failures.append(f"catalogue alt keeps the painted headline: {catalogue_alt}")
-    if not catalogue_alt.startswith("Share with Lean files:"):
-        failures.append(f"catalogue alt does not describe the share card: {catalogue_alt}")
+    watch = read_json(CLAIMS_WATCH_JSON)
+    poster_names = ", ".join(str(item["name"]).replace("\u2013", "-") for item in watch["headline"])
+    expected_alt = (
+        f"{watch['lean_files']} Lean statements, each ending in sorry. "
+        f"Claimed, proofs pending: {poster_names}. "
+        "Riemann Hypothesis, Lean-checked and independently rebuilt, not yet read through. "
+        "Unofficial."
+    )
+    if catalogue_alt != expected_alt:
+        failures.append(f"catalogue alt does not describe the poster: {catalogue_alt}")
     for source_name in (
         "OpenAI Math",
         "AlphaProof Nexus",
@@ -2967,15 +3115,13 @@ def preview_self_test() -> list[str]:
         "Independent",
         "Anthropic",
     ):
-        if source_name not in catalogue_alt:
-            failures.append(f"catalogue alt omits {source_name}: {catalogue_alt}")
+        if source_name in catalogue_alt:
+            failures.append(f"catalogue alt lists {source_name}: {catalogue_alt}")
     affiliation = atlaslib.affiliation_sentence([str(source["org"]) for source in catalog["sources"]["sources"]])
     if affiliation != "Unofficial, not affiliated with OpenAI, Google DeepMind, or Anthropic.":
         failures.append(f"catalogue affiliation drifted: {affiliation}")
     if "affiliated with OpenAI, Google DeepMind, Independent" in catalogue_alt:
         failures.append(f"catalogue affiliation lists Independent as an organization: {catalogue_alt}")
-    if not catalogue_alt.endswith(affiliation):
-        failures.append(f"catalogue alt dropped the affiliation: {catalogue_alt}")
     share_page = good.replace(alt, catalogue_alt)
     share_failures = check_social_preview(share_page, "fixture", prefix, entries, catalog)
     if share_failures:
@@ -3052,11 +3198,34 @@ def preview_self_test() -> list[str]:
         f"{counted(formalizations, 'formalization')}"
         + (f", {counted(protocols, 'protocol')}" if protocols else "")
     )
-    for piece in (family_alt, file_alt, release_alt):
-        if piece not in catalogue_alt:
-            failures.append(f"catalogue alt omitted {piece!r}: {catalogue_alt}")
     drawn = "\n".join(og_card.planned_text(catalog))
+    poster_pieces = (
+        og_card.CARD_KICKER,
+        og_card.CARD_JOKE,
+        f"{watch['lean_files']} statements. {watch['lean_files']} sorrys.",
+        og_card.PENDING_LABEL,
+        og_card.RH_LABEL,
+        "Unofficial",
+        og_card.card_host(),
+    )
+    for piece in poster_pieces:
+        if piece not in drawn:
+            failures.append(f"preview card omitted {piece!r}")
+    if drawn.count(og_card.CARD_JOKE) != 1:
+        failures.append("preview card repeats the headline joke")
+    if "GRH" in drawn or "Generalized Riemann" in drawn:
+        failures.append(f"preview card names GRH: {drawn}")
+    if absent > 0 and file_percent == "100%":
+        failures.append("paper gap was left out of the file-catalogue share")
+    share_doc = og_card.share_document(catalog)
+    share_rows = og_card.share_rows(catalog)
+    share_blob = "\n".join(
+        f"{row['name']} {row['alt']} {row['caption']} {row['percent']}" for row in share_rows
+    )
     for piece in (
+        family_alt,
+        file_alt,
+        release_alt,
         family_caption,
         family_percent,
         file_caption,
@@ -3064,19 +3233,21 @@ def preview_self_test() -> list[str]:
         release_caption,
         release_percent,
         "AI math claims:",
-        "Unofficial · not affiliated with any lab",
     ):
-        if piece not in drawn:
-            failures.append(f"preview card omitted {piece!r}")
-    if absent > 0 and file_percent == "100%":
-        failures.append("paper gap was left out of the file-catalogue share")
-    share_doc = og_card.share_document(catalog)
+        if piece not in share_blob and piece not in share_doc["headline"]:
+            failures.append(f"share rows omitted {piece!r}")
     matched_rows = [row for row in share_doc["rows"] if row["caption"] == release_caption]
     if len(matched_rows) != 1 or matched_rows[0]["shortCaption"] != release_short:
         failures.append(f"narrow share caption dropped the formalization: {share_doc['rows']}")
     notebook_rows = [row for row in share_doc["rows"] if row["name"] == "AlphaEvolve"]
+    notebook_alts = [row for row in share_rows if row["name"] == "AlphaEvolve"]
     if len(notebook_rows) != 1 or "checked by notebook" not in notebook_rows[0]["caption"]:
         failures.append(f"AlphaEvolve share caption dropped the notebook label: {share_doc['rows']}")
+    evolve_records = (catalog.get("alphaevolve") or {}).get("counts") or {}
+    evolve_count = evolve_records.get("records") if isinstance(evolve_records, dict) else None
+    evolve_alt = f"{evolve_count} constructions"
+    if not isinstance(evolve_count, int) or len(notebook_alts) != 1 or notebook_alts[0]["alt"] != evolve_alt:
+        failures.append(f"AlphaEvolve share alt is not the construction count: {notebook_alts}")
     legend_labels = [item["label"] for item in share_doc["legend"]]
     expected_legend = [style.label for style in og_card.legend_for(og_card.share_rows(catalog))]
     if legend_labels != expected_legend:
@@ -3139,8 +3310,8 @@ def preview_self_test() -> list[str]:
     release_only = [style.label for style in og_card.legend_for([{"segments": [(2, "lean"), (1, "partial")]}])]
     if release_only != ["result in Lean", "partly in Lean"]:
         failures.append(f"release legend drifted: {release_only}")
-    if "Lean challenge only" not in drawn:
-        failures.append("preview card omitted the Lean challenge only legend")
+    if "Lean challenge only" not in [item["label"] for item in share_doc["legend"]]:
+        failures.append("share legend omitted Lean challenge only")
     claim_phrases = (
         "71 Lean files proved",
         "3 of 3 releases verified",
@@ -3985,6 +4156,8 @@ def main() -> int:
             failures.append(detail[-1] if detail else "could not fetch upstream")
     if args.dist:
         failures.extend(check_dist(args.dist))
+        failures.extend(claims_watch_page_failures(args.dist))
+        failures.extend(analytics_beacon_failures(args.dist))
     if failures:
         for failure in failures:
             print(f"error: {failure}", file=sys.stderr)

@@ -3483,6 +3483,8 @@ def graph_external_asset_failures(dist: Path) -> list[str]:
         seen.add(current)
         text = current.read_text(encoding="utf-8", errors="replace")
         for url in external_asset_urls(text):
+            if url == "https://static.cloudflareinsights.com/beacon.min.js":
+                continue
             failures.append(f"citation graph asset leaves this site: {url}")
         for url in _graph_local_urls(text):
             raw = url.strip()
@@ -4006,13 +4008,18 @@ def formalization_note_failures(
     alt: str,
     drawn: str | None = None,
 ) -> list[str]:
-    """The Fermat release is a formalization. The card and the alt text say so."""
+    """The Fermat release is a formalization. The source preview always says so.
+
+    The poster alt and the poster image say so when they mention Fermat.
+    """
     failures: list[str] = []
     if "\u2019" in fragment or "\u2019" in detail:
         failures.append("formalization note uses a curly apostrophe")
-    if FLT_PREVIEW_NOTE not in fragment or FLT_PREVIEW_NOTE not in alt:
+    if FLT_PREVIEW_NOTE not in fragment or FLT_PREVIEW_NOTE not in detail:
         failures.append("alt text omits the formalization note")
-    if FLT_PREVIEW_NOTE not in detail or (drawn is not None and FLT_PREVIEW_NOTE not in drawn):
+    if "Fermat" in alt and FLT_PREVIEW_NOTE not in alt:
+        failures.append("alt text omits the formalization note")
+    if drawn is not None and "Fermat" in drawn and FLT_PREVIEW_NOTE not in drawn:
         failures.append("preview card omits the formalization note")
     return failures
 
@@ -4079,27 +4086,20 @@ def preview_disagreements(catalog: dict[str, Any]) -> list[str]:
             failures.append("alt text includes a gap status")
         failures.extend(scan_overclaims(alt, "alt text"))
         failures.extend(claim_word_failures(alt, "alt text"))
-        for entry in entries:
-            if entry["name"] not in alt:
-                failures.append(f"alt text omits {entry['name']}")
-            if entry["org"] not in alt:
-                failures.append(f"alt text omits {entry['org']}")
-    pinned_orgs: list[str] = []
+        if "Lean statements, each ending in sorry" not in alt:
+            failures.append("alt text does not describe the poster")
+        if "SOLVED" in alt:
+            failures.append("alt text repeats the headline joke")
     for source in sources:
         source_id = str(source.get("id"))
         expected_org = PINNED_SOURCE_ORGS.get(source_id)
         if expected_org is None:
             failures.append(f"{source_id} has no pinned organization")
             continue
-        pinned_orgs.append(expected_org)
         if source.get("org") != expected_org:
             failures.append(
                 f"{source_id} organization is {source.get('org')!r}, expected {expected_org!r}"
             )
-    if len(pinned_orgs) == len(sources):
-        expected_line = affiliation_sentence(pinned_orgs)
-        if expected_line not in alt:
-            failures.append(f"affiliation line does not pin {expected_line}")
     for entry in entries:
         if entry["id"] == "anthropic":
             failures.extend(formalization_note_failures(entry["fragment"], entry["detail"], alt, None))
@@ -4124,21 +4124,30 @@ def preview_disagreements(catalog: dict[str, Any]) -> list[str]:
         failures.append(f"preview card does not fit: {exc}")
         return failures
     drawn_text = "\n".join(drawn)
-    for entry in entries:
-        if entry["name"] not in drawn:
-            failures.append(f"preview card omits {entry['name']}")
-    if "SHARE OF EACH CATALOGUE WITH LEAN FILES" not in drawn_text:
-        failures.append("preview card omits the share panel")
-    if "AI math claims:" not in drawn_text:
-        failures.append("preview card omits the headline")
-    if any(FLT_PREVIEW_NOTE in f"{entry['fragment']}\n{entry['detail']}" for entry in entries):
-        if "formalization" not in drawn_text:
-            failures.append("preview card omits the formalization")
-    for banned in ("PARTIAL", "MATCH", "MISSING"):
+    if drawn_text.count("SOLVED?") != 1:
+        failures.append("preview card does not ask its question once")
+    if "Lean statements public, proofs pending" not in drawn_text:
+        failures.append("preview card omits the pending label")
+    if "Riemann Hypothesis" not in drawn_text or "independently rebuilt" not in drawn_text:
+        failures.append("preview card omits the Riemann Hypothesis label")
+    if "Fermat" in drawn_text and "formalization" not in drawn_text:
+        failures.append("preview card names Fermat without the formalization")
+    for banned in ("PARTIAL", "MATCH", "MISSING", "GRH", "Generalized Riemann"):
         if banned in drawn_text:
             failures.append(f"preview card still shows {banned}")
-    failures.extend(scan_overclaims(drawn_text, "preview card"))
-    failures.extend(claim_word_failures(drawn_text, "preview card"))
+    for line in drawn:
+        if line == "SOLVED?":
+            continue
+        failures.extend(scan_overclaims(line, "preview card"))
+        failures.extend(claim_word_failures(line, "preview card"))
+    try:
+        share_names = [str(row["name"]) for row in og_card.share_rows(catalog)]
+    except SystemExit as exc:
+        failures.append(f"share rows do not fit: {exc}")
+    else:
+        for entry in entries:
+            if entry["name"] not in share_names:
+                failures.append(f"share rows omit {entry['name']}")
     return failures
 
 
@@ -4195,6 +4204,8 @@ def check_preview_source() -> list[str]:
         or "lean_files" not in social
     ):
         failures.append("social alt text does not read each catalogue")
+    if "claims-watch.json" not in social:
+        failures.append("social alt text does not read the claims watch")
     if "not affiliated with" not in social or "Share with Lean files" not in social:
         failures.append("social alt text does not use the shared preview sentence")
     if ", plus " in social:
