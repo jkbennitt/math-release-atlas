@@ -1,3 +1,4 @@
+import claimsWatch from "../../data/claims-watch.json";
 import { atlas } from "./atlas";
 import type { Family } from "./atlas";
 import type { LeanStatus } from "./lean";
@@ -428,13 +429,16 @@ function altClause(row: ShareRow): string {
 }
 
 export function previewAltFromCatalogue(): string {
-  const rows = shareRows();
-  const body = rows.map((row) => altClause(row)).join("; ");
-  const note = formalizationNote();
-  const line = affiliation(rows.map((row) => row.org));
-  const alt = note
-    ? `${SHARE_LABEL}: ${body}. ${note}. ${line}`
-    : `${SHARE_LABEL}: ${body}. ${line}`;
+  const watch = claimsWatch;
+  if (watch.sorry_files !== watch.lean_files || watch.theorem_ending !== "sorry") {
+    throw new Error("claims watch counts disagree");
+  }
+  const names = watch.headline.map((item) => item.name.replace(/\u2013/g, "-")).join(", ");
+  const alt =
+    `${watch.lean_files} Lean statements, each ending in sorry. ` +
+    `Claimed, proofs pending: ${names}. ` +
+    "Riemann Hypothesis, Lean-checked and independently rebuilt. " +
+    "Unofficial.";
   rejectClaimWords(alt, "preview alt");
   if (alt.length > SOCIAL_IMAGE_ALT_MAX) {
     throw new Error(`preview alt is ${alt.length} characters, over ${SOCIAL_IMAGE_ALT_MAX}`);
