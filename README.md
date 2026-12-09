@@ -51,7 +51,7 @@ Twitter Card tags, plus a canonical URL. Every URL is absolute and includes
 and writes `public/og.png` at 1200×630. Astro copies that file into `dist/`.
 The preview image is a poster. It asks "Math is SOLVED?" and then shows the
 claims-watch counts and the headline names. The two labels are the pending
-label and "Riemann Hypothesis · Lean-checked, independently rebuilt". The image footer
+label and "Riemann Hypothesis · Lean-checked, independently rebuilt · not yet read through". The image footer
 is "Unofficial" and the site host. The image alt describes that poster, does
 not say SOLVED, and stays within 420 characters. The home page still draws
 the share bars under the headline "AI math claims: on paper, or in Lean?".

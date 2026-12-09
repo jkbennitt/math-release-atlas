@@ -2896,6 +2896,7 @@ def independent_share_failures(catalog: dict) -> list[str]:
     try:
         document = og_card.share_document(catalog)
         alt = og_card.card_alt(catalog)
+        drawn = "\n".join(og_card.planned_text(catalog))
     except SystemExit as exc:
         return [f"independent share card did not render: {exc}"]
     rows = [row for row in document["rows"] if row["name"] == "Independent"]
@@ -2913,6 +2914,12 @@ def independent_share_failures(catalog: dict) -> list[str]:
     for phrase in phrases:
         if phrase not in str(row["caption"]) or phrase not in str(row["shortCaption"]):
             failures.append(f"independent share caption lacks {phrase!r}")
+    if "not yet read through" not in drawn or "not yet read through" not in og_card.RH_LABEL:
+        failures.append("independent share card lacks the read-through caveat")
+    if "%" in og_card.RH_LABEL:
+        failures.append(f"independent share card shows a percent: {og_card.RH_LABEL}")
+    if "not yet read through" not in alt:
+        failures.append("independent share alt lacks the read-through caveat")
     if "100%" in alt:
         failures.append("independent share alt shows 100%")
     for other in document["rows"]:
@@ -3095,7 +3102,7 @@ def preview_self_test() -> list[str]:
     expected_alt = (
         f"{watch['lean_files']} Lean statements, each ending in sorry. "
         f"Claimed, proofs pending: {poster_names}. "
-        "Riemann Hypothesis, Lean-checked and independently rebuilt. "
+        "Riemann Hypothesis, Lean-checked and independently rebuilt, not yet read through. "
         "Unofficial."
     )
     if catalogue_alt != expected_alt:

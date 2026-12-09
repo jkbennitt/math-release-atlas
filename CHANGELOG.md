@@ -3,7 +3,7 @@
 ## 0.6.4
 
 - Claims watch sits on the Independent page and is linked from the home page. It records the 7 Dec 2026 statements archive at sha256 `8320c39d8c43ba74d4ba5d3b2e3bb87a6340764d1c2e5d923d3f99f848636796`: 41 Lean files, and each theorem ends in sorry. The status is pending. It is not counted as a result and it is not a share-bar segment. The 20 Nov 2026 Riemann Hypothesis archive stays a separate entry.
-- The link-preview image is the poster. It asks "Math is SOLVED?" and then shows 41 statements and 41 sorrys, plus the headline names. The two labels are the pending label and "Riemann Hypothesis · Lean-checked, independently rebuilt". The home page keeps its share bars and the headline "AI math claims: on paper, or in Lean?". The image alt describes the poster and does not say SOLVED.
+- The link-preview image is the poster. It asks "Math is SOLVED?" and then shows 41 statements and 41 sorrys, plus the headline names. The two labels are the pending label and "Riemann Hypothesis · Lean-checked, independently rebuilt · not yet read through". The home page keeps its share bars and the headline "AI math claims: on paper, or in Lean?". The image alt describes the poster and does not say SOLVED.
 - Cookieless visit counts via Cloudflare Web Analytics. The beacon is on every page, and the footer says it sets no cookie.
 - Package version 0.6.4.
 

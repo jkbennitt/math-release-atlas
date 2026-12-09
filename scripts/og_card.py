@@ -58,7 +58,7 @@ HEADLINE = "AI math claims: on paper, or in Lean?"
 CARD_KICKER = "Math is"
 CARD_JOKE = "SOLVED?"
 PENDING_LABEL = "claimed \u00b7 Lean statements public, proofs pending"
-RH_LABEL = "Riemann Hypothesis \u00b7 Lean-checked, independently rebuilt"
+RH_LABEL = "Riemann Hypothesis \u00b7 Lean-checked, independently rebuilt \u00b7 not yet read through"
 INDEPENDENT_CAPTION = "1 claim · no mathematician read-through · atlas did not run Lean"
 INDEPENDENT_ALT = "· no mathematician read-through"
 PANEL_TITLE = "SHARE OF EACH CATALOGUE WITH LEAN FILES"
@@ -735,7 +735,7 @@ def card_alt(catalog: dict[str, Any]) -> str:
     alt = (
         f"{count} Lean statements, each ending in sorry. "
         f"Claimed, proofs pending: {names}. "
-        "Riemann Hypothesis, Lean-checked and independently rebuilt. "
+        "Riemann Hypothesis, Lean-checked and independently rebuilt, not yet read through. "
         "Unofficial."
     )
     _reject_overclaim(alt)
@@ -838,8 +838,9 @@ class _Poster:
         fill: tuple[int, int, int],
         ink: tuple[int, int, int],
         group: str,
+        size: int = 32,
     ) -> None:
-        face = font(SANS, 32)
+        face = font(SANS, size)
         width = text_width(face, text) + 56
         width = max(width, 980)
         if width > PREVIEW_WIDTH - 48:
@@ -901,7 +902,7 @@ def _draw_poster(catalog: dict[str, Any]) -> _Poster:
             card.text(face, name, x, name_y, ink)
         name_y += face.size + 18
     card.pill(PENDING_LABEL, name_y + 8, POSTER_AMBER, POSTER_AMBER_INK, "pending")
-    card.pill(RH_LABEL, name_y + 84, POSTER_MINT, POSTER_MINT_INK, "archive")
+    card.pill(RH_LABEL, name_y + 84, POSTER_MINT, POSTER_MINT_INK, "archive", size=30)
     footer = font(SANS, 18)
     host = card_host()
     card.text(footer, "Unofficial", 56, 596, POSTER_MUTED)

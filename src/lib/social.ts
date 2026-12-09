@@ -437,7 +437,7 @@ export function previewAltFromCatalogue(): string {
   const alt =
     `${watch.lean_files} Lean statements, each ending in sorry. ` +
     `Claimed, proofs pending: ${names}. ` +
-    "Riemann Hypothesis, Lean-checked and independently rebuilt. " +
+    "Riemann Hypothesis, Lean-checked and independently rebuilt, not yet read through. " +
     "Unofficial.";
   rejectClaimWords(alt, "preview alt");
   if (alt.length > SOCIAL_IMAGE_ALT_MAX) {
