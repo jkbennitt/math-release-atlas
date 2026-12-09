@@ -714,6 +714,14 @@ tr[hidden] { display: none; }
 }
 .release > h2 { margin-top: 0; }
 
+.claims-watch {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 1rem 1.15rem 1.15rem;
+  margin: 1.4rem 0 1.6rem;
+}
+.claims-watch h2 { margin-top: 0; }
+
 @media (max-width: 800px) {
   .home-title { margin-bottom: 0.1rem; font-size: 1.45rem; }
   .share { margin-bottom: 0.1rem; }

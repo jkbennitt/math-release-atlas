@@ -1,11 +1,14 @@
 ---
 import Base from "../../layouts/Base.astro";
+import claimsWatch from "../../../data/claims-watch.json";
 import { atlas, formatIso, shortSha } from "../../lib/atlas";
 
 const base = import.meta.env.BASE_URL;
 const record = atlas.independent;
 const commit = record.source.commit;
 const shorter = record.source.also?.[0];
+const headlineFiles = new Set(claimsWatch.headline.flatMap((item) => item.files));
+const otherFiles = claimsWatch.files.filter((file) => !headlineFiles.has(file));
 ---
 
 <Base
@@ -35,6 +38,41 @@ const shorter = record.source.also?.[0];
       </p>
     ) : null}
     <p class="summary-lead">{record.statement}</p>
+    <section class="claims-watch" id="claims-watch">
+      <h2>Claims watch</h2>
+      <p>{claimsWatch.summary}</p>
+      <p class="meta">{claimsWatch.label}</p>
+      <p>
+        Source <a href={claimsWatch.source_url}>statements_only.tar.gz</a>.
+        sha256 <code>{claimsWatch.sha256}</code>.
+        {claimsWatch.lean_files} Lean files.
+        Each file has one theorem, <code>theorem {claimsWatch.theorem} : Statement := {claimsWatch.theorem_ending}</code>.
+        sorry is Lean's placeholder for a missing proof. This atlas did not run Lean.
+      </p>
+      <p>
+        Post <a href={claimsWatch.post_url}>7 Dec 2026</a>.
+      </p>
+      <ul>
+        {claimsWatch.headline.map((item) => (
+          <li>
+            {item.name}. {item.files.map((file, index) => (
+              <>
+                {index > 0 ? ", " : null}
+                <code>{file}</code>
+              </>
+            ))}
+          </li>
+        ))}
+      </ul>
+      <details>
+        <summary>Other files in the same archive</summary>
+        <ul class="gap-list">
+          {otherFiles.map((file) => (
+            <li><code>{file}</code></li>
+          ))}
+        </ul>
+      </details>
+    </section>
     <h2>Receipts</h2>
     {record.receipts.map((item) => (
       <p>

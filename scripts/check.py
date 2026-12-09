@@ -7,6 +7,7 @@ import argparse
 import ast
 import contextlib
 import copy
+import html
 import inspect
 import io
 import json
@@ -27,6 +28,7 @@ import anthropic
 import atlaslib
 import merge
 import og_card
+import og_variants
 import sync
 from alphaproof import (
     ALPHAPROOF_JSON,
@@ -162,6 +164,118 @@ def report_check_counts(
     return failures
 
 
+CLAIMS_WATCH_JSON = ROOT / "data" / "claims-watch.json"
+CLAIMS_WATCH_SHA = "8320c39d8c43ba74d4ba5d3b2e3bb87a6340764d1c2e5d923d3f99f848636796"
+CLAIMS_WATCH_LABEL = "claimed · Lean statements public, proofs pending"
+CLAIMS_WATCH_NAMES = (
+    "abc",
+    "Roth",
+    "Mordell/Faltings",
+    "Vojta",
+    "Zilber–Pink",
+    "ERH",
+    "Artin",
+    "Dedekind",
+)
+
+
+def claims_watch_failures(watch: dict, families: dict) -> list[str]:
+    """The Dec 7 statements stay pending and out of every share bar."""
+    failures: list[str] = []
+    if watch.get("status") != "pending":
+        failures.append("claims watch is not listed as pending")
+    if watch.get("counted_as_result") is not False:
+        failures.append("claims watch is counted as a result")
+    if watch.get("label") != CLAIMS_WATCH_LABEL:
+        failures.append(f"claims watch label drifted: {watch.get('label')}")
+    if watch.get("sha256") != CLAIMS_WATCH_SHA:
+        failures.append("claims watch sha256 drifted")
+    if watch.get("source_url") != "https://alpo.ge/statements_only.tar.gz":
+        failures.append("claims watch source URL drifted")
+    if watch.get("post_url") != "https://x.com/__alpoge__/status/2130080183470411888":
+        failures.append("claims watch post URL drifted")
+    files = watch.get("files")
+    headline = watch.get("headline")
+    if (
+        watch.get("lean_files") != 41
+        or watch.get("sorry_files") != 41
+        or not isinstance(files, list)
+        or len(files) != 41
+        or len(set(files)) != 41
+    ):
+        failures.append("claims watch file count is not 41")
+    if watch.get("theorem") != "statement" or watch.get("theorem_ending") != "sorry":
+        failures.append("claims watch no longer records a sorry theorem")
+    summary = str(watch.get("summary") or "")
+    if "not counted as a result" not in summary or "20 Nov 2026" not in summary:
+        failures.append("claims watch no longer says it is separate and not a result")
+    if atlaslib.claim_word_hits(summary) or atlaslib.scan_overclaims(summary, "claims watch"):
+        failures.append("claims watch summary overclaims")
+    if atlaslib.claim_word_hits(CLAIMS_WATCH_LABEL):
+        failures.append("claims watch label uses a claim word")
+    names = []
+    if isinstance(headline, list):
+        for item in headline:
+            if isinstance(item, dict) and isinstance(item.get("name"), str):
+                names.append(item["name"])
+            item_files = item.get("files") if isinstance(item, dict) else None
+            if not isinstance(item_files, list) or not item_files:
+                failures.append("claims watch headline is missing its Lean files")
+                continue
+            for file_name in item_files:
+                if not isinstance(files, list) or file_name not in files:
+                    failures.append(f"claims watch names a file that is not in the archive: {file_name}")
+    if tuple(names) != CLAIMS_WATCH_NAMES:
+        failures.append(f"claims watch headline drifted: {names}")
+    if families.get("independent", {}).get("counts", {}).get("claims") != 1:
+        failures.append("claims watch changed the independent claim count")
+    if families.get("independent", {}).get("title") != "Riemann Hypothesis, Lean archive":
+        failures.append("claims watch changed the independent title")
+    catalogue = json.dumps(families)
+    if CLAIMS_WATCH_SHA in catalogue or CLAIMS_WATCH_LABEL in catalogue:
+        failures.append("claims watch was copied into the catalogue")
+    source_ids = [item.get("id") for item in (families.get("sources") or {}).get("sources") or []]
+    if "claims-watch" in source_ids:
+        failures.append("claims watch was registered as a share source")
+    for row in og_card.share_rows(families):
+        if row.get("name") in CLAIMS_WATCH_NAMES or CLAIMS_WATCH_LABEL in json.dumps(row):
+            failures.append(f"claims watch was drawn as a share row: {row.get('name')}")
+        for count, _role in row.get("segments") or []:
+            if count == 41:
+                failures.append(f"a share bar counts the 41 pending statements: {row.get('name')}")
+    return failures
+
+
+def claims_watch_page_failures(dist: Path) -> list[str]:
+    """The built Independent page lists the watch, and the home page links to it."""
+    failures: list[str] = []
+    home = dist / "index.html"
+    page = dist / "source" / "independent" / "index.html"
+    if not home.is_file() or not page.is_file():
+        return ["built site is missing the home page or the independent page"]
+    home_html = home.read_text(encoding="utf-8")
+    page_html = page.read_text(encoding="utf-8")
+    if "source/independent/#claims-watch" not in home_html:
+        failures.append("home page does not link to the claims watch")
+    if 'id="claims-watch"' not in page_html:
+        failures.append("independent page is missing the claims watch")
+    text = html.unescape(page_html)
+    for piece in (
+        CLAIMS_WATCH_LABEL,
+        CLAIMS_WATCH_SHA,
+        "https://alpo.ge/statements_only.tar.gz",
+        "https://x.com/__alpoge__/status/2130080183470411888",
+        "not counted as a result",
+        "theorem statement : Statement := sorry",
+    ):
+        if piece not in text:
+            failures.append(f"claims watch page omitted {piece}")
+    for name in CLAIMS_WATCH_NAMES:
+        if name not in text:
+            failures.append(f"claims watch page omitted {name}")
+    return failures
+
+
 def check_source() -> list[str]:
     failures: list[str] = []
     if not UPSTREAM_JSON.is_file() or not FAMILIES_JSON.is_file():
@@ -248,6 +362,10 @@ def check_source() -> list[str]:
     failures.extend(check_upstream_text_is_shown())
     failures.extend(check_authored())
     failures.extend(check_preview_source())
+    if CLAIMS_WATCH_JSON.is_file() and FAMILIES_JSON.is_file():
+        failures.extend(claims_watch_failures(read_json(CLAIMS_WATCH_JSON), read_json(FAMILIES_JSON)))
+    else:
+        failures.append("claims watch data is missing")
     return failures
 
 
@@ -2569,6 +2687,18 @@ Abstract with ABSTRACT-MARKER that must stay out of the summary.
     failures.extend(preview_self_test())
     failures.extend(spacing_self_test())
     failures.extend(lead_and_badge_self_test())
+    failures.extend(og_variants.share_variant_failures(read_json(FAMILIES_JSON)))
+    watch = read_json(CLAIMS_WATCH_JSON)
+    families = read_json(FAMILIES_JSON)
+    failures.extend(claims_watch_failures(watch, families))
+    counted = copy.deepcopy(watch)
+    counted["counted_as_result"] = True
+    if not claims_watch_failures(counted, families):
+        failures.append("a claims-watch entry counted as a result was accepted")
+    settled = copy.deepcopy(watch)
+    settled["status"] = "result"
+    if not claims_watch_failures(settled, families):
+        failures.append("a claims-watch entry with a result status was accepted")
     return failures
 
 
@@ -3077,6 +3207,11 @@ def preview_self_test() -> list[str]:
     notebook_rows = [row for row in share_doc["rows"] if row["name"] == "AlphaEvolve"]
     if len(notebook_rows) != 1 or "checked by notebook" not in notebook_rows[0]["caption"]:
         failures.append(f"AlphaEvolve share caption dropped the notebook label: {share_doc['rows']}")
+    evolve_records = (catalog.get("alphaevolve") or {}).get("counts") or {}
+    evolve_count = evolve_records.get("records") if isinstance(evolve_records, dict) else None
+    evolve_alt = f"AlphaEvolve {evolve_count} constructions"
+    if not isinstance(evolve_count, int) or evolve_alt not in catalogue_alt:
+        failures.append(f"catalogue alt omitted the AlphaEvolve count: {catalogue_alt}")
     legend_labels = [item["label"] for item in share_doc["legend"]]
     expected_legend = [style.label for style in og_card.legend_for(og_card.share_rows(catalog))]
     if legend_labels != expected_legend:
@@ -3985,6 +4120,7 @@ def main() -> int:
             failures.append(detail[-1] if detail else "could not fetch upstream")
     if args.dist:
         failures.extend(check_dist(args.dist))
+        failures.extend(claims_watch_page_failures(args.dist))
     if failures:
         for failure in failures:
             print(f"error: {failure}", file=sys.stderr)
