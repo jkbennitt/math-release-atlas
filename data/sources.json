@@ -222,15 +222,15 @@
       "name": "Formal Papers",
       "org": "Google DeepMind",
       "repo": "https://github.com/google-deepmind/formal-papers",
-      "commit": "2ec1cade71acac44eb9225b9cf351815f18eb60f",
+      "commit": "6fbdced1be1cb1154052f19f5ca64052e32dc819",
       "paper": null,
       "license": "Apache-2.0",
       "sync": "manual pin; daily sync opens a pull request when the hub or a period repository moves",
       "preview": {
-        "fragment": "25022 formalizations of already-published papers from Formal Papers (42 period repositories, 255239 Lean files). Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean.",
+        "fragment": "24807 formalizations of already-published papers from Formal Papers (42 period repositories, 256426 Lean files). Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean.",
         "tiles": [
           {
-            "value": "25022",
+            "value": "24807",
             "label": "formalizations"
           },
           {
@@ -238,18 +238,18 @@
             "label": "period repositories"
           },
           {
-            "value": "255239",
+            "value": "256426",
             "label": "Lean files"
           },
           {
-            "value": "40949",
+            "value": "43521",
             "label": "PaperLib Lean files"
           }
         ],
         "detail": "Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean. The repository says this is not an officially supported Google product.",
         "bindings": [
           {
-            "value": "25022",
+            "value": "24807",
             "path": [
               "formalpapers",
               "counts",
@@ -265,7 +265,7 @@
             ]
           },
           {
-            "value": "255239",
+            "value": "256426",
             "path": [
               "formalpapers",
               "counts",
@@ -273,7 +273,7 @@
             ]
           },
           {
-            "value": "40949",
+            "value": "43521",
             "path": [
               "formalpapers",
               "counts",
