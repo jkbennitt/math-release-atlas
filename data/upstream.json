@@ -16888,176 +16888,176 @@
       "digest": "856d51fd98e0c94dd027847a90cbc44fe38b30e4c7553451ff888f2c9beec334"
     },
     "formal-papers": {
-      "commit": "2ec1cade71acac44eb9225b9cf351815f18eb60f",
-      "digest": "6861f580c7ee485776eb78458fffd558a20309030ce50aabcc61bab7f70ede5f",
+      "commit": "6fbdced1be1cb1154052f19f5ca64052e32dc819",
+      "digest": "4f28a90999b97648f376f6cfed5191e47d33be1c1d9519fb50495658ec75d026",
       "periods": [
         {
           "repo": "formal-papers-2026",
-          "commit": "41c3a8d0187d967746747c0cb5b239bd5424ce8d"
+          "commit": "704d409a167f1834d9c4b31e8c03bba27373ed83"
         },
         {
           "repo": "formal-papers-2025",
-          "commit": "6ef2753ce1aa0af97ab518e696ca3cd9f6a75421"
+          "commit": "c35046c6f54f42487dcdc813a46d326f771723eb"
         },
         {
           "repo": "formal-papers-2024",
-          "commit": "8c34f76dd2f3b34eb1690de3e4c723a8941a48f1"
+          "commit": "ddfd8d4fc6153b3db68d4d48a269a10cba85e6a3"
         },
         {
           "repo": "formal-papers-2023",
-          "commit": "9cd268e857679b5cb9950438f2a23d9132dee7a9"
+          "commit": "07aeb63067d9f2b6e2e31b0f56f66747f4ec7bfc"
         },
         {
           "repo": "formal-papers-2022",
-          "commit": "d343daaa9e0175b64d7e7866e28c54f56cff8470"
+          "commit": "a21e82040a1aeee5094971a08c6eac4fb58fe3d4"
         },
         {
           "repo": "formal-papers-2021",
-          "commit": "16770482645c3814650c1301413608f9ae120c46"
+          "commit": "44d59df0aa601f2129f6a1eab8d44caedfddbccc"
         },
         {
           "repo": "formal-papers-2020",
-          "commit": "836e7da9aa1f9c204f06f32fbd3ddaf62ebe5a42"
+          "commit": "fd59c33d2d81bbcb52241791c1cda550048191c8"
         },
         {
           "repo": "formal-papers-2019",
-          "commit": "233093ccfc78f56ff5f4b5bc43c34b43f297d1b3"
+          "commit": "cf011601557318cf3ef9a23c3e7eb3cb358668ff"
         },
         {
           "repo": "formal-papers-2018",
-          "commit": "e4ec360a2cca9849acaff18b6211ed818dce6e45"
+          "commit": "50bbdd6a664477fda99ab454706c2f2d338da42b"
         },
         {
           "repo": "formal-papers-2017",
-          "commit": "0683f27b32b0f5cb57c2f57d8566653cda687a91"
+          "commit": "292364b00a8467e67e4d4805fbf153d61c333a78"
         },
         {
           "repo": "formal-papers-2016",
-          "commit": "86e212049a9d8af256d1cea962903ae415b52f66"
+          "commit": "9ef2b120c0622563968738cd762f95e476cb960e"
         },
         {
           "repo": "formal-papers-2015",
-          "commit": "f11405880cc937c0656bb73eeb2af13a0a11acce"
+          "commit": "eabf051523dd1c024ff6bdbadbb167b9f8cf26fb"
         },
         {
           "repo": "formal-papers-2014",
-          "commit": "486b3c6058477923ae42771c86134f8a7a0410de"
+          "commit": "4459a6d58ed9e38138d06774379201d283e0b3d4"
         },
         {
           "repo": "formal-papers-2013",
-          "commit": "75d5e89d3d3b37feb1da59346fcfed71114c701d"
+          "commit": "995836181b2b1a21dcf59899da1093e02b303ffd"
         },
         {
           "repo": "formal-papers-2012",
-          "commit": "bb9de96ca10c05c6dd73647eca13d199cf4cb570"
+          "commit": "0715c5785aca644d9dac6bcf8953b57eca1aa8d4"
         },
         {
           "repo": "formal-papers-2011",
-          "commit": "57dc3db1d97b43ad1e107aedaa686b0e334541e4"
+          "commit": "d434bb9af47a6e1ffbe50d8c0d24452acf415b2f"
         },
         {
           "repo": "formal-papers-2010",
-          "commit": "51564705e8e013a69b20f48e616601b783d56412"
+          "commit": "d8b2ba32c2cf65ed057414222d0583532ec26d05"
         },
         {
           "repo": "formal-papers-2009",
-          "commit": "3a9c8002c3967a5cdcd89b3e84edee8fe67dcd26"
+          "commit": "718bb5295683880848fc51030af551ba21656ee4"
         },
         {
           "repo": "formal-papers-2008",
-          "commit": "22f293451d676108fe70be8ab02ebe60d441024e"
+          "commit": "4de6cb4f9628f3ef173903bd3382372c77385549"
         },
         {
           "repo": "formal-papers-2007",
-          "commit": "c3fc6cb0918874592acc1493b93809952aea36b4"
+          "commit": "d18368a88b308bb854b004364d28440d7a7f20a6"
         },
         {
           "repo": "formal-papers-2006",
-          "commit": "156c85db4f7051091ee78f02ad23bcf4b8cdd504"
+          "commit": "8fada2670eefc8c4c1d860f21dad3df4795251e7"
         },
         {
           "repo": "formal-papers-2005",
-          "commit": "7b98380783cbec26da176ca95e66f52f4065b796"
+          "commit": "f29d6b2cac48ec88ea3fc99f10394425d8010a63"
         },
         {
           "repo": "formal-papers-2004",
-          "commit": "c79c569bbc96c1c8c865d10448153b2eb6c2d4bb"
+          "commit": "af8e4afe19ab9c63211c52f52732252d1bc11313"
         },
         {
           "repo": "formal-papers-2003",
-          "commit": "c2841de89e11d7e37ff2eec14ad2e8397e5d7e70"
+          "commit": "7bcdaf1cc530ad4bc43bc917ba3a008f16ea1382"
         },
         {
           "repo": "formal-papers-2002",
-          "commit": "330f9da335c602aa8d405329218a32297d659bfd"
+          "commit": "ba054297fb6bebe8c5322423be698c2b12edc2dc"
         },
         {
           "repo": "formal-papers-2001",
-          "commit": "6370156a739ed09736beb17c36e7404d7cdad39f"
+          "commit": "35b5a8a219288e2ee9d322666b20365abbdd7a33"
         },
         {
           "repo": "formal-papers-2000",
-          "commit": "bf31da00073de38df39bb57ef7503d84e13124cd"
+          "commit": "c6f48b9b4655c8190836c078a44d0162e9e69ec1"
         },
         {
           "repo": "formal-papers-1990s",
-          "commit": "cc99db48c8402cd3d2e4f8e8b7efba837d5dab81"
+          "commit": "d3dbe92ab36636a8a624802064d32786572bc00b"
         },
         {
           "repo": "formal-papers-1980s",
-          "commit": "d38d522945de2d62d53585dc44b4f6f2976b9c95"
+          "commit": "31b568c55ceea0eb666bd563cb1c7697a342f4d3"
         },
         {
           "repo": "formal-papers-1970s",
-          "commit": "640173bfe124f8ce6b0a716c3c02bd80e28f110c"
+          "commit": "b08b202955b37b9bc69d9d378e16092588f5ee13"
         },
         {
           "repo": "formal-papers-1960s",
-          "commit": "71ff313c3904c8fd4bb1ab74263c9f8735af4a0a"
+          "commit": "5b77d0782cf2d821187a18df12406c0d87c86119"
         },
         {
           "repo": "formal-papers-1950s",
-          "commit": "af772a0f9db51cef72ed2353671f9b4ff45167ad"
+          "commit": "866d8fcc0d9bcd6581f7249d50f4b572bf238610"
         },
         {
           "repo": "formal-papers-1940s",
-          "commit": "4c629031561efb545b5668ba5663f1da27b030e1"
+          "commit": "49ac85bc240a354cec0f83f955f72a6c9ba3cc3f"
         },
         {
           "repo": "formal-papers-1930s",
-          "commit": "bc0b757bee5ace740f521641b3825d559efeaefd"
+          "commit": "14082123cc22d8173839ab330b04a7ac669f0328"
         },
         {
           "repo": "formal-papers-1920s",
-          "commit": "d2be8f871f2397a21924b7843b9bcc3aa988052c"
+          "commit": "df2869fe54dcad3809b834e2366957f69657fcb4"
         },
         {
           "repo": "formal-papers-1910s",
-          "commit": "4ece1f8d0774f89e890255c9fb35899fb0f97e08"
+          "commit": "ffd31916f0f9114289cdf3c207a9c66331a7dbfb"
         },
         {
           "repo": "formal-papers-1900s",
-          "commit": "29b8066bf369c7165d6a63e8766df1780a225ced"
+          "commit": "5f598859e1769dfa683673e217d44e6ec1cbb070"
         },
         {
           "repo": "formal-papers-1800s",
-          "commit": "d139ab7dec1402f787ee756f42f5fd160bf2821f"
+          "commit": "ac90513ca7b645f8adf28ddb04efa8bd86c5b94d"
         },
         {
           "repo": "formal-papers-1700s",
-          "commit": "8633ae193d8596839c546db2c7aeda24b34d6c1e"
+          "commit": "27666b75f0873804d57a5730c147713b0c863e64"
         },
         {
           "repo": "formal-papers-1600s",
-          "commit": "975a5188d7c73d403da3d5a9e445a6cf542f8822"
+          "commit": "6b9a3212b00306b8dc7ec2b0d0de5fe36596cbb9"
         },
         {
           "repo": "formal-papers-1500s",
-          "commit": "b004af66fe3741a066cb68063f1f77d6283a46f1"
+          "commit": "07d6c5d0c8bf1853c591b5f551d88ad532985a7f"
         },
         {
           "repo": "formal-papers-pre1500",
-          "commit": "70c4fe221e5936c65c13b730ff1c67ae245c5d7b"
+          "commit": "ca3dc62855a472ca636118e632858006e44aab64"
         }
       ]
     },
