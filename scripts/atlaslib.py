@@ -1704,7 +1704,7 @@ def check_home_row_counts(index_html: str, catalog: dict[str, Any]) -> list[str]
     independent_rows = independent_counts.get("table_rows")
     if formal_rows != 1:
         failures.append(f"formal-papers table_rows is {formal_rows}")
-    if independent_rows != 1 or independent_counts.get("claims") != independent_rows:
+    if independent_rows != 2 or independent_counts.get("claims") != independent_rows:
         failures.append(f"independent table_rows is {independent_rows}")
     expected = {
         "openai-math": catalog["counts"]["families"],
@@ -1778,6 +1778,15 @@ def check_direct_links(index_html: str, catalog: dict[str, Any]) -> list[str]:
     else:
         rows.append(("ind-independent", [independent_href]))
         commits["ind-independent"] = independent_commit
+    aac = independent.get("aac") or {}
+    aac_source = aac.get("source") or {}
+    aac_commit = str(aac_source.get("commit", ""))
+    aac_href = str(aac.get("readme_url") or "")
+    if not aac_commit or not aac_href:
+        failures.append("home catalogue is missing the independent AAC entry")
+    else:
+        rows.append(("ind-aac", [aac_href]))
+        commits["ind-aac"] = aac_commit
     for release in catalog["anthropic"]["releases"]:
         element_id = f"an-{release['id']}"
         rows.append((element_id, anthropic_direct_hrefs(release)))
@@ -2312,6 +2321,8 @@ _PIN_FIELDS = {
 _INDEPENDENT_REPOS = (
     "leanprover-community/riemann-hypothesis",
     "lsernau/grh-lean",
+    "AndrewVSutherland/alpoge-anon-claude",
+    "lsernau/abc-lean",
 )
 
 
@@ -2381,9 +2392,9 @@ def _require_formalpapers_periods(periods: Any) -> None:
 
 
 def _require_independent_repos(repos: Any, commit: str) -> None:
-    """Both GitHub sources are named, in order, and the first commit is the row pin."""
+    """The four GitHub sources are named, in order, and the first commit is the RH pin."""
     if not isinstance(repos, list) or len(repos) != len(_INDEPENDENT_REPOS):
-        raise AtlasError("independent pin does not name both repositories")
+        raise AtlasError("independent pin does not name four repositories")
     seen: set[str] = set()
     for item, expected in zip(repos, _INDEPENDENT_REPOS):
         if not isinstance(item, dict) or set(item) != {"repo", "commit"}:
@@ -2397,7 +2408,8 @@ def _require_independent_repos(repos: Any, commit: str) -> None:
         seen.add(repo)
     if repos[0]["commit"] != commit:
         raise AtlasError("independent pin commit is not the community repository commit")
-    if repos[0]["commit"] == repos[1]["commit"]:
+    commits = [item["commit"] for item in repos]
+    if len(set(commits)) != len(commits):
         raise AtlasError("independent pin repeats a commit")
 
 
@@ -4103,7 +4115,7 @@ def preview_disagreements(catalog: dict[str, Any]) -> list[str]:
             failures.append("alt text includes a gap status")
         failures.extend(scan_overclaims(alt, "alt text"))
         failures.extend(claim_word_failures(alt, "alt text"))
-        if "Lean statements, each ending in sorry" not in alt:
+        if "Lean statements from the 7 Dec archive" not in alt or "written arguments not released" not in alt:
             failures.append("alt text does not describe the poster")
         if "SOLVED" in alt:
             failures.append("alt text repeats the headline joke")
@@ -4143,8 +4155,8 @@ def preview_disagreements(catalog: dict[str, Any]) -> list[str]:
     drawn_text = "\n".join(drawn)
     if drawn_text.count("SOLVED?") != 1:
         failures.append("preview card does not ask its question once")
-    if "Lean statements public, proofs pending" not in drawn_text:
-        failures.append("preview card omits the pending label")
+    if "written arguments not released" not in drawn_text:
+        failures.append("preview card omits the unreleased-arguments label")
     if "Riemann Hypothesis" not in drawn_text or "independently rebuilt" not in drawn_text:
         failures.append("preview card omits the Riemann Hypothesis label")
     if "Fermat" in drawn_text and "formalization" not in drawn_text:

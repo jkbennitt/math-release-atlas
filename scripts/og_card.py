@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw the link-preview card, and the home-page share rows.
 
-The image is the poster: one headline, the pending statements, and the
+The image is the poster: one headline, the 7 Dec statements, and the
 Riemann Hypothesis archive. The home page still draws one share bar per
 registered source. A source that matches none of those shapes stops the
 build. The alt text is card_alt().
@@ -57,9 +57,9 @@ HEADLINE = "AI math claims: on paper, or in Lean?"
 # The home page keeps this question. The preview image uses the poster below.
 CARD_KICKER = "Math is"
 CARD_JOKE = "SOLVED?"
-PENDING_LABEL = "claimed \u00b7 Lean statements public, proofs pending"
+WATCH_LABEL = "Lean-checked independently \u00b7 written arguments not released"
 RH_LABEL = "Riemann Hypothesis \u00b7 Lean-checked, independently rebuilt \u00b7 not yet read through"
-INDEPENDENT_CAPTION = "1 claim · no mathematician read-through · atlas did not run Lean"
+INDEPENDENT_CAPTION = "2 claims · no mathematician read-through · atlas did not run Lean"
 INDEPENDENT_ALT = "· no mathematician read-through"
 PANEL_TITLE = "SHARE OF EACH CATALOGUE WITH LEAN FILES"
 UNAFFILIATED = "Unofficial · not affiliated with any lab"
@@ -634,8 +634,8 @@ def _library_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
 def _claim_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
     counts = block.get("counts") if isinstance(block.get("counts"), dict) else {}
     claims = counts.get("claims")
-    if not isinstance(claims, int) or claims != 1:
-        raise SystemExit(f"{name} has no single Lean-checked claim")
+    if not isinstance(claims, int) or claims != 2:
+        raise SystemExit(f"{name} does not have two Lean-checked claims")
     if counts.get("lean_checked") != claims or counts.get("table_rows") != claims:
         raise SystemExit(f"{name} claim count does not match its home row")
     badge = str(block.get("badge") or "")
@@ -645,11 +645,11 @@ def _claim_row(name: str, org: str, block: dict[str, Any]) -> dict[str, Any]:
     return {
         "name": name,
         "org": org,
-        "unit": "1 claim",
+        "unit": "2 claims",
         "percent": "",
         "caption": INDEPENDENT_CAPTION,
         "short_caption": INDEPENDENT_CAPTION,
-        "clause": f"1 {name} claim",
+        "clause": f"2 {name} claims",
         "alt": INDEPENDENT_ALT,
         "segments": [],
     }
@@ -733,8 +733,8 @@ def card_alt(catalog: dict[str, Any]) -> str:
     count = int(watch["lean_files"])
     names = ", ".join(poster_names(watch))
     alt = (
-        f"{count} Lean statements, each ending in sorry. "
-        f"Claimed, proofs pending: {names}. "
+        f"{count} Lean statements from the 7 Dec archive. "
+        f"Lean-checked independently rebuilt; written arguments not released: {names}. "
         "Riemann Hypothesis, Lean-checked and independently rebuilt, not yet read through. "
         "Unofficial."
     )
@@ -892,7 +892,7 @@ def _draw_poster(catalog: dict[str, Any]) -> _Poster:
     card.text(font(SANS, 34), CARD_KICKER, 56, 24, POSTER_WHITE)
     joke = font(SERIF_BOLD, 118)
     card.text(joke, CARD_JOKE, 56, 68, POSTER_YELLOW)
-    tagline = f"{count} statements. {count} sorrys."
+    tagline = f"{count} statements. Lean-checked."
     card.text(font(SERIF_BOLD, 42), tagline, 56, 168, POSTER_WHITE)
     face, rows = _name_rows(names)
     name_y = 220
@@ -901,7 +901,7 @@ def _draw_poster(catalog: dict[str, Any]) -> _Poster:
             ink = POSTER_YELLOW if (row_index + name_index) % 2 == 0 else POSTER_WHITE
             card.text(face, name, x, name_y, ink)
         name_y += face.size + 18
-    card.pill(PENDING_LABEL, name_y + 8, POSTER_AMBER, POSTER_AMBER_INK, "pending")
+    card.pill(WATCH_LABEL, name_y + 8, POSTER_AMBER, POSTER_AMBER_INK, "pending")
     card.pill(RH_LABEL, name_y + 84, POSTER_MINT, POSTER_MINT_INK, "archive", size=30)
     footer = font(SANS, 18)
     host = card_host()

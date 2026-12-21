@@ -401,6 +401,42 @@ export interface IndependentRepo {
   role: string;
 }
 
+export interface IndependentAac {
+  id: "aac";
+  badge: string;
+  title: string;
+  statement: string;
+  check_wording: string;
+  license_note: string;
+  commit_date: string;
+  commit_subject: string;
+  readme_url: string;
+  source: {
+    repo: string;
+    commit: string;
+    license: string;
+    also: { label: string; repo: string; commit: string }[];
+  };
+  counts: {
+    statements: number;
+    checks: number;
+    kernels: number;
+    replays: number;
+    modules: number;
+    lines: number;
+    theorems: number;
+    proof_files: number;
+    projects: number;
+    abc_theorems: number;
+    abc_modules: number;
+    abc_lines: number;
+    bridged_published: number;
+    partial_published: number;
+  };
+  repos: IndependentRepo[];
+  receipts: IndependentReceipt[];
+}
+
 export interface IndependentData {
   catalogue_shape: "independent-claim";
   source: SourceInfo;
@@ -423,6 +459,7 @@ export interface IndependentData {
   };
   repos: IndependentRepo[];
   receipts: IndependentReceipt[];
+  aac: IndependentAac;
 }
 
 export interface AtlasData {

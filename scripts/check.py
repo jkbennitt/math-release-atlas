@@ -40,7 +40,14 @@ from alphaproof import (
 from alphaevolve import ALPHAEVOLVE_JSON, assert_alphaevolve, verify_recorded_alphaevolve
 import formalpapers
 from formalpapers import FORMALPAPERS_JSON, assert_formalpapers, verify_recorded_formalpapers
-from independent import INDEPENDENT_JSON, assert_independent, verify_recorded_independent
+from independent import (
+    AAC_COMMIT,
+    ABC_COMMIT,
+    INDEPENDENT_JSON,
+    assert_independent,
+    snapshot_digest as independent_snapshot_digest,
+    verify_recorded_independent,
+)
 from anthropic import (
     ANTHROPIC_JSON,
     assert_anthropic,
@@ -166,7 +173,7 @@ def report_check_counts(
 
 CLAIMS_WATCH_JSON = ROOT / "data" / "claims-watch.json"
 CLAIMS_WATCH_SHA = "8320c39d8c43ba74d4ba5d3b2e3bb87a6340764d1c2e5d923d3f99f848636796"
-CLAIMS_WATCH_LABEL = "claimed · Lean statements public, proofs pending"
+CLAIMS_WATCH_LABEL = "Lean-checked independently · written arguments not released"
 CLAIMS_WATCH_NAMES = (
     "abc",
     "Roth",
@@ -180,10 +187,10 @@ CLAIMS_WATCH_NAMES = (
 
 
 def claims_watch_failures(watch: dict, families: dict) -> list[str]:
-    """The Dec 7 statements stay pending and out of every share bar."""
+    """The Dec 7 statements stay out of every share bar and are not double-counted."""
     failures: list[str] = []
-    if watch.get("status") != "pending":
-        failures.append("claims watch is not listed as pending")
+    if watch.get("status") != "lean-checked":
+        failures.append("claims watch is not listed as Lean-checked")
     if watch.get("counted_as_result") is not False:
         failures.append("claims watch is counted as a result")
     if watch.get("label") != CLAIMS_WATCH_LABEL:
@@ -207,8 +214,12 @@ def claims_watch_failures(watch: dict, families: dict) -> list[str]:
     if watch.get("theorem") != "statement" or watch.get("theorem_ending") != "sorry":
         failures.append("claims watch no longer records a sorry theorem")
     summary = str(watch.get("summary") or "")
-    if "not counted as a result" not in summary or "20 Nov 2026" not in summary:
+    if "not counted as a separate result" not in summary or "20 Nov 2026" not in summary:
         failures.append("claims watch no longer says it is separate and not a result")
+    if "independently checked" not in summary or "Written arguments have not been released" not in summary:
+        failures.append("claims watch no longer records the Lean-checked entry and the unreleased arguments")
+    if "Alpöge–Anonymous–Claude" not in summary:
+        failures.append("claims watch no longer names the Independent AAC entry")
     if atlaslib.claim_word_hits(summary) or atlaslib.scan_overclaims(summary, "claims watch"):
         failures.append("claims watch summary overclaims")
     if atlaslib.claim_word_hits(CLAIMS_WATCH_LABEL):
@@ -227,10 +238,12 @@ def claims_watch_failures(watch: dict, families: dict) -> list[str]:
                     failures.append(f"claims watch names a file that is not in the archive: {file_name}")
     if tuple(names) != CLAIMS_WATCH_NAMES:
         failures.append(f"claims watch headline drifted: {names}")
-    if families.get("independent", {}).get("counts", {}).get("claims") != 1:
+    if families.get("independent", {}).get("counts", {}).get("claims") != 2:
         failures.append("claims watch changed the independent claim count")
     if families.get("independent", {}).get("title") != "Riemann Hypothesis, Lean archive":
         failures.append("claims watch changed the independent title")
+    if families.get("independent", {}).get("aac", {}).get("title") != "Alpöge–Anonymous–Claude, Lean archive":
+        failures.append("claims watch changed the independent AAC title")
     catalogue = json.dumps(families)
     if CLAIMS_WATCH_SHA in catalogue or CLAIMS_WATCH_LABEL in catalogue:
         failures.append("claims watch was copied into the catalogue")
@@ -285,7 +298,8 @@ def claims_watch_page_failures(dist: Path) -> list[str]:
         CLAIMS_WATCH_SHA,
         "https://alpo.ge/statements_only.tar.gz",
         "https://x.com/__alpoge__/status/2130080183470411888",
-        "not counted as a result",
+        "not counted as a separate result",
+        "Written arguments have not been released",
         "theorem statement : Statement := sorry",
     ):
         if piece not in text:
@@ -293,6 +307,113 @@ def claims_watch_page_failures(dist: Path) -> list[str]:
     for name in CLAIMS_WATCH_NAMES:
         if name not in text:
             failures.append(f"claims watch page omitted {name}")
+    failures.extend(aac_page_failures(page_html, home_html))
+    return failures
+
+
+AAC_PAGE_PHRASES = (
+    AAC_COMMIT,
+    ABC_COMMIT,
+    "Written arguments have not been released.",
+    "Full human read-through, peer review, and mathematical acceptance have not occurred.",
+    "agreement with the textbook definitions is not established in Lean.",
+    "This atlas did not run Lean.",
+    "Alpöge–Anonymous–Claude, Lean archive",
+    "36 of the 41 published statements",
+    "5 published statements are only partly covered",
+)
+
+
+def aac_page_failures(page_html: str, home_html: str) -> list[str]:
+    """The Independent page and the home table keep the AAC entry and its caveats."""
+    failures: list[str] = []
+    page_text = html.unescape(page_html)
+    home_text = html.unescape(home_html)
+    if 'id="aac"' not in page_html:
+        failures.append("independent page is missing the Alpöge–Anonymous–Claude entry")
+    if "not yet read throughMachine" in page_text or "not yet read throughMachine" in home_text:
+        failures.append("independent status line joins the caveat to the next sentence")
+    for phrase in AAC_PAGE_PHRASES:
+        if phrase not in page_text:
+            failures.append(f"independent page omitted {phrase}")
+    if "Riemann Hypothesis archive receipts" not in page_text or "Mathlib's Riemann Hypothesis" not in page_text:
+        failures.append("independent page dropped the Riemann Hypothesis archive")
+    if "no mathematician has read it through" not in page_text:
+        failures.append("independent page dropped the Riemann Hypothesis read-through caveat")
+    if 'id="ind-aac"' not in home_html:
+        failures.append("home page is missing the Alpöge–Anonymous–Claude row")
+    if "Alpöge–Anonymous–Claude, Lean archive" not in home_text:
+        failures.append("home page omitted the Alpöge–Anonymous–Claude title")
+    if "Riemann Hypothesis, Lean archive" not in home_text:
+        failures.append("home page dropped the Riemann Hypothesis archive")
+    return failures
+
+
+def aac_self_test() -> list[str]:
+    """A drifted AAC pin, a dropped caveat, or an overclaim is rejected."""
+    failures: list[str] = []
+    payload = read_json(INDEPENDENT_JSON)
+    try:
+        assert_independent(payload)
+    except atlaslib.AtlasError as exc:
+        failures.append(f"the recorded independent snapshot was rejected: {exc}")
+        return failures
+    drifted = copy.deepcopy(payload)
+    drifted["aac"]["source"]["commit"] = "a" * 40
+    drifted["snapshot_digest"] = independent_snapshot_digest(drifted)
+    try:
+        assert_independent(drifted, enforce_pin=False)
+    except atlaslib.AtlasError:
+        pass
+    else:
+        failures.append("a drifted AAC commit was accepted")
+    dropped = copy.deepcopy(payload)
+    dropped["aac"]["statement"] = dropped["aac"]["statement"].replace(
+        "Written arguments have not been released. ",
+        "",
+    )
+    dropped["snapshot_digest"] = independent_snapshot_digest(dropped)
+    try:
+        assert_independent(dropped, enforce_pin=False)
+    except atlaslib.AtlasError:
+        pass
+    else:
+        failures.append("an AAC statement without the unreleased-arguments caveat was accepted")
+    overclaim = copy.deepcopy(payload)
+    overclaim["aac"]["statement"] = (
+        overclaim["aac"]["statement"] + " The abc conjecture is proved."
+    )
+    overclaim["snapshot_digest"] = independent_snapshot_digest(overclaim)
+    try:
+        assert_independent(overclaim, enforce_pin=False)
+    except atlaslib.AtlasError:
+        pass
+    else:
+        failures.append("an AAC overclaim was accepted")
+    rh = copy.deepcopy(payload)
+    rh["statement"] = rh["statement"].replace(
+        "The shorter-rewrite README says no mathematician has read it through. ",
+        "",
+    )
+    rh["snapshot_digest"] = independent_snapshot_digest(rh)
+    try:
+        assert_independent(rh, enforce_pin=False)
+    except atlaslib.AtlasError:
+        pass
+    else:
+        failures.append("an RH statement without the read-through caveat was accepted")
+    page = (
+        '<section id="aac"></section>'
+        "<p>Riemann Hypothesis archive receipts. Mathlib's Riemann Hypothesis. no mathematician has read it through.</p>"
+        "<p>not yet read through Machine checks</p>"
+    )
+    home = '<tr id="ind-aac"></tr><p>Alpöge–Anonymous–Claude, Lean archive</p><p>Riemann Hypothesis, Lean archive</p>'
+    missing = aac_page_failures("<p>no entry</p>", "<p>no row</p>")
+    if not missing:
+        failures.append("an independent page without the AAC entry was accepted")
+    glued = aac_page_failures(page.replace("not yet read through Machine", "not yet read throughMachine"), home)
+    if not any("joins the caveat" in item for item in glued):
+        failures.append(f"a glued independent status line was accepted: {glued}")
     return failures
 
 
@@ -343,6 +464,14 @@ def check_source() -> list[str]:
         assert_independent(independent_payload, pins)
         if independent_payload["source"]["commit"] != pins["independent"]["commit"]:
             raise AtlasError("independent checks did not run for the pin in upstream.json")
+        pinned_repos = [(item["repo"], item["commit"]) for item in pins["independent"]["repos"]]
+        recorded_repos = [(item["repo"], item["commit"]) for item in independent_payload["repos"]]
+        if pinned_repos != recorded_repos:
+            raise AtlasError("independent repo pins do not match the snapshot")
+        if independent_payload.get("aac", {}).get("source", {}).get("commit") != AAC_COMMIT:
+            raise AtlasError("independent AAC checks did not run for the pinned readable edition")
+        if (independent_payload.get("aac", {}).get("source", {}).get("also") or [{}])[0].get("commit") != ABC_COMMIT:
+            raise AtlasError("independent AAC checks did not run for the pinned abc-lean rewrite")
         assert_cross_source(
             upstream["upstream"]["commit"],
             alphaproof_payload["source"]["commit"],
@@ -2803,6 +2932,7 @@ Abstract with ABSTRACT-MARKER that must stay out of the summary.
     failures.extend(spacing_self_test())
     failures.extend(lead_and_badge_self_test())
     failures.extend(og_card.poster_self_test())
+    failures.extend(aac_self_test())
     watch = read_json(CLAIMS_WATCH_JSON)
     families = read_json(FAMILIES_JSON)
     failures.extend(claims_watch_failures(watch, families))
@@ -3191,8 +3321,8 @@ def preview_self_test() -> list[str]:
     watch = read_json(CLAIMS_WATCH_JSON)
     poster_names = ", ".join(str(item["name"]).replace("\u2013", "-") for item in watch["headline"])
     expected_alt = (
-        f"{watch['lean_files']} Lean statements, each ending in sorry. "
-        f"Claimed, proofs pending: {poster_names}. "
+        f"{watch['lean_files']} Lean statements from the 7 Dec archive. "
+        f"Lean-checked independently rebuilt; written arguments not released: {poster_names}. "
         "Riemann Hypothesis, Lean-checked and independently rebuilt, not yet read through. "
         "Unofficial."
     )
@@ -3293,8 +3423,8 @@ def preview_self_test() -> list[str]:
     poster_pieces = (
         og_card.CARD_KICKER,
         og_card.CARD_JOKE,
-        f"{watch['lean_files']} statements. {watch['lean_files']} sorrys.",
-        og_card.PENDING_LABEL,
+        f"{watch['lean_files']} statements. Lean-checked.",
+        og_card.WATCH_LABEL,
         og_card.RH_LABEL,
         "Unofficial",
         og_card.card_host(),

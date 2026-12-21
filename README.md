@@ -8,11 +8,16 @@ github.com/google-deepmind/alphaevolve. Another is the AI formalizations of
 already-published papers in github.com/google-deepmind/formal-papers, built
 on PaperLib. Some of those results depend on tagged megatheorem axioms, which
 are assumptions. The repository says this is not an officially supported
-Google product. Another is one Lean-checked claim, independently rebuilt,
-recorded from the pinned community repository and the pinned shorter rewrite.
-The headline type named on the cited page is Mathlib's Riemann Hypothesis.
-The shorter-rewrite README says no mathematician has read it through.
-This atlas did not run Lean. The Anthropic repositories are
+Google product. Another is two Lean-checked claims, independently rebuilt.
+The first is recorded from the pinned community repository and the pinned
+shorter rewrite. The headline type named on the cited page is Mathlib's
+Riemann Hypothesis. The shorter-rewrite README says no mathematician has
+read it through. The second is the Alpöge–Anonymous–Claude statements
+archive, recorded from Sutherland's readable edition and from Luke Sernau's
+abc-lean rewrite. Written arguments have not been released. Full human
+read-through, peer review, and mathematical acceptance have not occurred.
+The abc-lean README says agreement with the textbook definitions is not
+established in Lean. This atlas did not run Lean. The Anthropic repositories are
 github.com/anthropics/formal-math, github.com/anthropics/fermats-last-theorem,
 and github.com/anthropics/FlashProve.
 Not affiliated with OpenAI, Google DeepMind, or Anthropic.
@@ -50,8 +55,8 @@ Twitter Card tags, plus a canonical URL. Every URL is absolute and includes
 `scripts/og_card.py`, which reads the catalogue in `data/families.json`
 and writes `public/og.png` at 1200×630. Astro copies that file into `dist/`.
 The preview image is a poster. It asks "Math is SOLVED?" and then shows the
-claims-watch counts and the headline names. The two labels are the pending
-label and "Riemann Hypothesis · Lean-checked, independently rebuilt · not yet read through". The image footer
+claims-watch counts and the headline names. The two labels are the
+Lean-checked unreleased-arguments label and "Riemann Hypothesis · Lean-checked, independently rebuilt · not yet read through". The image footer
 is "Unofficial" and the site host. The image alt describes that poster, does
 not say SOLVED, and stays within 420 characters. The home page still draws
 the share bars under the headline "AI math claims: on paper, or in Lean?".
@@ -326,10 +331,11 @@ While that commit is the pinned one, the build requires the `maths/` directory s
 the title map, a notebook named in the README for each of those directories, the omega notebook,
 and the two notebooks under `matmul_tensor_decompositions/`. A `.lean` file in that tree fails the build.
 At this pin the snapshot has 18 records, 15 maths problems, 19 notebooks, and 0 Lean files.
-`data/independent.json` names the community commit and the shorter-rewrite commit.
-Guard re-reads both READMEs at those commits and requires the markers in
+`data/independent.json` names the community commit, the shorter-rewrite commit,
+the Alpöge–Anonymous–Claude readable-edition commit, and the abc-lean commit.
+Guard re-reads four READMEs at those commits and requires the markers in
 `scripts/independent.py`. The daily sync keeps this pin. It does not advance
-it when either default branch moves. The home row count is 1.
+it when a default branch moves. The home row count is 2.
 `families.json` must be the merge of the OpenAI snapshot, the curated notes,
 the AlphaProof snapshot, the AlphaEvolve snapshot, the Formal Papers snapshot,
 the independent snapshot, and the Anthropic snapshot.

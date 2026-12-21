@@ -291,20 +291,30 @@
       "commit": "b3c3d1a99bfeed2c18c66dc77df73c8466af8b97",
       "paper": null,
       "license": "Apache-2.0",
-      "sync": "pinned commits; Guard re-reads both READMEs; daily sync keeps this pin",
+      "sync": "pinned commits; Guard re-reads four READMEs; daily sync keeps this pin",
       "also": [
         {
           "label": "Shorter rewrite",
           "repo": "https://github.com/lsernau/grh-lean",
           "commit": "72fead102f663d5c7a407964a13dc0cf9d977207"
+        },
+        {
+          "label": "Alpöge–Anonymous–Claude readable edition",
+          "repo": "https://github.com/AndrewVSutherland/alpoge-anon-claude",
+          "commit": "d4095ece07abc1a29b3b774a14932f72dc158b13"
+        },
+        {
+          "label": "abc-lean rewrite",
+          "repo": "https://github.com/lsernau/abc-lean",
+          "commit": "6b1a33c1a32933e35fb9584b09ac00f74f4eea16"
         }
       ],
       "preview": {
-        "fragment": "1 Independent Lean-checked claim, 175187 modules",
+        "fragment": "2 Independent Lean-checked claims, 175187 modules",
         "tiles": [
           {
-            "value": "1",
-            "label": "Lean-checked claim"
+            "value": "2",
+            "label": "Lean-checked claims"
           },
           {
             "value": "175187",
@@ -318,7 +328,7 @@
         "detail": "17374215 archive lines",
         "bindings": [
           {
-            "value": "1",
+            "value": "2",
             "path": [
               "independent",
               "counts",

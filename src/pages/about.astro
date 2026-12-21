@@ -161,10 +161,14 @@ const commit = atlas.upstream.commit;
 
     <h2>Independent</h2>
     <p>
-      Independent is a curated source, next to the laboratory catalogues. The row is one
-      Lean-checked claim, independently rebuilt. {atlas.independent.statement}
+      Independent is a curated source, next to the laboratory catalogues. The rows are
+      Lean-checked claims, independently rebuilt. {atlas.independent.title}. {atlas.independent.statement}
       {" "}
       {atlas.independent.license_note}
+      {" "}
+      {atlas.independent.aac.title}. {atlas.independent.aac.statement}
+      {" "}
+      {atlas.independent.aac.license_note}
     </p>
     <p>
       <a href={`${base}source/independent/`}>Independent source page</a>
