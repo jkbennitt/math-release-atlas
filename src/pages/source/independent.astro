@@ -5,15 +5,18 @@ import { atlas, formatIso, shortSha } from "../../lib/atlas";
 
 const base = import.meta.env.BASE_URL;
 const record = atlas.independent;
+const aac = record.aac;
 const commit = record.source.commit;
 const shorter = record.source.also?.[0];
+const aacCommit = aac.source.commit;
+const abc = aac.source.also?.[0];
 const headlineFiles = new Set(claimsWatch.headline.flatMap((item) => item.files));
 const otherFiles = claimsWatch.files.filter((file) => !headlineFiles.has(file));
 ---
 
 <Base
   title="Independent · Math Release Atlas"
-  description="Lean-checked claim, independently rebuilt. Receipts from the pinned repositories and the cited checks. This atlas did not run Lean."
+  description="Lean-checked claims, independently rebuilt. Receipts from the pinned repositories and the cited checks. This atlas did not run Lean."
 >
   <article class="prose source-page">
     <p class="meta"><a href={`${base}source/`}>All sources</a></p>
@@ -21,6 +24,7 @@ const otherFiles = claimsWatch.files.filter((file) => !headlineFiles.has(file));
     <p class="status-line">
       <span class="badge lean-checked">{record.badge}</span>
       <span class="meta"> · not yet read through</span>
+      {" "}
       <span>{record.check_wording}</span>
     </p>
     <p>
@@ -38,16 +42,55 @@ const otherFiles = claimsWatch.files.filter((file) => !headlineFiles.has(file));
       </p>
     ) : null}
     <p class="summary-lead">{record.statement}</p>
+    <h2>Riemann Hypothesis archive receipts</h2>
+    {record.receipts.map((item) => (
+      <p>
+        {item.note}{" "}
+        <a href={item.url}>{item.label}</a>.
+      </p>
+    ))}
+    <section class="aac-entry" id="aac">
+      <h2>{aac.title}</h2>
+      <p class="status-line">
+        <span class="badge lean-checked">{aac.badge}</span>
+        <span class="meta"> · not yet read through</span>
+        {" "}
+        <span>{aac.check_wording}</span>
+      </p>
+      <p>
+        Repository <a href={aac.source.repo}>{aac.source.repo}</a>.
+        Commit <a href={`${aac.source.repo}/commit/${aacCommit}`}><code>{aacCommit}</code></a>{" "}
+        ({shortSha(aacCommit)}), committed {formatIso(aac.commit_date)}, message “{aac.commit_subject}”.
+        License: {aac.source.license}. {aac.license_note}
+      </p>
+      {abc ? (
+        <p>
+          {abc.label}. Repository <a href={abc.repo}>{abc.repo}</a>.
+          Commit <a href={`${abc.repo}/commit/${abc.commit}`}><code>{abc.commit}</code></a>{" "}
+          ({shortSha(abc.commit)}).
+        </p>
+      ) : null}
+      <p class="summary-lead">{aac.statement}</p>
+      <h3>Alpöge–Anonymous–Claude receipts</h3>
+      {aac.receipts.map((item) => (
+        <p>
+          {item.note}{" "}
+          <a href={item.url}>{item.label}</a>.
+        </p>
+      ))}
+    </section>
     <section class="claims-watch" id="claims-watch">
       <h2>Claims watch</h2>
       <p>{claimsWatch.summary}</p>
       <p class="meta">{claimsWatch.label}</p>
       <p>
         Source <a href={claimsWatch.source_url}>statements_only.tar.gz</a>.
-        sha256 <code>{claimsWatch.sha256}</code>.
+        sha256 <code>{claimsWatch.sha256}</code>.{" "}
         {claimsWatch.lean_files} Lean files.
         Each file has one theorem, <code>theorem {claimsWatch.theorem} : Statement := {claimsWatch.theorem_ending}</code>.
-        sorry is Lean's placeholder for a missing proof. This atlas did not run Lean.
+        sorry is Lean's placeholder for a missing argument. This atlas did not run Lean.
+        Lean files for these statements are independently checked in the entry above.
+        Written arguments have not been released.
       </p>
       <p>
         Post <a href={claimsWatch.post_url}>7 Dec 2026</a>.
@@ -73,16 +116,9 @@ const otherFiles = claimsWatch.files.filter((file) => !headlineFiles.has(file));
         </ul>
       </details>
     </section>
-    <h2>Receipts</h2>
-    {record.receipts.map((item) => (
-      <p>
-        {item.note}{" "}
-        <a href={item.url}>{item.label}</a>.
-      </p>
-    ))}
     <h2>Pinned repositories</h2>
     <p>
-      Each commit below is the commit recorded in the pin. Guard re-reads both READMEs at these commits.
+      Each commit below is the commit recorded in the pin. Guard re-reads four READMEs at these commits.
       The daily sync keeps this pin.
     </p>
     <div class="table-scroll">

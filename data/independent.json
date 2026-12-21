@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-08T22:21:41+00:00",
+  "generated_at": "2026-12-21T18:11:50+00:00",
   "catalogue_shape": "independent-claim",
   "source": {
     "id": "independent",
@@ -10,12 +10,22 @@
     "commit": "b3c3d1a99bfeed2c18c66dc77df73c8466af8b97",
     "paper": null,
     "license": "Apache-2.0",
-    "sync": "pinned commits; Guard re-reads both READMEs; daily sync keeps this pin",
+    "sync": "pinned commits; Guard re-reads four READMEs; daily sync keeps this pin",
     "also": [
       {
         "label": "Shorter rewrite",
         "repo": "https://github.com/lsernau/grh-lean",
         "commit": "72fead102f663d5c7a407964a13dc0cf9d977207"
+      },
+      {
+        "label": "Alpöge–Anonymous–Claude readable edition",
+        "repo": "https://github.com/AndrewVSutherland/alpoge-anon-claude",
+        "commit": "d4095ece07abc1a29b3b774a14932f72dc158b13"
+      },
+      {
+        "label": "abc-lean rewrite",
+        "repo": "https://github.com/lsernau/abc-lean",
+        "commit": "6b1a33c1a32933e35fb9584b09ac00f74f4eea16"
       }
     ]
   },
@@ -28,13 +38,13 @@
   "license_note": "The community README says the original archive was published without a license. The pinned repositories use Apache-2.0.",
   "readme_url": "https://github.com/leanprover-community/riemann-hypothesis/blob/b3c3d1a99bfeed2c18c66dc77df73c8466af8b97/README.md",
   "counts": {
-    "claims": 1,
-    "lean_checked": 1,
+    "claims": 2,
+    "lean_checked": 2,
     "modules": 175187,
     "archive_lines": 17374215,
     "readable_code_lines": 299902,
     "compact_code_lines": 76149,
-    "table_rows": 1
+    "table_rows": 2
   },
   "repos": [
     {
@@ -46,6 +56,16 @@
       "repo": "lsernau/grh-lean",
       "commit": "72fead102f663d5c7a407964a13dc0cf9d977207",
       "role": "shorter-rewrite"
+    },
+    {
+      "repo": "AndrewVSutherland/alpoge-anon-claude",
+      "commit": "d4095ece07abc1a29b3b774a14932f72dc158b13",
+      "role": "aac-readable-edition"
+    },
+    {
+      "repo": "lsernau/abc-lean",
+      "commit": "6b1a33c1a32933e35fb9584b09ac00f74f4eea16",
+      "role": "abc-lean-rewrite"
     }
   ],
   "receipts": [
@@ -95,5 +115,93 @@
       "url": "https://arxiv.org/abs/2611.37492"
     }
   ],
-  "snapshot_digest": "6bf7ffb72c187458114b3b01d43e15e2cd27d3ae1ea8f49215c2262c1b625fbb"
+  "aac": {
+    "id": "aac",
+    "badge": "Lean-checked claim, independently rebuilt",
+    "title": "Alpöge–Anonymous–Claude, Lean archive",
+    "statement": "Levent Alpöge announced 41 Lean statements on 7 Dec 2026. Andrew Sutherland at MIT records a readable edition of the later Lean files. That page records 448 checks passing across comparison checkers, five kernels, and lake comparator, and whole-closure replays by Lean's kernel and lean4lean. Luke Sernau posted a shorter rewrite. Sutherland's abc-lean page records 287 theorems using the three standard axioms. The bridges page records that 36 of the 41 published statements are implied by those theorems, and that 5 published statements are only partly covered. The abc-lean README says agreement with the textbook definitions is not established in Lean. Written arguments have not been released. Full human read-through, peer review, and mathematical acceptance have not occurred. This atlas did not run Lean.",
+    "check_wording": "Machine checks are cited from the pages below. This atlas did not run Lean.",
+    "license_note": "The pinned repositories use Apache-2.0.",
+    "commit_date": "2026-12-20",
+    "commit_subject": "Update README with naming conventions and updates",
+    "readme_url": "https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/d4095ece07abc1a29b3b774a14932f72dc158b13/README.md",
+    "source": {
+      "repo": "https://github.com/AndrewVSutherland/alpoge-anon-claude",
+      "commit": "d4095ece07abc1a29b3b774a14932f72dc158b13",
+      "license": "Apache-2.0",
+      "also": [
+        {
+          "label": "Shorter rewrite",
+          "repo": "https://github.com/lsernau/abc-lean",
+          "commit": "6b1a33c1a32933e35fb9584b09ac00f74f4eea16"
+        }
+      ]
+    },
+    "counts": {
+      "statements": 41,
+      "checks": 448,
+      "kernels": 5,
+      "replays": 50,
+      "modules": 100327,
+      "lines": 14579190,
+      "theorems": 59,
+      "proof_files": 56,
+      "projects": 15,
+      "abc_theorems": 287,
+      "abc_modules": 2513,
+      "abc_lines": 558981,
+      "bridged_published": 36,
+      "partial_published": 5
+    },
+    "repos": [
+      {
+        "repo": "AndrewVSutherland/alpoge-anon-claude",
+        "commit": "d4095ece07abc1a29b3b774a14932f72dc158b13",
+        "role": "readable-edition"
+      },
+      {
+        "repo": "lsernau/abc-lean",
+        "commit": "6b1a33c1a32933e35fb9584b09ac00f74f4eea16",
+        "role": "shorter-rewrite"
+      }
+    ],
+    "receipts": [
+      {
+        "note": "Levent Alpöge announced 41 Lean statements on 7 Dec 2026. The archive is statements_only.tar.gz. Each file in that archive ends with a sorry placeholder.",
+        "label": "alpo.ge/statements_only.tar.gz",
+        "url": "https://alpo.ge/statements_only.tar.gz"
+      },
+      {
+        "note": "Andrew Sutherland at MIT records Lean checks of those 41 statements in the readable edition. That page records 100,327 modules and 14,579,190 lines. The 41 statements are recorded there by 59 theorems in 56 files across 15 projects. All 448 comparison checks pass. Five kernels and lake comparator accept the exports on that page. Whole-closure replays by Lean's kernel and lean4lean also pass, 50 of them. That page says whether the statements say what is intended is a separate question.",
+        "label": "math.mit.edu/~drew/alpoge-anon-claude/",
+        "url": "https://math.mit.edu/~drew/alpoge-anon-claude/"
+      },
+      {
+        "note": "The readable-edition README names the 41 published statements and the 7 December 2026 announcement. The README says lsernau/abc-lean supersedes this edition as a place to read the files. The pinned repository uses Apache-2.0.",
+        "label": "AndrewVSutherland/alpoge-anon-claude",
+        "url": "https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/d4095ece07abc1a29b3b774a14932f72dc158b13/README.md"
+      },
+      {
+        "note": "Luke Sernau posted a shorter rewrite. The rewrite README says the objects in src/Definitions are defined by hand, and that agreement with the textbook definitions is not established in Lean. The rewrite README says no person has read the rewrite in full. The pinned repository uses Apache-2.0.",
+        "label": "lsernau/abc-lean",
+        "url": "https://github.com/lsernau/abc-lean/blob/6b1a33c1a32933e35fb9584b09ac00f74f4eea16/README.md"
+      },
+      {
+        "note": "Sutherland's abc-lean page records 287 theorems using only propext, Quot.sound, and Classical.choice. That page records 2,513 modules and 558,981 lines. The page names commit 6b1a33c1a329. That page says whether the statements match the literature, and whether the definitions agree with the textbook ones, is a separate question.",
+        "label": "math.mit.edu/~drew/abc-lean/",
+        "url": "https://math.mit.edu/~drew/abc-lean/"
+      },
+      {
+        "note": "The bridges page records that 36 of the 41 published statements are implied by abc-lean's theorems. That page records that 5 published statements are only partly covered. Those five names are BogomolovMiyaokaYau, BombieriLangHeights, EffectiveFaltingsCosets, LangSilvermanConjecture, and SharpMordellConjecture.",
+        "label": "math.mit.edu/~drew/abc-lean/bridges/",
+        "url": "https://math.mit.edu/~drew/abc-lean/bridges/"
+      },
+      {
+        "note": "Levent Alpöge posted an update on 18 Dec 2026. That post says the written arguments were not released while cryptographic implications were investigated. Written arguments have not been released.",
+        "label": "Alpöge, 18 Dec 2026",
+        "url": "https://x.com/__alpoge__/status/2134034224642773475"
+      }
+    ]
+  },
+  "snapshot_digest": "6764bee3398f764fa92b06fa9e6c8a977b1eb7578451d7ff3a1988424f0a36e7"
 }

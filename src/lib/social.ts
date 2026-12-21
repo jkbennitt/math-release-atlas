@@ -326,8 +326,8 @@ function releaseRow(name: string, org: string, block: ShareBlock): ShareRow {
 
 function claimRow(name: string, org: string, block: ShareBlock): ShareRow {
   const claims = integer(block.counts?.claims);
-  if (claims !== 1) {
-    throw new Error(`${name} has no single Lean-checked claim`);
+  if (claims !== 2) {
+    throw new Error(`${name} does not have two Lean-checked claims`);
   }
   if (integer(block.counts?.lean_checked) !== claims || integer(block.counts?.table_rows) !== claims) {
     throw new Error(`${name} claim count does not match its home row`);
@@ -435,8 +435,8 @@ export function previewAltFromCatalogue(): string {
   }
   const names = watch.headline.map((item) => item.name.replace(/\u2013/g, "-")).join(", ");
   const alt =
-    `${watch.lean_files} Lean statements, each ending in sorry. ` +
-    `Claimed, proofs pending: ${names}. ` +
+    `${watch.lean_files} Lean statements from the 7 Dec archive. ` +
+    `Lean-checked independently rebuilt; written arguments not released: ${names}. ` +
     "Riemann Hypothesis, Lean-checked and independently rebuilt, not yet read through. " +
     "Unofficial.";
   rejectClaimWords(alt, "preview alt");

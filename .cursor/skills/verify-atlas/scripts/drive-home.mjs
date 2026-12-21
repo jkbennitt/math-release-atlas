@@ -7,13 +7,13 @@ const evidence = process.env.VERIFY_ATLAS_EVIDENCE || "/tmp/verify-atlas-evidenc
 const port = (await readFile(`${stateDir}/port`, "utf8")).trim();
 const home = `http://127.0.0.1:${port}/math-release-atlas/`;
 const chrome = process.env.GRAPH_CHROME || "/tmp/chrome157/chrome-linux64/chrome";
-const total = 381 + 71 + 18 + 1 + 1 + 8;
+const total = 381 + 71 + 18 + 1 + 2 + 8;
 const counts = [
   { value: "openai-math", label: "OpenAI Math (381)", visible: 381 },
   { value: "alphaproof-nexus", label: "AlphaProof Nexus (71)", visible: 71 },
   { value: "alphaevolve", label: "AlphaEvolve (18)", visible: 18 },
   { value: "formal-papers", label: "Formal Papers (1)", visible: 1 },
-  { value: "independent", label: "Independent (1)", visible: 1 },
+  { value: "independent", label: "Independent (2)", visible: 2 },
   { value: "anthropic", label: "Anthropic (8)", visible: 8 },
 ];
 
@@ -69,7 +69,7 @@ try {
   if (!catalogue.includes("Schiller, arXiv 2611.37492, says the note is not a certification.")) {
     fail(`catalogue missed the Schiller sentence: ${catalogue}`);
   }
-  const caveat = "1 claim · no mathematician read-through · atlas did not run Lean";
+  const caveat = "2 claims · no mathematician read-through · atlas did not run Lean";
   const shareItems = page.locator("ol.share-rows > li");
   if ((await shareItems.count()) !== counts.length) {
     fail(`share rows ${await shareItems.count()}`);
@@ -115,7 +115,9 @@ try {
     const others = await page.locator(`tbody tr[data-source]:not([data-source="${count.value}"]):not([hidden])`).count();
     if (others !== 0) fail(`${count.value} left ${others} other rows visible`);
     if (count.value === "independent") {
-      const badge = await textOf(page.locator('tr[data-source="independent"]:not([hidden]) .badge'));
+      const badges = page.locator('tr[data-source="independent"]:not([hidden]) .badge');
+      if ((await badges.count()) !== 2) fail(`independent badges ${await badges.count()}`);
+      const badge = await textOf(badges.first());
       if (badge !== "Lean-checked claim, independently rebuilt") {
         fail(`independent badge is ${JSON.stringify(badge)}`);
       }
@@ -126,6 +128,14 @@ try {
       const rowTitle = await textOf(page.locator("tr#ind-independent .title"));
       if (rowTitle !== "Riemann Hypothesis, Lean archive") {
         fail(`independent title is ${JSON.stringify(rowTitle)}`);
+      }
+      const aacLean = await textOf(page.locator('tr#ind-aac td[data-label="Lean"]'));
+      if (!aacLean.includes("Lean-checked claim, independently rebuilt · not yet read through")) {
+        fail(`aac lean cell is ${JSON.stringify(aacLean)}`);
+      }
+      const aacTitle = await textOf(page.locator("tr#ind-aac .title"));
+      if (aacTitle !== "Alpöge–Anonymous–Claude, Lean archive") {
+        fail(`aac title is ${JSON.stringify(aacTitle)}`);
       }
     }
     await page.screenshot({ path: `${evidence}/home-${count.value}.png` });
@@ -224,16 +234,33 @@ try {
   await page.waitForURL(/\/math-release-atlas\/source\/independent\/$/);
   const independentHeading = await textOf(page.locator("h1"));
   if (independentHeading !== "Independent") fail(`independent heading ${JSON.stringify(independentHeading)}`);
-  const independentStatus = await textOf(page.locator("p.status-line"));
+  const independentStatus = await textOf(page.locator("p.status-line").first());
   if (!independentStatus.includes("Lean-checked claim, independently rebuilt")) {
     fail(`independent status is ${JSON.stringify(independentStatus)}`);
   }
-  const independentLead = await textOf(page.locator("p.summary-lead"));
+  const independentLead = await textOf(page.locator("p.summary-lead").first());
   if (!independentLead.includes("Schiller, arXiv 2611.37492, says the note is not a certification.")) {
     fail(`independent lead missed Schiller: ${independentLead}`);
   }
   if (!independentLead.includes("This atlas did not run Lean.")) {
     fail(`independent lead is ${JSON.stringify(independentLead)}`);
+  }
+  const aacLead = await textOf(page.locator("#aac p.summary-lead"));
+  if (!aacLead.includes("Written arguments have not been released.")) {
+    fail(`aac lead is ${JSON.stringify(aacLead)}`);
+  }
+  if (!aacLead.includes("agreement with the textbook definitions is not established in Lean.")) {
+    fail(`aac lead missed the textbook-definition caveat: ${aacLead}`);
+  }
+  const independentBody = await textOf(page.locator("article"));
+  if (!independentBody.includes("Alpöge–Anonymous–Claude, Lean archive")) {
+    fail("independent page missed the AAC title");
+  }
+  if (!independentBody.includes("Written arguments have not been released.")) {
+    fail("independent page missed the unreleased-arguments caveat");
+  }
+  if (independentBody.includes("not yet read throughMachine")) {
+    fail("independent status line joined the caveat to the next sentence");
   }
   await writeFile(`${evidence}/source-independent.html`, await page.content());
   await page.screenshot({ path: `${evidence}/source-independent.png` });

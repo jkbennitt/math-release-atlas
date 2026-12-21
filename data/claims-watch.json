@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "status": "pending",
+  "status": "lean-checked",
   "counted_as_result": false,
-  "label": "claimed · Lean statements public, proofs pending",
+  "label": "Lean-checked independently · written arguments not released",
   "date": "2026-12-07",
-  "summary": "Levent Alpöge posted this statements release on 7 Dec 2026. It is separate from the 20 Nov 2026 Riemann Hypothesis archive. This release is not counted as a result.",
+  "summary": "Levent Alpöge posted this statements release on 7 Dec 2026. It is separate from the 20 Nov 2026 Riemann Hypothesis archive. Lean files for these statements are independently checked in the Alpöge–Anonymous–Claude Independent entry. Written arguments have not been released. This watch is not counted as a separate result.",
   "source_url": "https://alpo.ge/statements_only.tar.gz",
   "sha256": "8320c39d8c43ba74d4ba5d3b2e3bb87a6340764d1c2e5d923d3f99f848636796",
   "post_url": "https://x.com/__alpoge__/status/2130080183470411888",

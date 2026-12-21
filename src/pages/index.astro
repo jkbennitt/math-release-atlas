@@ -39,6 +39,7 @@ const alphaproof = atlas.alphaproof;
 const alphaevolve = atlas.alphaevolve;
 const formalpapers = atlas.formalpapers;
 const independent = atlas.independent;
+const aac = independent.aac;
 const anthropic = atlas.anthropic;
 const sources = atlas.sources.sources;
 const openaiSource = sources.find((item) => item.id === "openai-math");
@@ -440,6 +441,54 @@ const protocolWord =
           <td class="subject" data-label="Subject">number theory</td>
           <td class="date" data-label="Date">{formatIso(independent.commit_date)}</td>
         </tr>
+        <tr
+          id="ind-aac"
+          data-source="independent"
+          data-id="aac"
+          data-title={aac.title}
+          data-area="independent"
+          data-areas="independent"
+          data-lean="lean-checked-claim"
+          data-lean-rank="7"
+          data-lenses=""
+          data-date={aac.commit_date}
+          data-manuscripts="0"
+        >
+          <td data-label="Source">
+            <a class="chip direct-upstream" href={aac.readme_url}>{sourceChip("independent")}</a>
+          </td>
+          <td class="id" data-label="ID" title="aac">aac</td>
+          <td data-label="Result">
+            <div class="result-line">
+              <p class="title">
+                <a class="direct-upstream" href={aac.readme_url}>{aac.title}</a>
+              </p>
+              <p class="meta">
+                <a href={`${base}source/independent/#aac`}>Alpöge–Anonymous–Claude</a>
+                {" · "}
+                <a href={`${base}source/independent/#claims-watch`}>Claims watch</a>
+              </p>
+              <details class="row-more">
+                <summary>Receipt</summary>
+                <div class="receipt">
+                  <p>{aac.statement}</p>
+                  <p class="meta">{aac.license_note}</p>
+                  <p class="meta">
+                    <a href={`${base}source/independent/#aac`}>Source notes</a>
+                    {" · "}
+                    <a href={`${base}source/independent/#claims-watch`}>Claims watch</a>
+                  </p>
+                </div>
+              </details>
+            </div>
+          </td>
+          <td data-label="Lean">
+            <span class="badge lean-checked">{aac.badge}</span>
+            <span class="meta"> · not yet read through</span>
+          </td>
+          <td class="subject" data-label="Subject">number theory</td>
+          <td class="date" data-label="Date">{formatIso(aac.commit_date)}</td>
+        </tr>
         {anthropic.releases.map((release) => {
           const dated = release.paper?.v1_submitted ?? release.announcement_date ?? release.commit_date;
           const statementHref = anthropicStatementHref(release);
@@ -555,6 +604,7 @@ const protocolWord =
     </li>
     <li>
       <strong>Independent.</strong> {independent.badge}. {independent.statement}{" "}
+      {aac.statement}{" "}
       <a href={`${base}source/independent/`}>Source page</a>.{" "}
       <a href={`${base}source/independent/#claims-watch`}>Claims watch</a>.
     </li>
