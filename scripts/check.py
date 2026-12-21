@@ -1662,6 +1662,15 @@ def anthropic_self_test() -> list[str]:
             failures.append("Anthropic count line still says Lean files (P2M)")
         if not any(line.endswith("Paper-to-Lean files.") for line in recorded["count_lines"]):
             failures.append("Anthropic count line dropped the Paper-to-Lean files label")
+        vendored_lines = [
+            line for line in recorded["count_lines"] if "vendored Lean files" in line
+        ]
+        if len(vendored_lines) != 1:
+            failures.append(f"Anthropic vendored count lines were {vendored_lines}")
+        elif "ThirdParty" not in vendored_lines[0] or "third_party/" not in vendored_lines[0]:
+            failures.append(
+                "Anthropic vendored count line does not name ThirdParty folders or third_party/"
+            )
         recorded_ids = [item["id"] for item in recorded["releases"]]
         for release_id in ("vp-vnp", "lattices", "isp-hilbert-spaces"):
             if release_id not in recorded_ids:
@@ -1953,10 +1962,15 @@ Abstract with ABSTRACT-MARKER that must stay out of the summary.
     for text in REQUIRED_CAUTIONS.values():
         if scan_overclaims(text, "caution"):
             failures.append(f"caution was flagged: {text}")
-    for family_id in ("003", "376"):
+    for family_id in ("003", "376", "384"):
         extended = REQUIRED_CAUTIONS[family_id].rstrip(".") + " and it is solved."
         if not scan_overclaims(extended, "caution"):
             failures.append(f"extended caution was not flagged: {extended}")
+    for family_id in ("382", "383", "384", "385", "386"):
+        if family_id not in REQUIRED_CAUTIONS:
+            failures.append(f"required caution {family_id} is missing")
+        elif not REQUIRED_CAUTIONS[family_id].startswith("Manuscripts claim "):
+            failures.append(f"required caution {family_id} does not use the manuscripts-claim framing")
     # Phrases the sentence check rejected on main at 32c16fa2. Nothing here may pass.
     main_flagged = (
         "The Riemann Hypothesis is solved.",

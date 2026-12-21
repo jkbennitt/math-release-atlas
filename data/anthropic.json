@@ -1075,11 +1075,11 @@
     "fermat-last-theorem: 1450 definition files.",
     "flashprove: 7736 Lean files.",
     "flashprove: 7586 first-party Lean files.",
-    "flashprove: 150 vendored Lean files under ThirdParty folders.",
+    "flashprove: 150 vendored Lean files under ThirdParty folders or third_party/.",
     "All releases: 74694 Lean files.",
     "All releases: 6 new results.",
     "All releases: 1 formalization.",
     "All releases: 1 protocol soundness."
   ],
-  "snapshot_digest": "85fba671d403c1fa7dea21517f645beaa8ef1d784d63c725d291c2acda787b3d"
+  "snapshot_digest": "be6328ccbeb7e78738e13fd9404ae2840d0841aba1f50c607a2453b2c740b15e"
 }

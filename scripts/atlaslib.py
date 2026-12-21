@@ -1499,6 +1499,23 @@ REQUIRED_CAUTIONS = {
         "Manuscripts claim exotic four-spheres and that the smooth four-dimensional "
         "Poincaré conjecture is false."
     ),
+    "382": (
+        "Manuscripts claim Schanuel's conjecture, the Mumford–Tate conjecture, "
+        "and Leopoldt's conjecture."
+    ),
+    "383": (
+        "Manuscripts claim the abc conjecture, Vojta's conjecture, Zilber–Pink, "
+        "and Mordell's conjecture."
+    ),
+    "384": (
+        "Manuscripts claim the Riemann hypothesis and the extended Riemann "
+        "hypothesis for Dedekind zeta functions."
+    ),
+    "385": "Manuscripts claim Beal's conjecture and the Erdős–Mollin–Walsh conjecture.",
+    "386": (
+        "Manuscripts claim the Birch and Swinnerton-Dyer conjecture and "
+        "finiteness of Tate–Shafarevich groups."
+    ),
 }
 REQUIRED_CAUTION_IDS = list(REQUIRED_CAUTIONS)
 

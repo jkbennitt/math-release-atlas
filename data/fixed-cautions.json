@@ -30,5 +30,25 @@
   "381": {
     "text": "Manuscripts claim exotic four-spheres and that the smooth four-dimensional Poincaré conjecture is false.",
     "source": "Fixed atlas caution for family 381"
+  },
+  "382": {
+    "text": "Manuscripts claim Schanuel's conjecture, the Mumford–Tate conjecture, and Leopoldt's conjecture.",
+    "source": "Fixed atlas caution for family 382"
+  },
+  "383": {
+    "text": "Manuscripts claim the abc conjecture, Vojta's conjecture, Zilber–Pink, and Mordell's conjecture.",
+    "source": "Fixed atlas caution for family 383"
+  },
+  "384": {
+    "text": "Manuscripts claim the Riemann hypothesis and the extended Riemann hypothesis for Dedekind zeta functions.",
+    "source": "Fixed atlas caution for family 384"
+  },
+  "385": {
+    "text": "Manuscripts claim Beal's conjecture and the Erdős–Mollin–Walsh conjecture.",
+    "source": "Fixed atlas caution for family 385"
+  },
+  "386": {
+    "text": "Manuscripts claim the Birch and Swinnerton-Dyer conjecture and finiteness of Tate–Shafarevich groups.",
+    "source": "Fixed atlas caution for family 386"
   }
 }

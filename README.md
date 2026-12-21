@@ -334,7 +334,7 @@ it when either default branch moves. The home row count is 1.
 the AlphaProof snapshot, the AlphaEvolve snapshot, the Formal Papers snapshot,
 the independent snapshot, and the Anthropic snapshot.
 Fixed cautions for families 002, 003,
-032, 102, 103, 107, 376, and 381 always render.
+032, 102, 103, 107, 376, 381, 382, 383, 384, 385, and 386 always render.
 
 The AlphaProof page shows the paper OEIS count beside the repository file
 count. While files are absent the label stays `not in repo / unexplained`

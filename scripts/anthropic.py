@@ -343,7 +343,7 @@ def count_lines(payload: dict[str, Any]) -> list[str]:
         f"fermat-last-theorem: {flt['definition_files']} definition files.",
         f"flashprove: {by_id['flashprove']['counts']['lean_files']} Lean files.",
         f"flashprove: {by_id['flashprove']['counts']['first_party_lean_files']} first-party Lean files.",
-        f"flashprove: {by_id['flashprove']['counts']['vendored_lean_files']} vendored Lean files under ThirdParty folders.",
+        f"flashprove: {by_id['flashprove']['counts']['vendored_lean_files']} vendored Lean files under ThirdParty folders or third_party/.",
         f"All releases: {totals['lean_files']} Lean files.",
         f"All releases: {totals['new_results']} new results.",
         f"All releases: {totals['formalizations']} formalization.",
