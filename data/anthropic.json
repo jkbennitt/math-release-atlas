@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-08T20:51:54+00:00",
+  "generated_at": "2026-12-21T17:43:17+00:00",
   "source": {
     "id": "anthropic",
     "name": "Anthropic",
@@ -19,7 +19,7 @@
       {
         "label": "FlashProve",
         "repo": "https://github.com/anthropics/FlashProve",
-        "commit": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        "commit": "c0b901329435f3060a9b98720529ef1d5575ae69"
       }
     ]
   },
@@ -47,7 +47,7 @@
     "new_results": 6,
     "formalizations": 1,
     "protocol_soundness": 1,
-    "lean_files": 96524
+    "lean_files": 74694
   },
   "identifiers": {
     "erdos": [],
@@ -981,75 +981,75 @@
       "kind": "protocol-soundness",
       "kind_label": "Protocol soundness",
       "title": "FlashProve",
-      "statement": "Formalized cryptographic-protocol soundness in Lean 4 for a research prototype of a zero-knowledge argument of AI inference (Llama 4 Maverick on one H100). This is not a research-mathematics result. The repository says version 0.16.0 is not maintained.",
+      "statement": "Formalized cryptographic-protocol soundness in Lean 4 for a research prototype of a zero-knowledge argument of AI inference (Llama 4 Maverick on eight H100s). This is not a research-mathematics result. The repository says version 0.20.0 is released as research and isn't maintained.",
       "repo": "https://github.com/anthropics/FlashProve",
-      "commit": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c",
-      "commit_date": "2026-10-30",
-      "commit_subject": "Initial public release (FlashProve 0.16.0-rc.26)",
-      "path": "lean",
-      "tree_url": "https://github.com/anthropics/FlashProve/tree/9e2bdd8ff5bf9c62f18263d7dac189b0400b260c/lean",
+      "commit": "c0b901329435f3060a9b98720529ef1d5575ae69",
+      "commit_date": "2026-12-18",
+      "commit_subject": "Update to FlashProve",
+      "path": "",
+      "tree_url": "https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69",
       "license": "Apache-2.0",
       "license_files": [
         {
           "path": "LICENSE",
-          "url": "https://github.com/anthropics/FlashProve/blob/9e2bdd8ff5bf9c62f18263d7dac189b0400b260c/LICENSE",
+          "url": "https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/LICENSE",
           "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
         }
       ],
-      "lean_toolchain": "leanprover/lean4:v4.29.1",
+      "lean_toolchain": "leanprover/lean4:v4.33.1",
       "paper": null,
       "announcement": null,
       "announcement_date": null,
       "tag": null,
       "counts": {
-        "lean_files": 29566,
-        "first_party_lean_files": 29425,
-        "vendored_lean_files": 141,
+        "lean_files": 7736,
+        "first_party_lean_files": 7586,
+        "vendored_lean_files": 150,
         "arklib_lean_files": 126,
-        "mathlib_backport_lean_files": 13,
-        "other_vendored_lean_files": 2,
-        "credits_listed_files": 401,
+        "mathlib_backport_lean_files": 3,
+        "other_vendored_lean_files": 21,
+        "credits_listed_files": 330,
         "headline_theorems": 6
       },
       "headline_theorems": [
-        "sound",
-        "soundAndBinding",
-        "completeOnCanServe",
-        "zeroKnowledgeOnCanServe",
-        "refusedHandsOutNoProof",
-        "repliesFit"
+        "flashProveBindsAndIsSound",
+        "flashProveIsComplete",
+        "flashProveHides",
+        "batchProversAreComplete",
+        "batchProversHideOthers",
+        "KL.Final.Top.isPreprocessingArgument"
       ],
       "xi_prime_theorems": [],
       "statement_files": [
         {
-          "path": "lean/VerifiableInference/Statements.lean",
-          "url": "https://github.com/anthropics/FlashProve/blob/9e2bdd8ff5bf9c62f18263d7dac189b0400b260c/lean/VerifiableInference/Statements.lean",
+          "path": "lean/Library/VerifiableInference/Statements.lean",
+          "url": "https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/lean/Library/VerifiableInference/Statements.lean",
           "role": "soundness statements"
         },
         {
-          "path": "lean/THEOREM.md",
-          "url": "https://github.com/anthropics/FlashProve/blob/9e2bdd8ff5bf9c62f18263d7dac189b0400b260c/lean/THEOREM.md",
+          "path": "lean-spec/CLAIMS.md",
+          "url": "https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/lean-spec/CLAIMS.md",
           "role": "theorem names"
         },
         {
           "path": "lean/README.md",
-          "url": "https://github.com/anthropics/FlashProve/blob/9e2bdd8ff5bf9c62f18263d7dac189b0400b260c/lean/README.md",
+          "url": "https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/lean/README.md",
           "role": "lean readme"
         },
         {
           "path": "README.md",
-          "url": "https://github.com/anthropics/FlashProve/blob/9e2bdd8ff5bf9c62f18263d7dac189b0400b260c/README.md",
+          "url": "https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/README.md",
           "role": "repository readme"
         }
       ],
       "scope_notes": [
-        "Lean files at this commit: 29566. First-party, not under lean/ThirdParty/: 29425. Vendored under lean/ThirdParty/: 141, of which 126 are under lean/ThirdParty/ArkLib/ and 13 are under lean/ThirdParty/MathlibBackport/. lean/CREDITS.md names those two directory counts. lean/CREDITS-FILES.tsv lists 401 Lean files that name third-party material, a wider set than lean/ThirdParty/. VERSION says 0.16.0. The commit subject says Initial public release (FlashProve 0.16.0-rc.26). Toolchain leanprover/lean4:v4.29.1. Lean files deposited upstream. This atlas did not run Lean."
+        "Lean files at this commit: 7736. First-party, outside ThirdParty folders and third_party/: 7586. Vendored under ThirdParty folders or third_party/: 150, of which 126 are under lean/Library/ThirdParty/ArkLib/ and 3 are under lean/Library/ThirdParty/MathlibBackport/. lean/CREDITS.md names those two directory counts. lean/CREDITS-FILES.tsv lists 330 files that name third-party material, a wider set than the vendored Lean tree. VERSION says 0.20.0. The commit subject says Update to FlashProve. Toolchain leanprover/lean4:v4.33.1. Lean files deposited upstream. This atlas did not run Lean."
       ],
       "gaps": [
         {
           "id": "flashprove-not-research-math",
           "status": "NOTED",
-          "label": "Formalized cryptographic-protocol soundness. Not a research-mathematics result. The repository says version 0.16.0 is not maintained."
+          "label": "Formalized cryptographic-protocol soundness. Not a research-mathematics result. The repository says version 0.20.0 is released as research and isn't maintained."
         }
       ]
     }
@@ -1073,13 +1073,13 @@
     "fermat-last-theorem: 29511 theorem files.",
     "fermat-last-theorem: 29513 Paper-to-Lean files.",
     "fermat-last-theorem: 1450 definition files.",
-    "flashprove: 29566 Lean files.",
-    "flashprove: 29425 first-party Lean files.",
-    "flashprove: 141 vendored Lean files under lean/ThirdParty/.",
-    "All releases: 96524 Lean files.",
+    "flashprove: 7736 Lean files.",
+    "flashprove: 7586 first-party Lean files.",
+    "flashprove: 150 vendored Lean files under ThirdParty folders or third_party/.",
+    "All releases: 74694 Lean files.",
     "All releases: 6 new results.",
     "All releases: 1 formalization.",
     "All releases: 1 protocol soundness."
   ],
-  "snapshot_digest": "856d51fd98e0c94dd027847a90cbc44fe38b30e4c7553451ff888f2c9beec334"
+  "snapshot_digest": "be6328ccbeb7e78738e13fd9404ae2840d0841aba1f50c607a2453b2c740b15e"
 }

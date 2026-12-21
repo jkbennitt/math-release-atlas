@@ -1,7 +1,7 @@
 {
   "headline": "AI math claims: on paper, or in Lean?",
   "shareHeading": "Share of each catalogue with Lean files",
-  "sentence": "376 OpenAI result families, 71 Google DeepMind AlphaProof Nexus Lean files, 18 AlphaEvolve notebook constructions, 25022 Formal Papers, 1 Independent claim and 8 Anthropic releases, each at a pinned commit.",
+  "sentence": "381 OpenAI result families, 71 Google DeepMind AlphaProof Nexus Lean files, 18 AlphaEvolve notebook constructions, 24831 Formal Papers, 1 Independent claim and 8 Anthropic releases, each at a pinned commit.",
   "legend": [
     {
       "role": "lean",
@@ -27,13 +27,13 @@
   "rows": [
     {
       "name": "OpenAI Math",
-      "unit": "376 result families",
-      "percent": "66%",
-      "caption": "141 result in Lean  \u00b7  108 challenge only  \u00b7  127 paper only",
-      "shortCaption": "141 in Lean  \u00b7  108 challenge  \u00b7  127 paper",
+      "unit": "381 result families",
+      "percent": "67%",
+      "caption": "146 result in Lean  \u00b7  108 challenge only  \u00b7  127 paper only",
+      "shortCaption": "146 in Lean  \u00b7  108 challenge  \u00b7  127 paper",
       "segments": [
         {
-          "count": 141,
+          "count": 146,
           "role": "lean"
         },
         {
@@ -78,13 +78,13 @@
     },
     {
       "name": "Formal Papers",
-      "unit": "25022 formalizations",
+      "unit": "24831 formalizations",
       "percent": "100%",
-      "caption": "25022 formalizations",
-      "shortCaption": "25022 formalizations",
+      "caption": "24831 formalizations",
+      "shortCaption": "24831 formalizations",
       "segments": [
         {
-          "count": 25022,
+          "count": 24831,
           "role": "lean"
         }
       ]

@@ -162,8 +162,8 @@ def _fetch_period(name: str, commit: str) -> dict[str, Any]:
         url = f"https://github.com/google-deepmind/{name}.git"
         materialize_upstream(url, commit, repo, PERIOD_SPARSE_PATHS)
         counted = _count_period(git(repo, "ls-tree", "-r", "--name-only", "HEAD").splitlines())
-    if counted["papers"] <= 0:
-        raise AtlasError(f"{name} has no paper directories")
+    if counted["papers"] <= 0 and counted["lean_files"] > 0:
+        raise AtlasError(f"{name} has Lean files and no paper directories")
     return {"repo": name, "commit": commit, **counted}
 
 

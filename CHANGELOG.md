@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- FlashProve is re-pinned to `c0b901329435f3060a9b98720529ef1d5575ae69` (2026-12-18, "Update to FlashProve"). VERSION says 0.20.0. The repository removed `lean/THEOREM.md`. The parser now reads `lean-spec/CLAIMS.md` and `lean/Library/VerifiableInference/Statements.lean`. At this commit the tree has 7736 Lean files: 7586 first-party, and 150 vendored under ThirdParty folders or `third_party/` (126 ArkLib, 3 MathlibBackport, 21 other). `lean/CREDITS-FILES.tsv` lists 330 files. The toolchain pin is `leanprover/lean4:v4.33.1`. The row stays formalized cryptographic-protocol soundness, not a research-mathematics result. The repository says version 0.20.0 is released as research and isn't maintained, and names Llama 4 Maverick on eight H100s. The badge still says Protocol soundness.
+- OpenAI Math is re-pinned to `25d68c071b4859f800ddbe07a3d51f37830104d2`. The pinned README and CONTENTS.md say 756 manuscripts in 381 families. Family 386 is the manuscripts' claim about the Birch and Swinnerton-Dyer rank conjecture and Tate–Shafarevich groups.
+- Fixed cautions now cover families 382, 383, 384, 385, and 386. Each caution says the manuscripts claim the named results. A Lean record is not peer review and is not mathematical acceptance.
+- Formal Papers is re-pinned to hub `7b664f60433b2251dcf2a08c1247a30110d89a99`. The hub now lists `formal-papers-2027`, which has no paper directories yet. Paper directories are 24831. Period repositories are 43. The pin guard and the empty skip list are unchanged.
+
 ## 0.6.4
 
 - Claims watch sits on the Independent page and is linked from the home page. It records the 7 Dec 2026 statements archive at sha256 `8320c39d8c43ba74d4ba5d3b2e3bb87a6340764d1c2e5d923d3f99f848636796`: 41 Lean files, and each theorem ends in sorry. The status is pending. It is not counted as a result and it is not a share-bar segment. The 20 Nov 2026 Riemann Hypothesis archive stays a separate entry.

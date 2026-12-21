@@ -73,14 +73,16 @@ ISP_HEADLINE = [
 ]
 ISP_TOOLCHAIN = "leanprover/lean4:v4.34.1"
 FLASHPROVE_HEADLINES = (
-    "sound",
-    "soundAndBinding",
-    "completeOnCanServe",
-    "zeroKnowledgeOnCanServe",
-    "refusedHandsOutNoProof",
-    "repliesFit",
+    "flashProveBindsAndIsSound",
+    "flashProveIsComplete",
+    "flashProveHides",
+    "batchProversAreComplete",
+    "batchProversHideOthers",
+    "KL.Final.Top.isPreprocessingArgument",
 )
-FLASHPROVE_TOOLCHAIN = "leanprover/lean4:v4.29.1"
+FLASHPROVE_TOOLCHAIN = "leanprover/lean4:v4.33.1"
+FLASHPROVE_STATEMENT_PATH = "lean/Library/VerifiableInference/Statements.lean"
+FLASHPROVE_CLAIMS_PATH = "lean-spec/CLAIMS.md"
 PINNED_TOOLCHAINS = {
     "zeta23": "leanprover/lean4:v4.33.0-rc2",
     "3sum-apsp": "leanprover/lean4:v4.33.1",
@@ -147,12 +149,13 @@ FLASHPROVE_SPARSE_PATHS = [
     "/README.md",
     "/VERSION",
     "/LICENSE",
-    "/lean/THEOREM.md",
     "/lean/lean-toolchain",
     "/lean/CREDITS.md",
     "/lean/CREDITS-FILES.tsv",
     "/lean/README.md",
-    "/lean/VerifiableInference/Statements.lean",
+    "/lean/CLAIMS.md",
+    "/lean/Library/VerifiableInference/Statements.lean",
+    "/lean-spec/CLAIMS.md",
 ]
 
 CHECK_WORDING = "Lean files deposited upstream. This atlas did not run Lean."
@@ -340,7 +343,7 @@ def count_lines(payload: dict[str, Any]) -> list[str]:
         f"fermat-last-theorem: {flt['definition_files']} definition files.",
         f"flashprove: {by_id['flashprove']['counts']['lean_files']} Lean files.",
         f"flashprove: {by_id['flashprove']['counts']['first_party_lean_files']} first-party Lean files.",
-        f"flashprove: {by_id['flashprove']['counts']['vendored_lean_files']} vendored Lean files under lean/ThirdParty/.",
+        f"flashprove: {by_id['flashprove']['counts']['vendored_lean_files']} vendored Lean files under ThirdParty folders or third_party/.",
         f"All releases: {totals['lean_files']} Lean files.",
         f"All releases: {totals['new_results']} new results.",
         f"All releases: {totals['formalizations']} formalization.",
@@ -584,13 +587,17 @@ def _reject_eth_claim_words(release: dict[str, Any]) -> None:
         raise AtlasError(f"{release.get('id')} release uses a claim word: {hits[0]}")
 
 
+def _flashprove_vendored(path: str) -> bool:
+    """Vendored Lean sits under third_party/ or a directory named ThirdParty."""
+    return path.startswith("third_party/") or "ThirdParty" in path.split("/")
+
+
 def classify_flashprove(paths: list[str]) -> dict[str, int]:
-    """Split Lean files by the lean/ThirdParty/ prefix. First-party is everything else."""
+    """Split Lean files by ThirdParty folders and the third_party/ tree."""
     lean = [path for path in paths if path.endswith(".lean")]
-    vendored_prefix = "lean/ThirdParty/"
-    arklib_prefix = "lean/ThirdParty/ArkLib/"
-    backport_prefix = "lean/ThirdParty/MathlibBackport/"
-    vendored = [path for path in lean if path.startswith(vendored_prefix)]
+    arklib_prefix = "lean/Library/ThirdParty/ArkLib/"
+    backport_prefix = "lean/Library/ThirdParty/MathlibBackport/"
+    vendored = [path for path in lean if _flashprove_vendored(path)]
     arklib = [path for path in vendored if path.startswith(arklib_prefix)]
     backport = [path for path in vendored if path.startswith(backport_prefix)]
     other = [
@@ -610,31 +617,38 @@ def classify_flashprove(paths: list[str]) -> dict[str, int]:
 
 def _credits_listed(text: str) -> int:
     lines = [line for line in text.splitlines() if line.strip()]
-    if not lines or not lines[0].startswith("Lean file"):
+    if not lines or not (lines[0].startswith("file") or lines[0].startswith("Lean file")):
         raise AtlasError("FlashProve CREDITS-FILES.tsv has no header")
     return len(lines) - 1
 
 
-def _named_count(text: str, label: str) -> int:
-    match = re.search(rf"the (\d+) Lean files under `{re.escape(label)}`", text)
+def _named_count(text: str, pattern: str, label: str) -> int:
+    match = re.search(pattern, text)
     if match is None:
         raise AtlasError(f"FlashProve CREDITS.md does not name the {label} file count")
-    return int(match.group(1))
+    raw = match.group(1)
+    if raw == "three":
+        return 3
+    return int(raw)
+
+
+def _headline_named(text: str, name: str) -> bool:
+    return re.search(rf"(?<![A-Za-z0-9_]){re.escape(name)}(?![A-Za-z0-9_])", text) is not None
 
 
 def flashprove_statement(version: str) -> str:
     return (
         "Formalized cryptographic-protocol soundness in Lean 4 for a research prototype "
-        "of a zero-knowledge argument of AI inference (Llama 4 Maverick on one H100). "
+        "of a zero-knowledge argument of AI inference (Llama 4 Maverick on eight H100s). "
         "This is not a research-mathematics result. "
-        f"The repository says version {version} is not maintained."
+        f"The repository says version {version} is released as research and isn't maintained."
     )
 
 
 def flashprove_gap_label(version: str) -> str:
     return (
         "Formalized cryptographic-protocol soundness. Not a research-mathematics result. "
-        f"The repository says version {version} is not maintained."
+        f"The repository says version {version} is released as research and isn't maintained."
     )
 
 
@@ -703,11 +717,13 @@ def assemble(
         "fp:README.md",
         "fp:VERSION",
         "fp:LICENSE",
-        "fp:lean/THEOREM.md",
         "fp:lean/lean-toolchain",
         "fp:lean/CREDITS.md",
         "fp:lean/CREDITS-FILES.tsv",
         "fp:lean/README.md",
+        "fp:lean/CLAIMS.md",
+        "fp:lean-spec/CLAIMS.md",
+        f"fp:{FLASHPROVE_STATEMENT_PATH}",
     ):
         if key not in files:
             raise AtlasError(f"Anthropic snapshot is missing {key}")
@@ -974,20 +990,26 @@ def assemble(
     fp_version = files["fp:VERSION"].strip()
     if not fp_version or fp_version not in files["fp:README.md"]:
         raise AtlasError("FlashProve VERSION is missing from the README")
-    if "not maintained" not in files["fp:README.md"]:
-        raise AtlasError("FlashProve README no longer says it is not maintained")
-    if "Llama 4 Maverick" not in files["fp:README.md"] or "H100" not in files["fp:README.md"]:
-        raise AtlasError("FlashProve README no longer names Llama 4 Maverick on an H100")
+    if "isn't maintained" not in files["fp:README.md"]:
+        raise AtlasError("FlashProve README no longer says it isn't maintained")
+    if "Llama 4 Maverick" not in files["fp:README.md"] or "eight H100s" not in files["fp:README.md"]:
+        raise AtlasError("FlashProve README no longer names Llama 4 Maverick on eight H100s")
+    if "lean-spec/CLAIMS.md" not in files["fp:lean/CLAIMS.md"]:
+        raise AtlasError("FlashProve lean/CLAIMS.md no longer points at lean-spec/CLAIMS.md")
+    if "FlashProve 0.16.0's six statements" not in files["fp:lean/README.md"]:
+        raise AtlasError("FlashProve lean/README.md no longer distinguishes the 0.16.0 statements")
     fp_toolchain = files["fp:lean/lean-toolchain"].strip()
     if fp_toolchain != FLASHPROVE_TOOLCHAIN:
         raise AtlasError(f"FlashProve toolchain is {fp_toolchain}")
-    fp_headlines = [name for name in FLASHPROVE_HEADLINES if f"`{name}`" in files["fp:lean/THEOREM.md"]]
+    claims = files["fp:lean-spec/CLAIMS.md"]
+    fp_headlines = [name for name in FLASHPROVE_HEADLINES if _headline_named(claims, name)]
     if fp_headlines != list(FLASHPROVE_HEADLINES):
         raise AtlasError(f"FlashProve theorem names are {fp_headlines}")
-    statement_path = "lean/VerifiableInference/Statements.lean"
+    statement_path = FLASHPROVE_STATEMENT_PATH
     for required in (
         statement_path,
-        "lean/THEOREM.md",
+        FLASHPROVE_CLAIMS_PATH,
+        "lean/CLAIMS.md",
         "lean/README.md",
         "README.md",
         "VERSION",
@@ -998,8 +1020,16 @@ def assemble(
     ):
         if required not in fp_paths:
             raise AtlasError(f"FlashProve tree is missing {required}")
-    credits_ark = _named_count(files["fp:lean/CREDITS.md"], "ThirdParty/ArkLib/")
-    credits_backport = _named_count(files["fp:lean/CREDITS.md"], "ThirdParty/MathlibBackport/")
+    credits_ark = _named_count(
+        files["fp:lean/CREDITS.md"],
+        r"The (\d+) files under Library/ThirdParty/ArkLib",
+        "ArkLib",
+    )
+    credits_backport = _named_count(
+        files["fp:lean/CREDITS.md"],
+        r"The (three|\d+) files under Library/ThirdParty/MathlibBackport",
+        "MathlibBackport",
+    )
     if fp_counts["arklib_lean_files"] != credits_ark:
         raise AtlasError(
             f"FlashProve ArkLib tree count {fp_counts['arklib_lean_files']} disagrees with CREDITS.md {credits_ark}"
@@ -1013,13 +1043,13 @@ def assemble(
     fp_license = _license_record(FLASHPROVE_WEB, fp_commit, "LICENSE", files["fp:LICENSE"])
     fp_scope = (
         f"Lean files at this commit: {fp_counts['lean_files']}. "
-        f"First-party, not under lean/ThirdParty/: {fp_counts['first_party_lean_files']}. "
-        f"Vendored under lean/ThirdParty/: {fp_counts['vendored_lean_files']}, "
-        f"of which {fp_counts['arklib_lean_files']} are under lean/ThirdParty/ArkLib/ "
-        f"and {fp_counts['mathlib_backport_lean_files']} are under lean/ThirdParty/MathlibBackport/. "
+        f"First-party, outside ThirdParty folders and third_party/: {fp_counts['first_party_lean_files']}. "
+        f"Vendored under ThirdParty folders or third_party/: {fp_counts['vendored_lean_files']}, "
+        f"of which {fp_counts['arklib_lean_files']} are under lean/Library/ThirdParty/ArkLib/ "
+        f"and {fp_counts['mathlib_backport_lean_files']} are under lean/Library/ThirdParty/MathlibBackport/. "
         "lean/CREDITS.md names those two directory counts. "
-        f"lean/CREDITS-FILES.tsv lists {credits_listed} Lean files that name third-party material, "
-        "a wider set than lean/ThirdParty/. "
+        f"lean/CREDITS-FILES.tsv lists {credits_listed} files that name third-party material, "
+        "a wider set than the vendored Lean tree. "
         f"VERSION says {fp_version}. The commit subject says {fp_subject}. "
         f"Toolchain {fp_toolchain}. "
         + CHECK_WORDING
@@ -1401,8 +1431,8 @@ def assemble(
             "commit": fp_commit,
             "commit_date": fp_date,
             "commit_subject": fp_subject,
-            "path": "lean",
-            "tree_url": tree_url(FLASHPROVE_WEB, fp_commit, "lean"),
+            "path": "",
+            "tree_url": f"{FLASHPROVE_WEB}/tree/{fp_commit}",
             "license": "Apache-2.0",
             "license_files": [fp_license],
             "lean_toolchain": fp_toolchain,
@@ -1424,8 +1454,8 @@ def assemble(
                     "role": "soundness statements",
                 },
                 {
-                    "path": "lean/THEOREM.md",
-                    "url": blob_url(FLASHPROVE_WEB, fp_commit, "lean/THEOREM.md"),
+                    "path": FLASHPROVE_CLAIMS_PATH,
+                    "url": blob_url(FLASHPROVE_WEB, fp_commit, FLASHPROVE_CLAIMS_PATH),
                     "role": "theorem names",
                 },
                 {
@@ -1652,8 +1682,13 @@ def assert_anthropic(
         raise AtlasError("FlashProve paper link is not recorded")
     if "not a research-mathematics result" not in by_id["flashprove"]["statement"].lower():
         raise AtlasError("FlashProve statement dropped the research-mathematics wording")
-    if by_id["flashprove"]["statement_files"][0]["path"] != "lean/VerifiableInference/Statements.lean":
+    if by_id["flashprove"]["statement_files"][0]["path"] != FLASHPROVE_STATEMENT_PATH:
         raise AtlasError("FlashProve source chip is not the soundness statements file")
+    statement_paths = [item["path"] for item in by_id["flashprove"]["statement_files"]]
+    if FLASHPROVE_CLAIMS_PATH not in statement_paths:
+        raise AtlasError("FlashProve statement files dropped the claims list")
+    if "lean/THEOREM.md" in statement_paths:
+        raise AtlasError("FlashProve statement files still name lean/THEOREM.md")
     if by_id["eth"]["kind"] != "new-result":
         raise AtlasError("eth release is not marked as a new result")
     if by_id["eth"]["statement"] != ETH_STATEMENT or by_id["eth"]["gaps"][0]["label"] != ETH_GAP_LABEL:
@@ -1885,11 +1920,15 @@ def build_anthropic(
         "fp:README.md": _read(fp_repo / "README.md"),
         "fp:VERSION": _read(fp_repo / "VERSION"),
         "fp:LICENSE": _read(fp_repo / "LICENSE"),
-        "fp:lean/THEOREM.md": _read(fp_repo / "lean" / "THEOREM.md"),
         "fp:lean/lean-toolchain": _read(fp_repo / "lean" / "lean-toolchain"),
         "fp:lean/CREDITS.md": _read(fp_repo / "lean" / "CREDITS.md"),
         "fp:lean/CREDITS-FILES.tsv": _read(fp_repo / "lean" / "CREDITS-FILES.tsv"),
         "fp:lean/README.md": _read(fp_repo / "lean" / "README.md"),
+        "fp:lean/CLAIMS.md": _read(fp_repo / "lean" / "CLAIMS.md"),
+        "fp:lean-spec/CLAIMS.md": _read(fp_repo / "lean-spec" / "CLAIMS.md"),
+        f"fp:{FLASHPROVE_STATEMENT_PATH}": _read(
+            fp_repo / "lean" / "Library" / "VerifiableInference" / "Statements.lean"
+        ),
     }
     fm_paths = list_paths(fm_repo)
     flt_paths = list_paths(flt_repo)

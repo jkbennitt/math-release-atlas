@@ -38,6 +38,7 @@ from alphaproof import (
     verify_recorded_alphaproof,
 )
 from alphaevolve import ALPHAEVOLVE_JSON, assert_alphaevolve, verify_recorded_alphaevolve
+import formalpapers
 from formalpapers import FORMALPAPERS_JSON, assert_formalpapers, verify_recorded_formalpapers
 from independent import INDEPENDENT_JSON, assert_independent, verify_recorded_independent
 from anthropic import (
@@ -1517,6 +1518,76 @@ def anthropic_self_test() -> list[str]:
         failures.append(f"Fermat path classes were {classified}")
     if classified["other_lean_files"] != ["FinalCheck.lean"] or classified["lean_files"] != 5:
         failures.append(f"Fermat other files were {classified}")
+    flashprove_paths = [
+        "lean/Library/VerifiableInference/Statements.lean",
+        "lean/Library/ThirdParty/ArkLib/A.lean",
+        "lean/Library/ThirdParty/MathlibBackport/B.lean",
+        "lean/Library/ThirdParty/BLAKE2/C.lean",
+        "lean-spec/Statements/ThirdParty/Mathlib/InOrder.lean",
+        "proved/FV/ThirdParty/Half.lean",
+        "third_party/blake2/Blake2b.lean",
+        "readable/Spec.lean",
+        "client/Main.lean",
+        "README.md",
+    ]
+    flashprove_counts = anthropic.classify_flashprove(flashprove_paths)
+    expected_flashprove = {
+        "lean_files": 9,
+        "first_party_lean_files": 3,
+        "vendored_lean_files": 6,
+        "arklib_lean_files": 1,
+        "mathlib_backport_lean_files": 1,
+        "other_vendored_lean_files": 4,
+    }
+    if flashprove_counts != expected_flashprove:
+        failures.append(f"FlashProve path classes were {flashprove_counts}")
+    old_layout = anthropic.classify_flashprove(
+        ["lean/ThirdParty/ArkLib/A.lean", "lean/VerifiableInference/Statements.lean"]
+    )
+    if old_layout["vendored_lean_files"] != 1 or old_layout["arklib_lean_files"] != 0:
+        failures.append(f"FlashProve still classified the 0.16.0 ThirdParty prefix: {old_layout}")
+    if "/lean/THEOREM.md" in anthropic.FLASHPROVE_SPARSE_PATHS:
+        failures.append("FlashProve sparse paths still fetch lean/THEOREM.md")
+    if anthropic.FLASHPROVE_CLAIMS_PATH != "lean-spec/CLAIMS.md":
+        failures.append("FlashProve claims path is not lean-spec/CLAIMS.md")
+    if anthropic.FLASHPROVE_STATEMENT_PATH != "lean/Library/VerifiableInference/Statements.lean":
+        failures.append("FlashProve statement path drifted")
+    credits_header = "file\twhat of it\nLibrary/Prob/Count.lean\tshared\n"
+    if anthropic._credits_listed(credits_header) != 1:
+        failures.append("FlashProve CREDITS-FILES.tsv header was rejected")
+    credits_text = (
+        "The 126 files under Library/ThirdParty/ArkLib are adapted from ArkLib. "
+        "The three files under Library/ThirdParty/MathlibBackport are adapted from v4.34.0."
+    )
+    if anthropic._named_count(credits_text, r"The (\d+) files under Library/ThirdParty/ArkLib", "ArkLib") != 126:
+        failures.append("FlashProve CREDITS.md ArkLib count was not read")
+    if (
+        anthropic._named_count(
+            credits_text,
+            r"The (three|\d+) files under Library/ThirdParty/MathlibBackport",
+            "MathlibBackport",
+        )
+        != 3
+    ):
+        failures.append("FlashProve CREDITS.md MathlibBackport count was not read")
+    claims = "flashProveBindsAndIsSound flashProveIsComplete flashProveHides"
+    if not anthropic._headline_named(claims, "flashProveBindsAndIsSound"):
+        failures.append("FlashProve claims scan missed a headline name")
+    if anthropic._headline_named(claims, "sound"):
+        failures.append("FlashProve claims scan treated a 0.16.0 name as present")
+    statement = anthropic.flashprove_statement("0.20.0")
+    for phrase in (
+        "eight H100s",
+        "isn't maintained",
+        "not a research-mathematics result",
+        "0.20.0",
+    ):
+        if phrase not in statement:
+            failures.append(f"FlashProve statement dropped {phrase!r}")
+    if "one H100" in statement or "lean/THEOREM.md" in statement:
+        failures.append("FlashProve statement still describes the 0.16.0 tree")
+    if atlaslib.claim_word_hits(statement) or atlaslib.claim_word_hits(anthropic.flashprove_gap_label("0.20.0")):
+        failures.append("FlashProve wording uses a claim word")
     extended = anthropic.classify_flt(
         [
             "Theorems/Thm_a.lean",
@@ -1591,6 +1662,15 @@ def anthropic_self_test() -> list[str]:
             failures.append("Anthropic count line still says Lean files (P2M)")
         if not any(line.endswith("Paper-to-Lean files.") for line in recorded["count_lines"]):
             failures.append("Anthropic count line dropped the Paper-to-Lean files label")
+        vendored_lines = [
+            line for line in recorded["count_lines"] if "vendored Lean files" in line
+        ]
+        if len(vendored_lines) != 1:
+            failures.append(f"Anthropic vendored count lines were {vendored_lines}")
+        elif "ThirdParty" not in vendored_lines[0] or "third_party/" not in vendored_lines[0]:
+            failures.append(
+                "Anthropic vendored count line does not name ThirdParty folders or third_party/"
+            )
         recorded_ids = [item["id"] for item in recorded["releases"]]
         for release_id in ("vp-vnp", "lattices", "isp-hilbert-spaces"):
             if release_id not in recorded_ids:
@@ -1882,10 +1962,15 @@ Abstract with ABSTRACT-MARKER that must stay out of the summary.
     for text in REQUIRED_CAUTIONS.values():
         if scan_overclaims(text, "caution"):
             failures.append(f"caution was flagged: {text}")
-    for family_id in ("003", "376"):
+    for family_id in ("003", "376", "384"):
         extended = REQUIRED_CAUTIONS[family_id].rstrip(".") + " and it is solved."
         if not scan_overclaims(extended, "caution"):
             failures.append(f"extended caution was not flagged: {extended}")
+    for family_id in ("382", "383", "384", "385", "386"):
+        if family_id not in REQUIRED_CAUTIONS:
+            failures.append(f"required caution {family_id} is missing")
+        elif not REQUIRED_CAUTIONS[family_id].startswith("Manuscripts claim "):
+            failures.append(f"required caution {family_id} does not use the manuscripts-claim framing")
     # Phrases the sentence check rejected on main at 32c16fa2. Nothing here may pass.
     main_flagged = (
         "The Riemann Hypothesis is solved.",
@@ -2274,6 +2359,12 @@ Abstract with ABSTRACT-MARKER that must stay out of the summary.
     if not denylist_hit(stem[:3] + soft + stem[3:]):
         failures.append("a soft hyphen hid a denylist token")
     failures.extend(alphaproof_self_test())
+    empty_period = formalpapers._count_period(["README.md", "LICENSE"])
+    if empty_period != {"papers": 0, "papers_with_lean": 0, "lean_files": 0}:
+        failures.append(f"an empty Formal Papers period counted as {empty_period}")
+    lean_without_paper = formalpapers._count_period(["README.md", "Scratch.lean"])
+    if lean_without_paper["papers"] != 0 or lean_without_paper["lean_files"] != 1:
+        failures.append(f"a Formal Papers tree with Lean and no papers counted as {lean_without_paper}")
     failures.extend(anthropic_self_test())
     failures.extend(git_fetch_retry_self_test())
     failures.extend(ancestry_self_test())
