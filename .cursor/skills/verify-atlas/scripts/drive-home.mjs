@@ -7,9 +7,9 @@ const evidence = process.env.VERIFY_ATLAS_EVIDENCE || "/tmp/verify-atlas-evidenc
 const port = (await readFile(`${stateDir}/port`, "utf8")).trim();
 const home = `http://127.0.0.1:${port}/math-release-atlas/`;
 const chrome = process.env.GRAPH_CHROME || "/tmp/chrome157/chrome-linux64/chrome";
-const total = 376 + 71 + 18 + 1 + 1 + 8;
+const total = 381 + 71 + 18 + 1 + 1 + 8;
 const counts = [
-  { value: "openai-math", label: "OpenAI Math (376)", visible: 376 },
+  { value: "openai-math", label: "OpenAI Math (381)", visible: 381 },
   { value: "alphaproof-nexus", label: "AlphaProof Nexus (71)", visible: 71 },
   { value: "alphaevolve", label: "AlphaEvolve (18)", visible: 18 },
   { value: "formal-papers", label: "Formal Papers (1)", visible: 1 },
@@ -52,10 +52,10 @@ try {
     if (label !== count.label) fail(`option ${count.value} is ${JSON.stringify(label)}`);
   }
   const catalogue = await textOf(page.locator("ul.catalogue"));
-  if (!catalogue.includes("376 families and 736 manuscripts")) {
+  if (!catalogue.includes("381 families and 756 manuscripts")) {
     fail(`catalogue missed the OpenAI count: ${catalogue}`);
   }
-  if (!catalogue.includes("25022 formalizations")) {
+  if (!catalogue.includes("24831 formalizations")) {
     fail(`catalogue missed the Formal Papers count: ${catalogue}`);
   }
   if (!catalogue.includes("71 Lean files")) fail(`catalogue missed the AlphaProof count: ${catalogue}`);
@@ -144,7 +144,7 @@ try {
   const heading = await textOf(page.locator("h1"));
   if (heading !== "Manuscript catalogue") fail(`source heading ${JSON.stringify(heading)}`);
   const lead = await textOf(page.locator("p.summary-lead"));
-  if (!lead.includes("376 result families and 736 manuscripts")) {
+  if (!lead.includes("381 result families and 756 manuscripts")) {
     fail(`source lead is ${JSON.stringify(lead)}`);
   }
   await writeFile(`${evidence}/source-openai.html`, await page.content());
@@ -178,9 +178,9 @@ try {
   if (anthropicHeading !== "Anthropic") fail(`anthropic heading ${JSON.stringify(anthropicHeading)}`);
   const anthropicBody = await textOf(page.locator("article"));
   if (!anthropicBody.includes("FlashProve")) fail("anthropic page did not name FlashProve");
-  if (!anthropicBody.includes("9e2bdd8ff5bf")) fail("anthropic page did not show the FlashProve commit");
+  if (!anthropicBody.includes("c0b901329435")) fail("anthropic page did not show the FlashProve commit");
   const anthropicCounts = await textOf(page.locator("#anthropic-counts"));
-  if (!anthropicCounts.includes("flashprove: 29566 Lean files.")) {
+  if (!anthropicCounts.includes("flashprove: 7736 Lean files.")) {
     fail(`anthropic counts missed FlashProve: ${anthropicCounts}`);
   }
   for (const phrase of [
@@ -201,7 +201,7 @@ try {
   const formalHeading = await textOf(page.locator("h1"));
   if (formalHeading !== "Formal Papers") fail(`formal papers heading ${JSON.stringify(formalHeading)}`);
   const formalLead = await textOf(page.locator("p.summary-lead"));
-  if (!formalLead.includes("25022 paper directories")) {
+  if (!formalLead.includes("24831 paper directories")) {
     fail(`formal papers lead is ${JSON.stringify(formalLead)}`);
   }
   if (!formalLead.includes("PaperLib.lean file. 5 further Lean files sit under scripts/. Some results")) {
@@ -246,14 +246,14 @@ try {
   const graphHeading = await textOf(page.locator("h1"));
   if (graphHeading !== "Citation graph") fail(`graph heading ${JSON.stringify(graphHeading)}`);
   const graphBody = await textOf(page.locator("article"));
-  if (!graphBody.includes("124 directed links among 128 families in this catalogue.")) {
+  if (!graphBody.includes("143 directed links among 133 families in this catalogue.")) {
     fail(`graph sentence drifted: ${graphBody}`);
   }
   if (!graphBody.includes("AlphaProof Nexus, AlphaEvolve, Formal Papers, Independent, and Anthropic records have no citation data in this atlas.")) {
     fail(`graph page did not name every source without citation data: ${graphBody}`);
   }
   const edges = await page.locator("ul.edge-list > li").count();
-  if (edges !== 124) fail(`graph listed ${edges} edges`);
+  if (edges !== 143) fail(`graph listed ${edges} edges`);
   const svgHidden = await graphSvg.getAttribute("hidden");
   notes.push(svgHidden !== null ? "graph map hidden after the canvas labels draw" : "graph map stayed visible");
   const graph3d = page.locator("#graph-3d");

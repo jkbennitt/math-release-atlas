@@ -4,7 +4,7 @@
 
 ## Sub-features
 
-- Intro and the sentence `124 directed links among 128 families in this catalogue.`
+- Intro and the sentence `143 directed links among 133 families in this catalogue.`
 - SVG map `svg.graph-map` with `<title id="citation-map-title">`.
 - Canvas map `canvas.graph-canvas` and `canvas.graph-webgl`. Family labels inside the canvas are `a.graph-label`.
 - `#graph-3d` and `#graph-spin`. Both are `hidden` in the HTML until the browser can draw HTML inside a canvas.
@@ -22,9 +22,9 @@ From any page, use the primary nav link "Graph". The home page also links "Citat
 
 1. Open `http://127.0.0.1:4321/math-release-atlas/graph/` and wait for `h1`. `svg.graph-map` is in the HTML and stays visible at load, including on Chrome for Testing 157.
 2. Read `h1`. It is `Citation graph`.
-3. Read the paragraph that contains `directed links among`. At this catalogue it is `124 directed links among 128 families in this catalogue.`
+3. Read the paragraph that contains `directed links among`. At this catalogue it is `143 directed links among 133 families in this catalogue.`
 4. Read the intro. It says `AlphaProof Nexus, AlphaEvolve, Formal Papers, Independent, and Anthropic records have no citation data in this atlas.`
-5. Count `ul.edge-list > li`. The count is the same 124.
+5. Count `ul.edge-list > li`. The count is the same 143.
 6. Save `graph.html` and `graph.png` under `/tmp/verify-atlas-evidence/`.
 7. Count `svg.graph-map a`. Those links are the family ids on the map. The page script leaves this SVG visible.
 8. If the browser can draw HTML in a canvas (Chrome for Testing 157, the binary from `scripts/install_chrome157.sh`), `svg.graph-map` stays visible, `#graph-3d` is visible, `#graph-map` stays hidden, and `#graph-spin` stays hidden. Click `#graph-3d`. Its text becomes `Flat map`, `#graph-map` becomes visible, and `#graph-spin` reads `Pause rotation` (or `Resume rotation` when the browser asks for reduced motion). Click `Flat map` to draw the family links in the canvas; the SVG then hides and `#graph-map` stays visible. Click `#graph-map`. The SVG returns, `#graph-3d` reads `3D view`, and `#graph-map` hides.

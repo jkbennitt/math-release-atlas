@@ -312,12 +312,14 @@ commit and, under `source.also`, the Fermat commit and the FlashProve commit.
 The same ancestry check runs against each of those repositories, then the recorded trees are fetched
 and compared. While those commits are the pinned ones, the build requires
 326 zeta23 Lean files, 434 3sum-apsp Lean files, 1052 eth Lean files, 60478 Fermat Lean files,
-and 29566 FlashProve Lean files. Of the FlashProve files, 29425 are first-party
-(not under `lean/ThirdParty/`) and 141 are vendored under `lean/ThirdParty/`.
-`lean/CREDITS.md` names 126 of those under `lean/ThirdParty/ArkLib/` and 13 under
-`lean/ThirdParty/MathlibBackport/`. The other 2 vendored files sit beside those directories.
-`lean/CREDITS-FILES.tsv` lists 401 Lean files, a wider set than `lean/ThirdParty/`.
-The FlashProve toolchain pin is `leanprover/lean4:v4.29.1`. The six names in `lean/THEOREM.md`
+and 7736 FlashProve Lean files. Of the FlashProve files, 7586 are first-party
+(outside ThirdParty folders and `third_party/`) and 150 are vendored under
+ThirdParty folders or `third_party/`.
+`lean/CREDITS.md` names 126 of those under `lean/Library/ThirdParty/ArkLib/` and 3 under
+`lean/Library/ThirdParty/MathlibBackport/`. The other 21 vendored files sit in other
+ThirdParty folders or under `third_party/`.
+`lean/CREDITS-FILES.tsv` lists 330 files, a wider set than the vendored Lean tree.
+The FlashProve toolchain pin is `leanprover/lean4:v4.33.1`. The six names in `lean-spec/CLAIMS.md`
 are a tripwire. `data/alphaevolve.json` names its own commit. The same ancestry check runs against
 google-deepmind/alphaevolve HEAD, then the recorded tree is fetched and compared.
 While that commit is the pinned one, the build requires the `maths/` directory set to match
@@ -360,10 +362,10 @@ The Fermat count line says Paper-to-Lean files for the files under the upstream 
 Fermat's Last Theorem is a formalization of a
 known theorem, and its badge says Formalization. FlashProve is formalized
 cryptographic-protocol soundness in Lean 4 for a research prototype of a
-zero-knowledge argument of AI inference (Llama 4 Maverick on one H100).
-It is not a research-mathematics result. The repository says version 0.16.0
-is not maintained. Its badge says Protocol soundness. The source chip links
-`lean/VerifiableInference/Statements.lean` at the pinned commit. The zeta release is a
+zero-knowledge argument of AI inference (Llama 4 Maverick on eight H100s).
+It is not a research-mathematics result. The repository says version 0.20.0
+is released as research and isn't maintained. Its badge says Protocol soundness. The source chip links
+`lean/Library/VerifiableInference/Statements.lean` at the pinned commit. The zeta release is a
 lower bound on the proportion of zeta zeros that are simple and on the
 critical line (more than two thirds). It is not the Riemann Hypothesis.
 Real-number inputs and
