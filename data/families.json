@@ -22763,15 +22763,15 @@
         "name": "Formal Papers",
         "org": "Google DeepMind",
         "repo": "https://github.com/google-deepmind/formal-papers",
-        "commit": "7b664f60433b2251dcf2a08c1247a30110d89a99",
+        "commit": "2886c17c5190663dc32ee1bc61d4ca8734875dde",
         "paper": null,
         "license": "Apache-2.0",
         "sync": "manual pin; daily sync opens a pull request when the hub or a period repository moves",
         "preview": {
-          "fragment": "24831 formalizations of already-published papers from Formal Papers (43 period repositories, 258608 Lean files). Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean.",
+          "fragment": "24834 formalizations of already-published papers from Formal Papers (43 period repositories, 258749 Lean files). Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean.",
           "tiles": [
             {
-              "value": "24831",
+              "value": "24834",
               "label": "formalizations"
             },
             {
@@ -22779,18 +22779,18 @@
               "label": "period repositories"
             },
             {
-              "value": "258608",
+              "value": "258749",
               "label": "Lean files"
             },
             {
-              "value": "43574",
+              "value": "43611",
               "label": "PaperLib Lean files"
             }
           ],
           "detail": "Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean. The repository says this is not an officially supported Google product.",
           "bindings": [
             {
-              "value": "24831",
+              "value": "24834",
               "path": [
                 "formalpapers",
                 "counts",
@@ -22806,7 +22806,7 @@
               ]
             },
             {
-              "value": "258608",
+              "value": "258749",
               "path": [
                 "formalpapers",
                 "counts",
@@ -22814,7 +22814,7 @@
               ]
             },
             {
-              "value": "43574",
+              "value": "43611",
               "path": [
                 "formalpapers",
                 "counts",
@@ -26289,36 +26289,36 @@
   },
   "formalpapers": {
     "schema_version": 1,
-    "generated_at": "2026-12-21T17:43:29+00:00",
+    "generated_at": "2026-12-25T17:15:38+00:00",
     "catalogue_shape": "formalization-library",
     "source": {
       "id": "formal-papers",
       "name": "Formal Papers",
       "org": "Google DeepMind",
       "repo": "https://github.com/google-deepmind/formal-papers",
-      "commit": "7b664f60433b2251dcf2a08c1247a30110d89a99",
+      "commit": "2886c17c5190663dc32ee1bc61d4ca8734875dde",
       "paper": null,
       "license": "Apache-2.0",
       "sync": "manual pin; daily sync opens a pull request when the hub or a period repository moves"
     },
-    "commit_date": "2026-12-21",
-    "commit_subject": "docs: update quickstart module target and v4.37.0 contributing guide",
+    "commit_date": "2026-12-25",
+    "commit_subject": "PaperLib: prove Eulerian row sums by permutation fibers (#167)",
     "statement": "AI formalizations of already-published papers, built on PaperLib. The hub repository holds PaperLib. Each period repository holds one directory per paper.",
     "megatheorem_note": "Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean.",
     "product_note": "The repository says this is not an officially supported Google product.",
     "check_wording": "Formalizations of already-published papers. This atlas did not run Lean. Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean.",
     "badge": "Formalization",
-    "readme_url": "https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/README.md",
+    "readme_url": "https://github.com/google-deepmind/formal-papers/blob/2886c17c5190663dc32ee1bc61d4ca8734875dde/README.md",
     "counts": {
-      "papers": 24831,
-      "papers_with_lean": 24831,
+      "papers": 24834,
+      "papers_with_lean": 24834,
       "period_repositories": 43,
-      "period_lean_files": 215028,
-      "paperlib_lean_files": 43574,
+      "period_lean_files": 215132,
+      "paperlib_lean_files": 43611,
       "paperlib_root_lean": 1,
       "script_lean_files": 5,
-      "hub_lean_files": 43580,
-      "lean_files": 258608,
+      "hub_lean_files": 43617,
+      "lean_files": 258749,
       "table_rows": 1
     },
     "periods": [
@@ -26331,17 +26331,17 @@
       },
       {
         "repo": "formal-papers-2026",
-        "commit": "323bbda9bfb64f20e1ae0644f2d8414d417c4d35",
+        "commit": "f9d1bd914e884d4f49573abc7aa3f2ba82fec413",
         "papers": 4855,
         "papers_with_lean": 4855,
         "lean_files": 43827
       },
       {
         "repo": "formal-papers-2025",
-        "commit": "fde6d4f5b0e0d4fd44b90146a5cc341c0dfcb504",
-        "papers": 4234,
-        "papers_with_lean": 4234,
-        "lean_files": 37000
+        "commit": "2b76adaaed316373e74e4d8467083fc1f8d8b6c7",
+        "papers": 4235,
+        "papers_with_lean": 4235,
+        "lean_files": 37007
       },
       {
         "repo": "formal-papers-2024",
@@ -26352,7 +26352,7 @@
       },
       {
         "repo": "formal-papers-2023",
-        "commit": "4de92ca6c93f69c64c9e22e8cf327c4b46b90d00",
+        "commit": "b88130070ffb844bc77a5c0ce553e87c8954dea7",
         "papers": 3571,
         "papers_with_lean": 3571,
         "lean_files": 30732
@@ -26380,28 +26380,28 @@
       },
       {
         "repo": "formal-papers-2019",
-        "commit": "bb6aee34753f8269a6c0c1af7b92bf06d627a3a9",
-        "papers": 308,
-        "papers_with_lean": 308,
-        "lean_files": 2573
+        "commit": "c355da9aa41c46063d25a186bc813de4b7fa5f8a",
+        "papers": 309,
+        "papers_with_lean": 309,
+        "lean_files": 2661
       },
       {
         "repo": "formal-papers-2018",
-        "commit": "50bbdd6a664477fda99ab454706c2f2d338da42b",
+        "commit": "9bd417229e86b65fdf501fbb6dc82333920e7cb1",
         "papers": 214,
         "papers_with_lean": 214,
         "lean_files": 1797
       },
       {
         "repo": "formal-papers-2017",
-        "commit": "292364b00a8467e67e4d4805fbf153d61c333a78",
+        "commit": "f2ea15bd7a5e4f40186ef8364c5c769b11fde89c",
         "papers": 149,
         "papers_with_lean": 149,
         "lean_files": 1196
       },
       {
         "repo": "formal-papers-2016",
-        "commit": "9ef2b120c0622563968738cd762f95e476cb960e",
+        "commit": "1a5285d6be970374c1dd5793e8e055ebb1c1dc9a",
         "papers": 121,
         "papers_with_lean": 121,
         "lean_files": 964
@@ -26422,7 +26422,7 @@
       },
       {
         "repo": "formal-papers-2013",
-        "commit": "995836181b2b1a21dcf59899da1093e02b303ffd",
+        "commit": "6b60e80b298aef2db83865b8c3d1d138ea6e2d18",
         "papers": 109,
         "papers_with_lean": 109,
         "lean_files": 726
@@ -26436,14 +26436,14 @@
       },
       {
         "repo": "formal-papers-2011",
-        "commit": "d434bb9af47a6e1ffbe50d8c0d24452acf415b2f",
+        "commit": "0be6033647551315504e54331d0f229f6e59d24b",
         "papers": 59,
         "papers_with_lean": 59,
         "lean_files": 454
       },
       {
         "repo": "formal-papers-2010",
-        "commit": "d8b2ba32c2cf65ed057414222d0583532ec26d05",
+        "commit": "3f3292762be59d2ba011ce286c8d0d01e907214c",
         "papers": 73,
         "papers_with_lean": 73,
         "lean_files": 659
@@ -26457,10 +26457,10 @@
       },
       {
         "repo": "formal-papers-2008",
-        "commit": "4de6cb4f9628f3ef173903bd3382372c77385549",
-        "papers": 43,
-        "papers_with_lean": 43,
-        "lean_files": 314
+        "commit": "fccc872ec03febdc118c79bbf900afb300682070",
+        "papers": 44,
+        "papers_with_lean": 44,
+        "lean_files": 323
       },
       {
         "repo": "formal-papers-2007",
@@ -26624,7 +26624,7 @@
         "lean_files": 1
       }
     ],
-    "snapshot_digest": "0e61e50d0e3d8600497c5abf7bd6d94a55c830900c792b653147d11ce4db4a71"
+    "snapshot_digest": "a63c825a38cef4a652e4d72ffd713b72b5b3a09e9704fb9c676617d63779b8fc"
   },
   "independent": {
     "schema_version": 1,
