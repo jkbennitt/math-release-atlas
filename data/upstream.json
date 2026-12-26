@@ -17532,8 +17532,8 @@
       "digest": "be6328ccbeb7e78738e13fd9404ae2840d0841aba1f50c607a2453b2c740b15e"
     },
     "formal-papers": {
-      "commit": "2886c17c5190663dc32ee1bc61d4ca8734875dde",
-      "digest": "a63c825a38cef4a652e4d72ffd713b72b5b3a09e9704fb9c676617d63779b8fc",
+      "commit": "a83cc06f548cf3e81555fba2de928e8d66fbe8e5",
+      "digest": "439aaec6b71948d804b5f0ed5187c894a6b6819df2541d00673405c59c7f7cbb",
       "periods": [
         {
           "repo": "formal-papers-2027",

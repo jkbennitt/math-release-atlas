@@ -1,25 +1,25 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-25T17:15:38+00:00",
+  "generated_at": "2026-12-26T02:00:51+00:00",
   "catalogue_shape": "formalization-library",
   "source": {
     "id": "formal-papers",
     "name": "Formal Papers",
     "org": "Google DeepMind",
     "repo": "https://github.com/google-deepmind/formal-papers",
-    "commit": "2886c17c5190663dc32ee1bc61d4ca8734875dde",
+    "commit": "a83cc06f548cf3e81555fba2de928e8d66fbe8e5",
     "paper": null,
     "license": "Apache-2.0",
     "sync": "manual pin; daily sync opens a pull request when the hub or a period repository moves"
   },
   "commit_date": "2026-12-25",
-  "commit_subject": "PaperLib: prove Eulerian row sums by permutation fibers (#167)",
+  "commit_subject": "PaperLib: correct binary-or-ternary matroid obstruction attribution (#136)",
   "statement": "AI formalizations of already-published papers, built on PaperLib. The hub repository holds PaperLib. Each period repository holds one directory per paper.",
   "megatheorem_note": "Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean.",
   "product_note": "The repository says this is not an officially supported Google product.",
   "check_wording": "Formalizations of already-published papers. This atlas did not run Lean. Some results depend on tagged megatheorem axioms. A megatheorem is an assumption in PaperLib. Dependents can carry a megatheorem_corollary tag. This atlas did not run Lean.",
   "badge": "Formalization",
-  "readme_url": "https://github.com/google-deepmind/formal-papers/blob/2886c17c5190663dc32ee1bc61d4ca8734875dde/README.md",
+  "readme_url": "https://github.com/google-deepmind/formal-papers/blob/a83cc06f548cf3e81555fba2de928e8d66fbe8e5/README.md",
   "counts": {
     "papers": 24834,
     "papers_with_lean": 24834,
@@ -335,5 +335,5 @@
       "lean_files": 1
     }
   ],
-  "snapshot_digest": "a63c825a38cef4a652e4d72ffd713b72b5b3a09e9704fb9c676617d63779b8fc"
+  "snapshot_digest": "439aaec6b71948d804b5f0ed5187c894a6b6819df2541d00673405c59c7f7cbb"
 }

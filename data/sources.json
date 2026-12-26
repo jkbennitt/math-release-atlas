@@ -222,7 +222,7 @@
       "name": "Formal Papers",
       "org": "Google DeepMind",
       "repo": "https://github.com/google-deepmind/formal-papers",
-      "commit": "2886c17c5190663dc32ee1bc61d4ca8734875dde",
+      "commit": "a83cc06f548cf3e81555fba2de928e8d66fbe8e5",
       "paper": null,
       "license": "Apache-2.0",
       "sync": "manual pin; daily sync opens a pull request when the hub or a period repository moves",
