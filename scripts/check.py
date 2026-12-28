@@ -2095,7 +2095,7 @@ Abstract with ABSTRACT-MARKER that must stay out of the summary.
         extended = REQUIRED_CAUTIONS[family_id].rstrip(".") + " and it is solved."
         if not scan_overclaims(extended, "caution"):
             failures.append(f"extended caution was not flagged: {extended}")
-    for family_id in ("382", "383", "384", "385", "386"):
+    for family_id in ("382", "383", "384", "385", "386", "387"):
         if family_id not in REQUIRED_CAUTIONS:
             failures.append(f"required caution {family_id} is missing")
         elif not REQUIRED_CAUTIONS[family_id].startswith("Manuscripts claim "):

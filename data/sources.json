@@ -9,30 +9,30 @@
       "paper": null,
       "license": "Apache-2.0",
       "sync": "sparse-fetch",
-      "commit": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "commit": "0364b3e06d1c3b91010358658966a9ae79491f15",
       "preview": {
-        "fragment": "381 result families and 756 manuscripts from the OpenAI Math catalogue",
+        "fragment": "382 result families and 764 manuscripts from the OpenAI Math catalogue",
         "tiles": [
           {
-            "value": "381",
+            "value": "382",
             "label": "result families"
           },
           {
-            "value": "756",
+            "value": "764",
             "label": "manuscripts"
           }
         ],
         "detail": "",
         "bindings": [
           {
-            "value": "381",
+            "value": "382",
             "path": [
               "counts",
               "families"
             ]
           },
           {
-            "value": "756",
+            "value": "764",
             "path": [
               "counts",
               "manuscripts"
@@ -222,7 +222,7 @@
       "name": "Formal Papers",
       "org": "Google DeepMind",
       "repo": "https://github.com/google-deepmind/formal-papers",
-      "commit": "a83cc06f548cf3e81555fba2de928e8d66fbe8e5",
+      "commit": "670b86ea99533d6d4b76c10eda151b2b3bb4d0ea",
       "paper": null,
       "license": "Apache-2.0",
       "sync": "manual pin; daily sync opens a pull request when the hub or a period repository moves",
