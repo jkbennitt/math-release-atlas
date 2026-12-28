@@ -50,5 +50,9 @@
   "386": {
     "text": "Manuscripts claim the Birch and Swinnerton-Dyer conjecture and finiteness of Tate–Shafarevich groups.",
     "source": "Fixed atlas caution for family 386"
+  },
+  "387": {
+    "text": "Manuscripts claim the full Birch and Swinnerton-Dyer conjecture, including the leading-coefficient formula and rank equality, for abelian varieties over number fields.",
+    "source": "Fixed atlas caution for family 387"
   }
 }

@@ -1516,6 +1516,11 @@ REQUIRED_CAUTIONS = {
         "Manuscripts claim the Birch and Swinnerton-Dyer conjecture and "
         "finiteness of Tate–Shafarevich groups."
     ),
+    "387": (
+        "Manuscripts claim the full Birch and Swinnerton-Dyer conjecture, "
+        "including the leading-coefficient formula and rank equality, "
+        "for abelian varieties over number fields."
+    ),
 }
 REQUIRED_CAUTION_IDS = list(REQUIRED_CAUTIONS)
 
